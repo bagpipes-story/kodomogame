@@ -15,27 +15,27 @@ import {
 
 // ---------- 部品 ----------
 
-const G = 44; // じめんの 高さ（立つ どうぶつの あしの うら）
+export const G = 44; // じめんの 高さ（立つ どうぶつの あしの うら）
 
 // あしもとの うすい かげ（よこに ながい だえんは 点の 列で 描く。ctx.ellipse だと テストの はかりで たてにも 大きく 見られる）
-function groundShadow(ctx, x0, x1, y = G) {
+export function groundShadow(ctx, x0, x1, y = G) {
   shape(ctx, ell((x0 + x1) / 2, y + 0.6, (x1 - x0) / 2, 2.6, 28), 'rgba(70,58,44,0.14)');
 }
 
 // 点の 列の 一部（i0〜i1）だけを ふちの 線に する。つけねの ところは 線を 出さない
-function openEdge(ctx, pts, i0, i1, color, w = 0.6) {
+export function openEdge(ctx, pts, i0, i1, color, w = 0.6) {
   stroke(ctx, pts.slice(i0, i1 + 1), color, w);
 }
 
 // 上が あかるく 下が くらい ぬり（stops は 上→下）
-function baseFill(ctx, pts, stops) {
+export function baseFill(ctx, pts, stops) {
   const [, y0, , y1] = bbox(pts);
   shape(ctx, pts, vgrad(ctx, y0, y1, stops), null);
 }
 
 // ひづめ: そこ y、つま先 tx（左）・かかと hx（右）、高さ h（つま先がわ。かかとがわは ひくい）。
 // split = 2つに わかれる ひづめ（前よりに わかれめの 線）。clip = あしの りんかく（はみださない ように）
-function hoof(ctx, clip, tx, hx, h, color, { y = G, split = true, edge = 'rgba(20,14,10,0.8)' } = {}) {
+export function hoof(ctx, clip, tx, hx, h, color, { y = G, split = true, edge = 'rgba(20,14,10,0.8)' } = {}) {
   within(ctx, clip, () => {
     const poly = [[tx - 3, y + 2], [tx - 3, y - h], [tx + (hx - tx) * 0.45, y - h * 1.02], [hx + 3, y - h * 0.5], [hx + 3, y + 2]];
     shape(ctx, poly, lgrad(ctx, tx, y - h, hx, y, [color[0], color[1]]), null);
@@ -46,13 +46,13 @@ function hoof(ctx, clip, tx, hx, h, color, { y = G, split = true, edge = 'rgba(2
 }
 
 // 毛なみの むき: どうは うしろ（右）へ すこし 下がり、おなかより 下（あし）は 下へ
-const flowBody = (belly, a = 0.16) => (x, y) => (y > belly ? PI / 2 + (x < 0 ? 0.08 : -0.08) : a);
+export const flowBody = (belly, a = 0.16) => (x, y) => (y > belly ? PI / 2 + (x < 0 ? 0.08 : -0.08) : a);
 
 
 // ---------- blob の からだを ぬる 共通の 部品（cow と 同じ やり方） ----------
 
 // むこうがわの あし（blob(far, { all: true }) の 形）を こい 色で ぬり、うらがわ（右）に かげ
-function farLegs(ctx, far, stops, edge, y0 = -10) {
+export function farLegs(ctx, far, stops, edge, y0 = -10) {
   for (const lg of far) {
     shape(ctx, lg, vgrad(ctx, y0, 44, stops), edge, 0.5);
     within(ctx, lg, () => stroke(ctx, lg.map(([x, y]) => [x + 2.2, y]), 'rgba(30,26,22,0.2)', 3));
@@ -60,7 +60,7 @@ function farLegs(ctx, far, stops, edge, y0 = -10) {
 }
 
 // 手前の あしの うらがわの かげと 前がわの 光（関節の 列を ずらした 太い 線。ひじ・ひざより 下 だけ わたす）
-function legShade(ctx, legs, dark = 'rgba(50,44,38,0.18)', light = 'rgba(255,255,255,0.28)') {
+export function legShade(ctx, legs, dark = 'rgba(50,44,38,0.18)', light = 'rgba(255,255,255,0.28)') {
   for (const J of legs) {
     stroke(ctx, J.map(([x, y, r]) => [x + r * 0.75, y]), dark, 5);
     stroke(ctx, J.map(([x, y, r]) => [x + r * 0.95, y]), dark, 2);
@@ -69,19 +69,19 @@ function legShade(ctx, legs, dark = 'rgba(50,44,38,0.18)', light = 'rgba(255,255
 }
 
 // おなかの 下の かげ（はばは 絵 ぜんたい。はしを 作ると 四角い さかいめが 見える）。rgb = '60,54,48' など
-function bellyShade(ctx, y0, y1, rgb, a = 0.2) {
+export function bellyShade(ctx, y0, y1, rgb, a = 0.2) {
   ctx.fillStyle = vgrad(ctx, y0, y1, [`rgba(${rgb},0)`, `rgba(${rgb},${a})`, `rgba(${rgb},0)`]);
   ctx.fillRect(-120, y0, 240, y1 - y0);
 }
 
 // まるい ふくらみの 光（かた・こし など）
-function bulge(ctx, x, y, r, rgba = 'rgba(255,255,255,0.2)') {
+export function bulge(ctx, x, y, r, rgba = 'rgba(255,255,255,0.2)') {
   ctx.fillStyle = rgrad(ctx, x, y, r, [rgba, rgba.replace(/[\d.]+\)$/, '0)')]);
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
 // ひづめを、そこの まんなか (tx + hx) / 2 を ふくむ 形に 描く（blob の all の 形は ならびが 大きさ じゅんで、どれが どの あしか きまらない ため）
-function hoofAt(ctx, shapes, tx, hx, h, color, opt) {
+export function hoofAt(ctx, shapes, tx, hx, h, color, opt) {
   const cx = (tx + hx) / 2;
   const s = shapes.find((p) => {
     const [x0, , x1, y1] = bbox(p);
@@ -93,17 +93,17 @@ function hoofAt(ctx, shapes, tx, hx, h, color, opt) {
 // ---------- あるく すがたの 部品（v0.21.1。あしは bones で ほねの 長さと 角度から 組む） ----------
 
 // 足先（ひづめ・つめの ある 足）: さいごの 関節から 前（左）下へ のびる みじかい つつ。blob の 部品
-const toe = (J, len, r, k = 2) => {
+export const toe = (J, len, r, k = 2) => {
   const [x, y, rr] = J[J.length - 1];
   return { c: [x, y, rr, x - len, G - r, r], k };
 };
 // ひづめを 描く はんい [つま先の x, かかとの x]
-const hoofSpan = (J, len, r) => {
+export const hoofSpan = (J, len, r) => {
   const [x, , rr] = J[J.length - 1];
   return [x - len - r, x + rr];
 };
 // 点の 列を ずらす
-const mv = (pts, dx, dy) => pts.map((p) => (p.length > 2 ? [p[0] + dx, p[1] + dy, p[2]] : [p[0] + dx, p[1] + dy]));
+export const mv = (pts, dx, dy) => pts.map((p) => (p.length > 2 ? [p[0] + dx, p[1] + dy, p[2]] : [p[0] + dx, p[1] + dy]));
 
 // あしを「足を おく 場所」から 組む（ほねの 長さは bones と 同じく きまった まま）。
 // root = つけね [x, y, 半径]、lens = [上の ほね, まんなかの ほね, 下の ほね（すね）] の 長さ、radii = それぞれの 先の 関節の 半径、
@@ -111,7 +111,7 @@ const mv = (pts, dx, dy) => pts.map((p) => (p.length > 2 ? [p[0] + dx, p[1] + dy
 // bend = まんなかの 関節が 出る むき（+1 = しっぽがわ: まえあしの ひじ、-1 = あたまがわ: うしろあしの ひざ）。
 // bones（角度を 書く）だと、足が じめんに とどく ように さいごの 角度が かわって 歩はばを 決めにくかった ので、
 // 足の 場所と すねの 角度を 先に 決めて、のこり 2本の ほねの まがりを 計算する（長さが たりない ときは とどく ところまで）
-function ikLeg(root, lens, radii, footX, shin, bend) {
+export function ikLeg(root, lens, radii, footX, shin, bend) {
   const [l1, l2, l3] = lens;
   const a3 = (shin * PI) / 180;
   const fy = G - radii[2];
@@ -129,7 +129,7 @@ function ikLeg(root, lens, radii, footX, shin, bend) {
   return [root, [m[0], m[1], radii[0]], [k[0], k[1], radii[1]], [k[0] + Math.sin(a3) * l3, k[1] + Math.cos(a3) * l3, radii[2]]];
 }
 // 点の 列を (cx, cy) を 中心に まわす（度。＋で 左がわ（あたまの 先）が 上がる）
-const rot = (pts, cx, cy, deg) => {
+export const rot = (pts, cx, cy, deg) => {
   const c = Math.cos((deg * PI) / 180);
   const s = Math.sin((deg * PI) / 180);
   return pts.map((p) => {

@@ -15,15 +15,15 @@ import {
 
 // あしもとの うすい かげ
 // （oval は テストの にせキャンバスで 大きな 円と して はかられるので、点の 列で 描く）
-const ground = (ctx, cx, y, rx) => shape(ctx, ell(cx, y, rx, Math.max(1.6, rx * 0.07), 28), 'rgba(70,58,44,0.14)', null);
+export const ground = (ctx, cx, y, rx) => shape(ctx, ell(cx, y, rx, Math.max(1.6, rx * 0.07), 28), 'rgba(70,58,44,0.14)', null);
 
 // しま・すじ（芯に そって 太さが かわる 帯）
-function band(ctx, spine, widths, color, n = 14) {
+export function band(ctx, spine, widths, color, n = 14) {
   shape(ctx, snake(spine, widths, n).outline, color, null);
 }
 
 // ひげ（つけね (x, y) から のびる ほそい 線）。白い ひげは 白い 背景で 見えなく なるので、うすい はいいろの ふちを 下に しく
-function whiskers(ctx, x, y, list, color = 'rgba(255,255,255,0.85)', w = 0.28) {
+export function whiskers(ctx, x, y, list, color = 'rgba(255,255,255,0.85)', w = 0.28) {
   const light = /rgba\(2[3-5]\d,/.test(color);
   for (const [dx, dy, bend = 0] of list) {
     const pts = [[x, y], [x + dx * 0.5, y + dy * 0.5 - bend], [x + dx, y + dy]];
@@ -34,7 +34,7 @@ function whiskers(ctx, x, y, list, color = 'rgba(255,255,255,0.85)', w = 0.28) {
 
 // 毛の からだの ぬり: 光の あたる グラデーション → もよう（pattern）→ 毛なみ（furs）→ まるみ（volume）→ ふち線
 // 毛と もようは 形の 中だけ。ふち線は さいごに 1回（つなぎめに 線が 出ない）
-function coat(ctx, outline, { stops, light = [0.3, 0.22], pattern = null, furs = [], vol = {}, edge = null, width = 0.6 }) {
+export function coat(ctx, outline, { stops, light = [0.3, 0.22], pattern = null, furs = [], vol = {}, edge = null, width = 0.6 }) {
   const [x0, y0, x1, y1] = bbox(outline);
   const w = x1 - x0;
   const h = y1 - y0;
@@ -47,7 +47,7 @@ function coat(ctx, outline, { stops, light = [0.3, 0.22], pattern = null, furs =
 
 // 毛の ふさで ぎざぎざに した りんかく（たてがみ・ほおの 毛・しっぽの 先）。pts を なめらかに つなぎ、外がわへ とがった ふさを ならべる
 // n = ふさの 数、len = ふさの 長さ、side = 外がわの むき（1 = 進む むきの 左、-1 = 右）
-function tufted(pts, n, len, side = 1, seed = 1, closed = true) {
+export function tufted(pts, n, len, side = 1, seed = 1, closed = true) {
   const P = resample(closed ? [...pts, pts[0]] : pts, n * 2 + 1);
   const rnd = seeded(seed);
   const out = [];
@@ -68,7 +68,7 @@ function tufted(pts, n, len, side = 1, seed = 1, closed = true) {
 
 // ゆらいだ しま（毛の もよう）。(x, y) から ang の むきへ len、太さ w。とちゅうで うねり、先が ほそく なる。
 // soft = まわりに うすい ぼかしを つける（毛に なじむ）
-function stripe(ctx, x, y, len, ang, w, color, seed, soft = 0.35) {
+export function stripe(ctx, x, y, len, ang, w, color, seed, soft = 0.35) {
   const r = seeded(seed);
   const sp = [];
   const n = 5;
@@ -91,7 +91,7 @@ function stripe(ctx, x, y, len, ang, w, color, seed, soft = 0.35) {
 
 // 毛の たば 1つ（たてがみ・ほおの 毛・ふさふさの しっぽ）。(x, y) から ang の むきへ len、とちゅうで bend だけ まがる。先が とがる。
 // hi = たばの 片がわの 光の 色（null で なし）
-function lock(ctx, x, y, ang, len, w, color, bend = 0.4, hi = null) {
+export function lock(ctx, x, y, ang, len, w, color, bend = 0.4, hi = null) {
   const sp = [[x, y]];
   let a = ang;
   let px = x;
@@ -108,7 +108,7 @@ function lock(ctx, x, y, ang, len, w, color, bend = 0.4, hi = null) {
 
 // ふちの 毛（ふさふさした ふちを、ふちから 外へ はみ出す ほそい 毛で 描く）。E = ふちの 点の 列、
 // dir(i, t) = その 場所の 毛の むき、col(t) = 色（t = 0〜1 の 場所）。1つの 色ごとに まとめて 描く
-function fuzz(ctx, E, dir, col, n, len, seed, w = 0.45) {
+export function fuzz(ctx, E, dir, col, n, len, seed, w = 0.45) {
   const r = seeded(seed);
   const groups = new Map();
   for (let k = 0; k < n; k++) {
@@ -141,14 +141,14 @@ function fuzz(ctx, E, dir, col, n, len, seed, w = 0.45) {
 // ---------- あし（blob の 関節の 列）の 部品 ----------
 
 // あしの うらがわ（右）の かげと 前がわの 光。J = 関節の 列 [[x, y, r], …]（ひじ・ひざより 下 だけ わたす。上まで ひくと どうに すじが 出る）
-function legShade(ctx, J, dark = 'rgba(60,40,24,0.18)', lightC = 'rgba(255,240,220,0.16)') {
+export function legShade(ctx, J, dark = 'rgba(60,40,24,0.18)', lightC = 'rgba(255,240,220,0.16)') {
   stroke(ctx, J.map(([x, y, r]) => [x + r * 0.7, y]), dark, 4.6);
   stroke(ctx, J.map(([x, y, r]) => [x + r * 0.95, y]), dark, 1.8);
   stroke(ctx, J.map(([x, y, r]) => [x - r * 0.45, y]), lightC, 1.4);
 }
 
 // 関節の 列の とちゅう（ts = 0〜1 の 場所）に、あしを よこぎる 帯（しま・くつしたの さかい）を 描く
-function legBands(ctx, J, ts, color, w = 2) {
+export function legBands(ctx, J, ts, color, w = 2) {
   const L = [0];
   for (let i = 1; i < J.length; i++) L.push(L[i - 1] + Math.hypot(J[i][0] - J[i - 1][0], J[i][1] - J[i - 1][1]));
   for (const t of ts) {
@@ -165,7 +165,7 @@ function legBands(ctx, J, ts, color, w = 2) {
 }
 
 // むこうがわの あし（blob の all: true で 作った 形の 列）を こい 色で 描く
-function farLegs(ctx, legs, stops, edge, y0 = -10, y1 = 40) {
+export function farLegs(ctx, legs, stops, edge, y0 = -10, y1 = 40) {
   for (const lg of legs) {
     shape(ctx, lg, vgrad(ctx, y0, y1, stops), null);
     within(ctx, lg, () => stroke(ctx, lg.map(([x, y]) => [x + 2.4, y]), 'rgba(30,18,10,0.2)', 3.4));
@@ -175,7 +175,7 @@ function farLegs(ctx, legs, stops, edge, y0 = -10, y1 = 40) {
 
 // りんかく（blob の 点の 列）の 上の ふち・下の ふちを x の じゅんに とり出す（ふちの 毛 fuzz に わたす）。
 // 下の ふちは yMax より 上の 点だけ（あしの ふちを ひろわない ため）
-function edgeOf(outline0, x0, x1, n, top = true, yMax = Infinity, yMin = -Infinity) {
+export function edgeOf(outline0, x0, x1, n, top = true, yMax = Infinity, yMin = -Infinity) {
   // blob の りんかくは まっすぐな ところの 点が すくない（間引いて ある）ので、まず 0.8 ごとに 点を おぎなう
   const outline = [];
   for (let i = 0; i < outline0.length; i++) {
@@ -538,7 +538,7 @@ const lion = {
 // - しま: からだの まるみに そって まがる（せなかから おなかへ、ももでは ななめ、あしでは よこ）。おなかから 上がる しまも まぜる
 
 // からだの まるみに そう しま 1本。top → bot を つなぎ、bow だけ よこへ ふくらむ。f0〜f1 = その うちの 描く はんい、fork = 下で 2本に わかれる
-function ribStripe(ctx, top, bot, { bow = 0, w = 2, color, seed = 1, f0 = 0, f1 = 1, fork = false }) {
+export function ribStripe(ctx, top, bot, { bow = 0, w = 2, color, seed = 1, f0 = 0, f1 = 1, fork = false }) {
   const r = seeded(seed);
   const dx = bot[0] - top[0];
   const dy = bot[1] - top[1];
