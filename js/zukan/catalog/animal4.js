@@ -122,7 +122,7 @@ function crease(ctx, pts, w = 3, a = 0.18) {
 // すわると せなかは まるく、こしの もも（ふくらみ）が 大きい。しっぽは せなかに そって 上へ 立ち、先は あたまの 上で 前へ まがる。
 // ふゆは みみの 先に 長い ふさ毛。せなかは ちゃいろに はいいろが まじり、おなかは 白い。まるい くろい 目の まわりに うすい わ
 const squirrel = {
-  group: 'rodent', level: 2, similar: ['hamster', 'hedgehog', 'fox'],
+  group: 'rodent', level: 2, similar: ['flyingSquirrel', 'hamster', 'beaver'],
   box: [-74, -96, 92, 74],
   draw(ctx) {
     const edge = '#36241a';
@@ -227,7 +227,7 @@ const squirrel = {
 // せなかは きんいろっぽい ちゃいろ、ほお・のど・おなかは 白、ほおぶくろの うしろに こい はいちゃいろの すじ。
 // みみは うすい ピンクの まるい 形で あたまの うしろ上、目は くろく 大きく でっぱる。てあしは ピンク
 const hamster = {
-  group: 'rodent', level: 2, similar: ['squirrel', 'hedgehog', 'rabbit'],
+  group: 'rodent', level: 2, similar: ['squirrel', 'capybara', 'hedgehog'],
   box: [-80, -64, 58, 64],
   draw(ctx) {
     const edge = '#4a2e18';
@@ -308,7 +308,7 @@ const hamster = {
 // みみは まるく 小さく、とげの ふちの 前に 出る。あしは みじかく、ゆびに つめ。
 // とげは 白と ちゃの しまで 先が 白く、うしろ向きに ねて びっしり ならぶ（前の とげの 先が うしろの とげの つけねに かさなる）
 const hedgehog = {
-  group: 'hedgehog', level: 2, similar: ['hamster', 'squirrel', 'fox'],
+  group: 'hedgehog', level: 2, similar: ['mole', 'hamster', 'squirrel'],
   box: [-92, -56, 84, 49],
   draw(ctx) {
     const edge = '#3e2e24';

@@ -169,7 +169,7 @@ const PIG = (() => {
   };
 })();
 const pig = {
-  group: 'pig', level: 1, similar: ['hippo', 'cow', 'sheep'],
+  group: 'pig', level: 1, similar: ['boar', 'hippo', 'tapir'],
   box: [-92, -32, 86, 47],
   draw(ctx) {
     const edge = '#7a3e36';
@@ -274,7 +274,7 @@ const COW = (() => {
   };
 })();
 const cow = {
-  group: 'bovid', level: 1, similar: ['sheep', 'pig', 'zebra'],
+  group: 'bovid', level: 1, similar: ['bison', 'horse', 'sheep'],
   box: [-96, -52, 74, 47],
   draw(ctx) {
     const edge = '#26221f';
@@ -358,7 +358,7 @@ const SHEEP = (() => {
   };
 })();
 const sheep = {
-  group: 'bovid', level: 1, similar: ['cow', 'camel', 'pig'],
+  group: 'bovid', level: 1, similar: ['goat', 'cow', 'serow'],
   box: [-84, -52, 82, 47],
   draw(ctx) {
     const edge = '#4a3e2c';
@@ -468,7 +468,7 @@ const HIPPO = (() => {
   };
 })();
 const hippo = {
-  group: 'hippo', level: 1, similar: ['rhino', 'pig', 'elephant'],
+  group: 'hippo', level: 1, similar: ['rhino', 'tapir', 'capybara'],
   box: [-98, -40, 82, 47],
   draw(ctx) {
     const edge = '#3a2e34';
@@ -574,7 +574,7 @@ const GIRAFFE = {
   ],
 };
 const giraffe = {
-  group: 'giraffe', level: 1, similar: ['camel', 'zebra', 'elephant'],
+  group: 'giraffe', level: 1, similar: ['okapi', 'camel', 'zebra'],
   box: [-80, -106, 62, 47],
   draw(ctx) {
     const edge = '#4a2a16';
@@ -751,7 +751,7 @@ const CAMEL = {
   ],
 };
 const camel = {
-  group: 'camel', level: 2, similar: ['giraffe', 'sheep', 'cow'],
+  group: 'camel', level: 2, similar: ['dromedary', 'giraffe', 'horse'],
   box: [-88, -74, 70, 47],
   draw(ctx) {
     const edge = '#4a3018';
@@ -860,7 +860,7 @@ const ZEBRA = (() => {
   };
 })();
 const zebra = {
-  group: 'horse', level: 1, similar: ['giraffe', 'cow', 'tiger'],
+  group: 'horse', level: 1, similar: ['horse', 'okapi', 'giraffe'],
   box: [-82, -74, 78, 47],
   draw(ctx) {
     const edge = '#1e1c1c';
@@ -1032,7 +1032,7 @@ const RHINO = (() => {
   };
 })();
 const rhino = {
-  group: 'rhino', level: 2, similar: ['hippo', 'elephant', 'pig'],
+  group: 'rhino', level: 2, similar: ['hippo', 'elephant', 'bison'],
   box: [-94, -40, 82, 47],
   draw(ctx) {
     const edge = '#3a3632';
@@ -1160,7 +1160,7 @@ const ELEPHANT = (() => {
   };
 })();
 const elephant = {
-  group: 'elephant', level: 1, similar: ['rhino', 'hippo', 'giraffe'],
+  group: 'elephant', level: 1, similar: ['asianElephant', 'rhino', 'hippo'],
   box: [-94, -70, 82, 47],
   draw(ctx) {
     const edge = '#3a342e';
@@ -1348,7 +1348,7 @@ const RABBIT = {
   ],
 };
 const rabbit = {
-  group: 'rabbit', level: 2, similar: ['kangaroo', 'squirrel', 'hamster'],
+  group: 'rabbit', level: 2, similar: ['squirrel', 'kangaroo', 'hamster'],
   box: [-58, -74, 54, 47],
   draw(ctx) {
     const edge = '#4a3420';

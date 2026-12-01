@@ -236,7 +236,7 @@ const CAT = {
   ],
 };
 const cat = {
-  group: 'cat', level: 1, similar: ['tiger', 'lion', 'fox'],
+  group: 'cat', level: 1, similar: ['tiger', 'leopard', 'fox'],
   box: [-68, -61, 68, 33],
   draw(ctx) {
     const edge = '#5a2c0e';
@@ -382,7 +382,7 @@ const LION = (() => {
   };
 })();
 const lion = {
-  group: 'cat', level: 1, similar: ['tiger', 'cat', 'bear'],
+  group: 'cat', level: 1, similar: ['tiger', 'leopard', 'cheetah'],
   box: [-96, -60, 80, 47],
   draw(ctx) {
     const edge = '#4a3018';
@@ -600,7 +600,7 @@ const TIGER = (() => {
   };
 })();
 const tiger = {
-  group: 'cat', level: 1, similar: ['lion', 'cat', 'zebra'],
+  group: 'cat', level: 1, similar: ['lion', 'leopard', 'cat'],
   box: [-107, -45, 95, 51],
   draw(ctx) {
     const edge = '#4a2408';
@@ -805,7 +805,7 @@ const DOG = {
   ],
 };
 const dog = {
-  group: 'dog', level: 1, similar: ['fox', 'cat', 'bear'],
+  group: 'dog', level: 1, similar: ['wolf', 'fox', 'raccoonDog'],
   box: [-82, -68, 44, 47],
   draw(ctx) {
     const edge = '#5a2c0c';
@@ -944,7 +944,7 @@ const FOX = (() => {
   };
 })();
 const fox = {
-  group: 'dog', level: 2, similar: ['dog', 'cat', 'squirrel'],
+  group: 'dog', level: 2, similar: ['dog', 'wolf', 'raccoonDog'],
   box: [-76, -47, 100, 41],
   draw(ctx) {
     const edge = '#4a2008';
@@ -1094,7 +1094,7 @@ const BEAR = (() => {
   };
 })();
 const bear = {
-  group: 'bear', level: 1, similar: ['panda', 'dog', 'pig'],
+  group: 'bear', level: 1, similar: ['blackBear', 'polarBear', 'panda'],
   box: [-90, -39, 68, 46],
   draw(ctx) {
     const edge = '#2e1a0c';
@@ -1211,7 +1211,7 @@ const PANDA = (() => {
   };
 })();
 const panda = {
-  group: 'bear', level: 1, similar: ['bear', 'koala', 'monkey'],
+  group: 'bear', level: 1, similar: ['redPanda', 'bear', 'blackBear'],
   box: [-75, -35, 56, 41],
   draw(ctx) {
     const edge = '#3a3a40';
@@ -1331,7 +1331,7 @@ const MONKEY = {
   ],
 };
 const monkey = {
-  group: 'monkey', level: 1, similar: ['koala', 'squirrel', 'bear'],
+  group: 'monkey', level: 1, similar: ['chimp', 'gorilla', 'lemur'],
   box: [-58, -36, 26, 34],
   draw(ctx) {
     const edge = '#3e3024';
@@ -1431,7 +1431,7 @@ const KANGAROO = {
   ],
 };
 const kangaroo = {
-  group: 'kangaroo', level: 1, similar: ['rabbit', 'koala', 'dog'],
+  group: 'kangaroo', level: 1, similar: ['rabbit', 'koala', 'tasmanianDevil'],
   box: [-50, -89, 78, 42],
   draw(ctx) {
     const edge = '#4a1e10';
@@ -1533,7 +1533,7 @@ const KOALA = {
   ],
 };
 const koala = {
-  group: 'koala', level: 1, similar: ['panda', 'monkey', 'kangaroo'],
+  group: 'koala', level: 1, similar: ['tasmanianDevil', 'kangaroo', 'panda'],
   box: [-60, -100, 26, 74],
   draw(ctx) {
     const edge = '#3a3a3e';
