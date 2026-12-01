@@ -841,3 +841,24 @@ export function chain(joints, k) {
   }
   return out;
 }
+
+// ほねの 長さと 角度から 関節の 列を 作る（あし。v0.21.1）。root = つけねの 関節 [x, y, 太さの 半径]、
+// segs = [[ほねの 長さ, 角度（度。まっすぐ 下が 0、＋は しっぽ（右）がわ、−は あたま（左）がわへ ふる）, 先の 関節の 半径], …]。
+// plant = じめんの 高さ: さいごの ほねは、先が じめんに つく 角度に きめなおす（ふる むきは 書いた 角度の ＋−。とどかない ときは まっすぐ 下）。
+// 関節の 位置を 1つずつ 手で 決めると、手前と むこうの あしで ほねの 長さが そろわず、4本を そろえて つっ立つ かたい すがたに なりやすい。
+// ほねの 長さを 決めて 角度だけ 変えれば、「前へ 出した あし」「うしろへ けった あし」が 同じ あしの 形の まま 作れる
+export function bones(root, segs, plant = null) {
+  const J = [root];
+  let [x, y] = root;
+  segs.forEach(([len, deg, r], i) => {
+    let a = (deg * PI) / 180;
+    if (plant != null && i === segs.length - 1) {
+      const c = Math.max(-1, Math.min(1, (plant - r - y) / len));
+      a = Math.acos(c) * (deg < 0 ? -1 : 1);
+    }
+    x += Math.sin(a) * len;
+    y += Math.cos(a) * len;
+    J.push([x, y, r]);
+  });
+  return J;
+}
