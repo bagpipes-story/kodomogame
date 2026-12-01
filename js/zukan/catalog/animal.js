@@ -13,16 +13,16 @@
 export const GROUPS = [
   'cat', 'dog', 'bear', 'redpanda', 'raccoon', 'hyena', 'mongoose',
   'pig', 'hippo', 'bovid', 'deer', 'giraffe', 'camel', 'horse', 'tapir', 'rhino', 'elephant',
-  'ape', 'monkey', 'lemur', 'rabbit', 'rodent', 'hedgehog', 'mole', 'bat',
-  'kangaroo', 'koala', 'wombat',
+  'ape', 'monkey', 'lemur', 'rabbit', 'rodent', 'hedgehog', 'mole',
+  'kangaroo', 'koala', 'devil',
   'fowl', 'owl', 'flamingo', 'ratite',
   'croc', 'snake', 'frog',
 ];
 export const ORDERS = [
   { key: 'carnivore', groups: ['cat', 'dog', 'bear', 'redpanda', 'raccoon', 'hyena', 'mongoose'] },
   { key: 'hoofed', groups: ['pig', 'hippo', 'bovid', 'deer', 'giraffe', 'camel', 'horse', 'tapir', 'rhino', 'elephant'] },
-  { key: 'small', groups: ['ape', 'monkey', 'lemur', 'rabbit', 'rodent', 'hedgehog', 'mole', 'bat'] },
-  { key: 'marsupial', groups: ['kangaroo', 'koala', 'wombat'] },
+  { key: 'small', groups: ['ape', 'monkey', 'lemur', 'rabbit', 'rodent', 'hedgehog', 'mole'] },
+  { key: 'marsupial', groups: ['kangaroo', 'koala', 'devil'] },
   { key: 'bird', groups: ['fowl', 'owl', 'flamingo', 'ratite'] },
   { key: 'reptile', groups: ['croc', 'snake', 'frog'] },
 ];
