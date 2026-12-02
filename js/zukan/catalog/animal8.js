@@ -264,23 +264,23 @@ const hind = (root, G, kneeY, ang, rr, dx = 0, heel = 0.46) => {
 // → かたの 高さ ÷ あたまと からだ ≒ 0.45。この 絵: かたの 高さ 58、どう（むね〜しり）88、むねの ふかさ 31（高さの 5わり強）、しっぽ 46
 const JAGUAR = (() => {
   const G = 40;
-  const F = frame({ G, sh: 60, L: 86, cx: -30, chest: 28, waist: 24, hipK: 0.98 });
+  const F = frame({ G, sh: 60, L: 86, cx: -30, chest: 30, waist: 26, hipK: 0.98 });
   const H = head({ at: [-66, -13], r: [14, 12.8], d: 8, ml: 10.6, mr: [10.4, 8.2], drop: 3.4, ears: [{ kind: 'round', a: -5.4, b: 12, rx: 3.5, ry: 3.5 }] });
   return quad({
     G, head: H, F, kLeg: 4,
     trunk: F.trunk,
     neck: [[-36, -8, 15.6], [-50, -10, 14.6], [-60, -12, 13.6]],
-    nF: fore(F.sR, G, F.elbowY, [16, -16, -1], [10.4, 6.8, 5.8]),
-    fF: fore(F.sR, G, F.elbowY, [4, 12, 1], [9.8, 6.4, 5.4], 7),
-    nH: hind(F.hR, G, F.kneeY, [-12, 40, -1], [10.6, 5.8, 5.2], 3, 0.42),
-    fH: hind(F.hR, G, F.kneeY, [-40, 28, -1], [10, 5.4, 4.8], -7, 0.42),
-    paw: [12, 5.4], pawH: [11, 4.8],
+    nF: fore(F.sR, G, F.elbowY, [16, -14, -1], [11.6, 7.6, 6.2]),
+    fF: fore(F.sR, G, F.elbowY, [4, 12, 1], [11.0, 7.2, 5.9], 7),
+    nH: hind(F.hR, G, F.kneeY, [-12, 38, -1], [11.4, 6.4, 5.6], 4, 0.42),
+    fH: hind(F.hR, G, F.kneeY, [-38, 26, -1], [10.8, 6.1, 5.3], -7, 0.42),
+    paw: [13, 5.8], pawH: [12, 5.2],
     tail: [[F.hx + 15, F.yh + 6, 4.8], [F.hx + 25, F.yh + 12, 4.4], [F.hx + 32, F.yh + 22, 4.1], [F.hx + 35, F.yh + 34, 3.8], [F.hx + 35, F.yh + 44, 3.6]],
   });
 })();
 const jaguar = {
   group: 'cat', level: 2, similar: ['leopard', 'cheetah', 'tiger'],
-  box: [-90, -40, 77, 45],
+  box: [-92, -35, 61, 45],
   draw(ctx) {
     const edge = '#4a2a0c';
     const H = JAGUAR.head;
@@ -361,7 +361,7 @@ const SNOWLEO = (() => {
 })();
 const snowLeopard = {
   group: 'cat', level: 2, similar: ['leopard', 'jaguar', 'lynx'],
-  box: [-81, -40, 106, 45],
+  box: [-81, -38, 104, 38],
   draw(ctx) {
     const edge = '#4c4a48';
     const H = SNOWLEO.head;
@@ -449,7 +449,7 @@ const LYNX = (() => {
 })();
 const lynx = {
   group: 'cat', level: 3, similar: ['serval', 'cat', 'snowLeopard'],
-  box: [-73, -44, 55, 48],
+  box: [-73, -43, 49, 50],
   draw(ctx) {
     const edge = '#4a3828';
     const H = LYNX.head;
@@ -501,24 +501,28 @@ const lynx = {
 // ネコの なかまで いちばん 長い あし（あしの 長さ ≒ どうの ふかさの 1.4ばい）と やや 長い くび（前へ ななめ 45度）。
 // どうの 長さ ≒ かたの 高さの 1.3ばい。きいろに くろい 点、くび・かたは たての すじ。しっぽは みじかく くろい わ と くろい 先
 // v0.21.8 直し: 前の 絵は どうが 小さすぎ、くびが キリンの ように まっすぐ 立ち、あしが どうの 2.5ばいも あった
+// 資料の 数字（Wikipedia 英語版・SANBI・サンディエゴ動物園 など）: あたまと からだ 67〜100cm、かたの 高さ 54〜62cm、しっぽ 24〜45cm
+// （うしろあしの 半分ほど）。からだの 大きさの わりに ネコの なかまで いちばん あしが 長い。ほっそりした からだ
+// → かたの 高さ ÷ あたまと からだ ≒ 0.7。この 絵: かたの 高さ 64、どう 68、むねの ふかさ 23（高さの 36%）、こしは くびれる、しっぽ 30
 const SERVAL = (() => {
-  const G = 46;
+  const G = 58;
+  const F = frame({ G, sh: 64, L: 68, cx: -15.7, chest: 23, waist: 16, hipK: 1.03 });
   const H = head({ at: [-42, -17], r: [7.8, 7.4], d: 10, ml: 5.8, mr: [5.2, 3.8], drop: 1.6, ears: [{ kind: 'round', a: -3.2, b: 10.6, rx: 5, ry: 8.4 }] });
   return quad({
-    G, head: H,
-    trunk: [[-18, 5, 11.6, 11.4], [4, 4, 21, 9], [25, 4, 11, 11], [-18, -3, 8, 4]],
-    neck: [[-22, 0, 9.4], [-29, -6, 8], [-36, -12, 7.2]],
-    nF: foreLeg([-20, 9, 7], G, [12, -16, -1], [5, 3.3, 3.2]),
-    fF: foreLeg([-15, 9, 6.6], G, [28, 12, 1], [4.8, 3.1, 3]),
-    nH: hindLeg([26, 8, 8.6], G, [-8, 46, 1], [5.6, 3.3, 3.2]),
-    fH: hindLeg([21, 8, 8.2], G, [-36, 30, -1], [5.2, 3.1, 3]),
+    G, head: H, F, kLeg: 4,
+    trunk: F.trunk,
+    neck: [[-21, 2, 9.6], [-29, -6, 8], [-36, -12, 7.2]],
+    nF: fore(F.sR, G, F.elbowY, [16, -14, -1], [4.6, 3.1, 3]),
+    fF: fore(F.sR, G, F.elbowY, [4, 12, 1], [4.4, 2.9, 2.8], 5),
+    nH: hind(F.hR, G, F.kneeY, [-12, 38, -1], [5, 3, 2.9], 2, 0.48),
+    fH: hind(F.hR, G, F.kneeY, [-38, 26, -1], [4.8, 2.8, 2.8], -5, 0.48),
     paw: [7, 3.4], pawH: [6.8, 3.2],
-    tail: [[34, 0, 3.4], [42, 3, 3.2], [48, 9, 3], [51, 17, 2.8]],
+    tail: [[F.hx + 11, F.yh + 5, 3.4], [F.hx + 19, F.yh + 9, 3.2], [F.hx + 25, F.yh + 16, 3], [F.hx + 28, F.yh + 24, 2.8]],
   });
 })();
 const serval = {
   group: 'cat', level: 2, similar: ['cheetah', 'lynx', 'cat'],
-  box: [-58, -38, 56, 50],
+  box: [-58, -38, 56, 62],
   draw(ctx) {
     const edge = '#4a3414';
     const H = SERVAL.head;
@@ -529,11 +533,11 @@ const serval = {
       stops: ['#f6dc9e', '#e6bc6a', '#cc9a46', '#a87830'],
       farStops: ['#a87c3e', '#bc9250', '#c8a262'],
       farEar: { dx: 2.8, dy: 0.4, color: '#2a1e12' },
-      farPattern: (c, lg) => scatter(lg, 4, 855, (x, y) => (y < 38 ? 0.6 : 0), dot),
+      farPattern: (c, lg) => scatter(lg, 4, 855, (x, y) => (y < 50 ? 0.6 : 0), dot),
       farFur: { n: 40, color: 'rgba(110,76,30,0.25)', seed: 856 },
       pattern: (c, body) => {
-        ctx.fillStyle = vgrad(ctx, 8, 20, ['rgba(252,246,230,0)', 'rgba(252,246,230,0.8)', 'rgba(252,246,230,0)']);
-        ctx.fillRect(-90, 8, 180, 14);
+        ctx.fillStyle = vgrad(ctx, 10, 22, ['rgba(252,246,230,0)', 'rgba(252,246,230,0.8)', 'rgba(252,246,230,0)']);
+        ctx.fillRect(-90, 10, 180, 12);
         // くび・かたの たての すじ（くびの むきに そって 長く。くびの 中心線から ずらして 4本）
         const P0 = [-36, -12];
         const P1 = [-17, 4];
@@ -545,15 +549,15 @@ const serval = {
           band(ctx, [p(s0), p((s0 + s1) / 2), p(s1)], [0.4, 1.2, 0.5], black);
         }
         // どう・あしの 点（どうは 大きく、あしは 小さく）
-        scatter(body, 5, 851, (x, y) => (x > -16 && y < 40 ? (y < 14 ? 1 : 0.66) : 0), dot);
+        scatter(body, 5, 851, (x, y) => (x > -16 && y < 52 ? (y < 17 ? 1 : 0.66) : 0), dot);
         legBands(ctx, SERVAL.tail, [0.36, 0.58], black, 2.6);
-        shape(ctx, ell(51, 17, 3, 3, 10), black, null);
+        shape(ctx, ell(SERVAL.F.hx + 28, SERVAL.F.yh + 24, 3, 3, 10), black, null);
         shape(ctx, [H.L(11, -1.2), H.L(6, -0.8), H.L(2, -3.2), H.L(-3, -6.8), H.L(3, -7.6), H.L(8, -6), H.L(11, -4)], 'rgba(252,246,234,0.92)', null);
         stroke(ctx, [H.L(1, 5.6), H.L(-2, 3), H.L(-5, 2)], black, 0.8);
       },
       furs: [
-        { n: 380, len: 1.6, dir: flow(14, -40), color: 'rgba(110,76,30,0.22)', seed: 852 },
-        { n: 280, len: 1.6, dir: flow(14, -40), color: 'rgba(255,246,220,0.3)', seed: 853 },
+        { n: 380, len: 1.6, dir: flow(18, -40), color: 'rgba(110,76,30,0.22)', seed: 852 },
+        { n: 280, len: 1.6, dir: flow(18, -40), color: 'rgba(255,246,220,0.3)', seed: 853 },
       ],
       face: () => {
         // みみの うちがわは 白い 毛（ふちの 内がわに うすく）
@@ -572,23 +576,27 @@ const serval = {
 // うしろへ すこし かたむく）、クリーム色の ふかふかの まるい からだ、みじかめの あし（アカギツネより みじかい）、
 // みじかい くびは 前へ ななめ。みじかい 口先、ふさふさの しっぽは ひくく うしろへ（先が くろい）
 // v0.21.8 直し: 前の 絵は あしが 長く ほそく、くびが まっすぐ 立って、シカや ヤギの ように 見えた
+// 資料の 数字（サンディエゴ動物園・Britannica・Animal Diversity Web・スミソニアン など）: あたまと からだ 33〜41cm、かたの 高さ 18〜22cm、
+// しっぽ 18〜31cm、みみ 9〜15cm（いちばん 小さな イヌの なかま。みみは からだの 3わりほど）
+// → かたの 高さ ÷ あたまと からだ ≒ 0.55。この 絵: かたの 高さ 40、どう 50、むねの ふかさ 18（毛の ぶん）、みみ 20、しっぽ 44。あしは 細い
 const FENNEC = (() => {
   const G = 36;
-  const H = head({ at: [-30, -8], r: [8.6, 8], d: 10, ml: 6.4, mr: [4.6, 2.6], drop: 2, ears: [{ kind: 'point', a: -3.2, b: 6, w: 9.6, h: 18, lean: 2.6 }] });
+  const F = frame({ G, sh: 40, L: 50, cx: -12, chest: 18, waist: 15.4 });
+  const H = head({ at: [-30, -8], r: [8.6, 8], d: 10, ml: 6.4, mr: [4.6, 2.6], drop: 2, ears: [{ kind: 'point', a: -3.2, b: 6, w: 10, h: 20, lean: 2.8 }] });
   return quad({
-    G, head: H,
-    trunk: [[-11, 5, 10.6, 10], [3, 4, 14, 9.4], [15, 4, 10, 10]],
-    neck: [[-15, 1, 8.6], [-23, -4, 7.6]],
-    nF: foreLeg([-13, 10, 5.6], G, [10, -16, -1], [3.8, 2.6, 2.4]),
-    fF: foreLeg([-9, 10, 5.2], G, [26, 12, 1], [3.6, 2.5, 2.3]),
-    nH: hindLeg([16, 9, 7], G, [-8, 42, 1], [4.6, 2.6, 2.4]),
-    fH: hindLeg([12, 9, 6.6], G, [-32, 28, -1], [4.3, 2.5, 2.3]),
-    paw: [5, 2.6],
+    G, head: H, F, kLeg: 3,
+    trunk: F.trunk,
+    neck: [[-16, 2, 8.4], [-23, -3, 7.6]],
+    nF: fore(F.sR, G, F.elbowY, [16, -14, -1], [3.3, 2.2, 2.1]),
+    fF: fore(F.sR, G, F.elbowY, [4, 12, 1], [3.1, 2.1, 2.0], 4),
+    nH: hind(F.hR, G, F.kneeY, [-12, 38, -1], [3.7, 2.2, 2.1], 2, 0.46),
+    fH: hind(F.hR, G, F.kneeY, [-38, 26, -1], [3.5, 2.1, 2.0], -4, 0.46),
+    paw: [4.6, 2.3],
   });
 })();
 const fennec = {
   group: 'dog', level: 2, similar: ['fox', 'serval', 'meerkat'],
-  box: [-48, -32, 50, 39],
+  box: [-48, -33, 50, 39],
   draw(ctx) {
     const edge = '#6a5034';
     const H = FENNEC.head;
@@ -606,7 +614,7 @@ const fennec = {
       behind: () => bushyTail(ctx, [[20, 0], [29, 4], [37, 10], [42, 18], [44, 24]], [5, 7.6, 8.6, 7.6, 4.6], { stops: ['#e8cc9c', '#dcbc88', '#c8a474'], fz: '#c8a676', tip: [0.8, '#2a2018'], seed: 861, len: 3.6 }),
       pattern: (c, body) => {
         topE = edgeOf(body, -18, 24, 22, true);
-        botE = edgeOf(body, -8, 14, 12, false, 15.6, 8);
+        botE = edgeOf(body, -6, 12, 10, false, 15, 8);
         ctx.fillStyle = vgrad(ctx, 6, 16, ['rgba(255,252,242,0)', 'rgba(255,252,242,0.85)', 'rgba(255,252,242,0)']);
         ctx.fillRect(-60, 6, 120, 16);
         // かお: 口先・ほおは 白、目から 口へ うすい ちゃの すじ
@@ -639,23 +647,27 @@ const fennec = {
 
 // リカオン（真横・左むき・あるく）: ほそく 長い あし（オオカミより やせた からだ）、大きな まるい みみ（たてに 立つ）、
 // くろ・きいろ・白の ふぞろいな まだら（1とうずつ ちがう）、くろい 口先と ひたいの くろい すじ。ふさふさの しっぽは 先が 白い
+// 資料の 数字（Mammalian Species 1017・Britannica・Animal Diversity Web など）: あたまと からだ 76〜112cm、かたの 高さ 61〜78cm、しっぽ 30〜41cm。
+// せが 高く やせた からだ、長く きんにくの ついた あし。ゆびは どの あしも 4本（ほかの イヌの なかまは まえあしが 5本）
+// → かたの 高さ ÷ あたまと からだ ≒ 0.72（どうの 長さ ≒ かたの 高さ）。この 絵: かたの 高さ 70、どう 70、むねの ふかさ 29、こしは 強く くびれる（18）、しっぽ 36
 const WILDDOG = (() => {
-  const G = 46;
+  const G = 42;
+  const F = frame({ G, sh: 70, L: 70, cx: -23, chest: 29, waist: 18, hipK: 0.98, hipD: 22 });
   const H = head({ at: [-53, -30], r: [9.6, 9], d: 10, ml: 9.4, mr: [6.4, 4.6], drop: 2.6, ears: [{ kind: 'round', a: -3.6, b: 9.6, rx: 4.6, ry: 6.4 }] });
   return quad({
-    G, head: H,
-    trunk: [[-23, -12, 14.6, 15.6], [3, -15, 24, 10], [26, -13, 11.6, 12.6], [-23, -25, 10, 5]],
-    neck: [[-28, -18, 11], [-40, -24, 9.4], [-49, -28, 8.6]],
-    nF: foreLeg([-26, -8, 8.6], G, [14, -18, -1], [5.4, 3.4, 3]),
-    fF: foreLeg([-21, -8, 8.2], G, [30, 14, 1], [5.1, 3.2, 2.8]),
-    nH: hindLeg([28, -10, 10.6], G, [-8, 48, 1], [6, 3.4, 3]),
-    fH: hindLeg([23, -10, 10], G, [-38, 32, -1], [5.6, 3.2, 2.8]),
-    paw: [7.6, 3.2], pawH: [7.2, 3],
+    G, head: H, F, kLeg: 4,
+    trunk: F.trunk,
+    neck: [[-28, -17, 11], [-40, -24, 9.4], [-49, -28, 8.6]],
+    nF: fore(F.sR, G, F.elbowY, [16, -14, -1], [5, 3.1, 2.9]),
+    fF: fore(F.sR, G, F.elbowY, [4, 12, 1], [4.8, 2.9, 2.8], 6),
+    nH: hind(F.hR, G, F.kneeY, [-12, 38, -1], [5.4, 3, 2.8], 3, 0.48),
+    fH: hind(F.hR, G, F.kneeY, [-38, 26, -1], [5.1, 2.8, 2.7], -6, 0.48),
+    paw: [7.4, 3.2], pawH: [7, 3],
   });
 })();
 const africanWildDog = {
   group: 'dog', level: 3, similar: ['hyena', 'wolf', 'dog'],
-  box: [-73, -47, 51, 50],
+  box: [-73, -47, 49, 49],
   draw(ctx) {
     const edge = '#2a2018';
     const H = WILDDOG.head;
@@ -669,7 +681,7 @@ const africanWildDog = {
       farEar: { dx: 3, dy: 0.4, color: '#1e1812' },
       shade: 'rgba(30,22,14,0.16)',
       behind: () => {
-        const T = bushyTail(ctx, [[33, -15], [39, -8], [42, 3], [42, 15], [40, 25], [38, 31]], [3.6, 5, 6, 6.8, 6.4, 3.6], { stops: ['#8a6a3a', '#3a2e22', '#3a2e22', '#f4f0e6', '#f4f0e6', '#f4f0e6'], fz: '#3a2e22', tip: [0.5, '#f6f2ea'], seed: 871, len: 3.6 });
+        const T = bushyTail(ctx, [[30, -20], [37, -13], [40, -2], [40, 10], [38, 20], [36, 26]], [3.6, 5, 6, 6.8, 6.4, 3.6], { stops: ['#8a6a3a', '#3a2e22', '#3a2e22', '#f4f0e6', '#f4f0e6', '#f4f0e6'], fz: '#3a2e22', tip: [0.5, '#f6f2ea'], seed: 871, len: 3.6 });
         // 白い 先は 白い 背景に とけるので、うすい ふちの 線を つける
         stroke(ctx, T.down.slice(Math.floor(T.down.length * 0.6)), 'rgba(90,80,70,0.55)', 0.45, false);
         stroke(ctx, T.up.slice(Math.floor(T.up.length * 0.6)), 'rgba(90,80,70,0.55)', 0.45, false);
@@ -714,24 +726,29 @@ const africanWildDog = {
 // マレーグマ（真横・左むき・あるく）: いちばん 小さな クマ。みじかく つやの ある まっくろな 毛（ふちは ぼさぼさに しない）、
 // むねに オレンジ色の はんげつの もよう（あたまを すこし 上げて のどの 下に 見せる）。みじかい うす茶の 口先、
 // 小さな まるい みみ。まえあしは 内また ぎみ で、まがった 長い つめ（きのぼり）が 足の 先に 見える
+// 資料の 数字（Wikipedia 英語版・GBIF・Bear Biology・ナショナル ジオグラフィック など）: あたまと からだ 100〜140cm、かたの 高さ 60〜78cm（70 くらい）、
+// した 20〜25cm（とても 長く ほそい）。まえあしは ほかの クマより 外へ 弓なりに まがり、足は 内がわを むく（きのぼり）。かまの 形の 長い つめ（10cm 以上）
+// → かたの 高さ ÷ あたまと からだ ≒ 0.55。この 絵: かたの 高さ 62、どう 80、むねの ふかさ 34。うしろあしは かかとまで じめんに つく（クマは 足の うら ぜんたいで あるく）
 const SUNBEAR = (() => {
-  const G = 44;
+  const G = 37;
+  const F = frame({ G, sh: 62, L: 80, cx: -22, chest: 34, waist: 32, hipK: 0.98 });
   const H = head({ at: [-51, -24], r: [11, 10.6], d: 2, ml: 8, mr: [7.6, 6], drop: 1.6, ears: [{ kind: 'round', a: -4.4, b: 9.8, rx: 3, ry: 2.8 }] });
   return quad({
-    G, head: H,
-    trunk: [[-22, -7, 17, 18], [5, -8, 25, 16], [28, -7, 15.6, 17]],
+    G, head: H, F, kLeg: 5,
+    trunk: F.trunk,
     neck: [[-28, -13, 14], [-39, -18, 12.6], [-47, -22, 11.6]],
-    nF: foreLeg([-25, 0, 11], G, [6, -20, -1], [8.4, 6.6, 5.2]),
-    fF: foreLeg([-18, 0, 10.4], G, [26, 12, 1], [8, 6.2, 5]),
-    nH: hindLeg([29, -1, 13], G, [-4, 36, 1], [9, 6.2, 5]),
-    fH: hindLeg([22, -1, 12.4], G, [-32, 26, -1], [8.6, 5.8, 4.8]),
-    paw: [11, 4.8], pawH: [12, 4.6],
-    tail: [[43, -7, 3], [46, -3, 2.4]],
+    nF: fore(F.sR, G, F.elbowY, [14, -16, -1], [9.6, 7, 5.8]),
+    fF: fore(F.sR, G, F.elbowY, [2, 8, 1], [9.2, 6.6, 5.4], 5),
+    // うしろあし: かかとは じめんの すぐ 上（heel を 小さく）、足の うらは 長く ひらたい
+    nH: hind(F.hR, G, F.kneeY, [-4, 20, -1], [10.6, 6.6, 5.2], 5, 0.2),
+    fH: hind(F.hR, G, F.kneeY, [-20, 4, -1], [10, 6.2, 5], -5, 0.2),
+    paw: [11, 5], pawH: [14, 4.8],
+    tail: [[F.hx + 15, F.yh + 9, 3], [F.hx + 18, F.yh + 13, 2.4]],
   });
 })();
 const sunBear = {
   group: 'bear', level: 3, similar: ['blackBear', 'bear', 'panda'],
-  box: [-71, -37, 56, 48],
+  box: [-75, -37, 48, 41],
   draw(ctx) {
     const edge = '#0a0a0c';
     const H = SUNBEAR.head;
@@ -768,6 +785,10 @@ const sunBear = {
       ],
       face: () => {
         shape(ctx, ell(...H.L(-4.4, 9.6), 1.6, 1.5, 10), 'rgba(70,62,60,0.8)', null);
+        // とても 長い した（口の 先から 前へ 出て 下へ まがる。ほそく ピンク。口は とじた まま 先から 出す）
+        const T = snake([H.L(15.6, -3.4), H.L(19, -3.8), H.L(22.4, -5.6), H.L(24, -9), H.L(23.6, -12.6)], [1.5, 1.6, 1.5, 1.3, 0.9], 16);
+        shape(ctx, T.outline, lgrad(ctx, ...H.L(16, -3), ...H.L(24, -12), ['#e88a94', '#f2a2aa', '#f6b4ba']), 'rgba(150,60,70,0.8)', 0.4);
+        stroke(ctx, T.c.slice(3, 13), 'rgba(190,90,100,0.5)', 0.35, false);
         muzzleMarks(ctx, H, { size: 1.15, mouth: 'rgba(60,40,24,0.9)' });
         mEye(ctx, ...H.L(4.6, 3), 1.2, { iris: '#4a3018', pr: 0.55, ring: 'rgba(0,0,0,0.9)', lid: 'rgba(110,110,120,0.5)' });
       },
@@ -837,24 +858,28 @@ const badger = {
 
 // ハクビシン（真横・左むき・あるく）: ほそ長い どうと みじかい あし、からだと 同じくらい 長い しっぽ（先へ こく なる）。
 // ひたいから はなへ とおる 白い すじ（名前の「白鼻」）、目の まわりから 口先は くろっぽく、目の 下・ほおは 白。はいいろがかった ちゃいろ、あしは こい
+// 資料の 数字（Animal Diversity Web・Wikipedia 英語版・Handbook of the Mammals of the World の 記載 など）: あたまと からだ 50〜76cm、しっぽ 50〜64cm
+// （からだの 3分の2 以上）、体重 3〜6kg。かたの 高さの 数字は 見つからず（資料なし）、写真の 比率から あたまと からだの 3わり強と した。あしは みじかく、どうが 長く ひくい
+// この 絵: かたの 高さ 35、どう 68、むねの ふかさ 17、しっぽ 70
 const CIVET = (() => {
-  const G = 30;
+  const G = 18;
+  const F = frame({ G, sh: 35, L: 68, cx: -21, chest: 17, waist: 15, hipK: 1.04 });
   const H = head({ at: [-49, -6], r: [8.4, 7.6], d: 12, ml: 7.6, mr: [5, 3], drop: 1.6, ears: [{ kind: 'round', a: -3.6, b: 7.6, rx: 3, ry: 3.2 }] });
   return quad({
-    G, head: H,
-    trunk: [[-23, -5, 12, 11.6], [2, -7, 24, 10.6], [24, -6, 12, 11]],
-    neck: [[-29, -6, 9.6], [-40, -6.6, 8.6]],
-    nF: foreLeg([-25, 2, 6.4], G, [8, -16, -1], [4.4, 3.2, 2.6]),
-    fF: foreLeg([-20, 2, 6], G, [26, 12, 1], [4.2, 3, 2.5]),
-    nH: hindLeg([25, 1, 7.6], G, [-6, 42, 1], [4.8, 3.2, 2.6]),
-    fH: hindLeg([20, 1, 7.2], G, [-34, 28, -1], [4.5, 3, 2.5]),
-    paw: [5.6, 2.6], pawH: [5.4, 2.5],
-    tail: [[33, -10, 4.6], [46, -12, 4.2], [60, -9, 3.8], [72, -2, 3.4], [81, 8, 3], [86, 18, 2.4]],
+    G, head: H, F, kLeg: 3,
+    trunk: F.trunk,
+    neck: [[-29, -7, 9.4], [-40, -6.6, 8.6]],
+    nF: fore(F.sR, G, F.elbowY, [16, -14, -1], [3.8, 2.7, 2.5]),
+    fF: fore(F.sR, G, F.elbowY, [4, 12, 1], [3.6, 2.6, 2.4], 5),
+    nH: hind(F.hR, G, F.kneeY, [-12, 38, -1], [4.2, 2.6, 2.4], 2, 0.44),
+    fH: hind(F.hR, G, F.kneeY, [-38, 26, -1], [4.0, 2.5, 2.3], -5, 0.44),
+    paw: [5.4, 2.5], pawH: [5.2, 2.4],
+    tail: [[F.hx + 12, F.yh + 5, 4.4], [F.hx + 26, F.yh + 4, 4], [F.hx + 40, F.yh + 7, 3.6], [F.hx + 52, F.yh + 13, 3.2], [F.hx + 61, F.yh + 22, 2.8], [F.hx + 66, F.yh + 31, 2.2]],
   });
 })();
 const civet = {
   group: 'civet', level: 3, similar: ['raccoonDog', 'badger', 'redPanda'],
-  box: [-68, -18, 90, 35],
+  box: [-68, -21, 89, 23],
   draw(ctx) {
     const edge = '#2e2620';
     const H = CIVET.head;
@@ -986,15 +1011,15 @@ export const SPECIES = {
 
 // 見分けポイントの 印の 場所（文字の marks と 同じ 数・同じ じゅん。絵の はこの 中）
 export const MARK_POINTS = {
-  jaguar: [[0, -14], [-38, 30], [-66, -24], [66, 10]],
-  snowLeopard: [[0, -14], [80, 12], [10, -28], [-70, -16]],
-  lynx: [[-51, -40], [-51, -12], [51, -6], [-34, 42]],
-  serval: [[-41, -32], [-20, 30], [6, 4], [51, 17]],
-  fennec: [[-31, -24], [2, 4], [43, 22], [-42, -4]],
-  africanWildDog: [[4, -14], [-56, -40], [39, 28], [-30, 30]],
-  sunBear: [[-40, 0], [6, -16], [-62, -20], [-44, 42]],
+  jaguar: [[0, -6], [-34, 28], [-66, -18], [53, 8]],
+  snowLeopard: [[0, -14], [80, 6], [8, -27], [-70, -13]],
+  lynx: [[-51, -39], [-51, -11], [44, -10], [-36, 44]],
+  serval: [[-41, -32], [-20, 40], [6, 4], [51, 16]],
+  fennec: [[-31, -26], [2, 4], [43, 22], [-42, -4]],
+  africanWildDog: [[0, -14], [-56, -40], [37, 23], [-28, 28]],
+  sunBear: [[-38, 0], [6, -14], [-62, -20], [-42, 36], [-74, -16]],
   badger: [[-42, -6], [-30, 32], [-58, -2], [42, -4]],
-  civet: [[-50, -10], [0, -6], [70, 0], [-20, 22]],
+  civet: [[-50, -10], [0, -8], [70, -6], [-24, 12]],
   skunk: [[0, -16], [32, -36], [-42, -7], [-26, 28]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) SPECIES[id].marks = pts;
