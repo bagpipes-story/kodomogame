@@ -131,8 +131,8 @@ const mandrill = {
         shape(ctx, [[29, 35.6], [20, 36], [12, 37.6], [10, 40], [10, 42], [30, 42]], '#24201a', null);
       },
       furs: [
-        { n: 520, len: 2.6, dir: fdir, color: 'rgba(200,190,140,0.28)', seed: 10011, w: 0.32 },
-        { n: 440, len: 2.6, dir: fdir, color: 'rgba(0,0,0,0.3)', seed: 10012, w: 0.32 },
+        { n: 380, len: 2.8, dir: fdir, color: 'rgba(200,190,140,0.28)', seed: 10011, w: 0.32 },
+        { n: 320, len: 2.8, dir: fdir, color: 'rgba(0,0,0,0.3)', seed: 10012, w: 0.32 },
       ],
       vol: { dark: 0.16, wide: 3.4, light: 0.05 },
       edge,
