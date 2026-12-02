@@ -22,6 +22,9 @@ import * as animalCatalog4 from '../js/zukan/catalog/animal4.js';
 import * as animalCatalog5 from '../js/zukan/catalog/animal5.js';
 import * as animalCatalog6 from '../js/zukan/catalog/animal6.js';
 import * as animalCatalog7 from '../js/zukan/catalog/animal7.js';
+import * as animalCatalog8 from '../js/zukan/catalog/animal8.js';
+import * as animalCatalog9 from '../js/zukan/catalog/animal9.js';
+import * as animalCatalog10 from '../js/zukan/catalog/animal10.js';
 import { ZUKAN_TEXT as animalText } from '../js/i18n/zukan/animal.js';
 
 const KANJI = /[一-鿿㐀-䶿]/;
@@ -157,16 +160,16 @@ assert.strictEqual(makeSet(insectCatalog, insectText).taxOrderOf('ladybug'), '�
 assert.ok(hasZukanArt('animal'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['animal', animalCatalog1], ['animal2', animalCatalog2], ['animal3', animalCatalog3], ['animal4', animalCatalog4], ['animal5', animalCatalog5], ['animal6', animalCatalog6], ['animal7', animalCatalog7]]) {
+  for (const [file, cat] of [['animal', animalCatalog1], ['animal2', animalCatalog2], ['animal3', animalCatalog3], ['animal4', animalCatalog4], ['animal5', animalCatalog5], ['animal6', animalCatalog6], ['animal7', animalCatalog7], ['animal8', animalCatalog8], ['animal9', animalCatalog9], ['animal10', animalCatalog10]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const animalCatalog = mergeCatalogs(animalCatalog1, animalCatalog2, animalCatalog3, animalCatalog4, animalCatalog5, animalCatalog6, animalCatalog7);
+const animalCatalog = mergeCatalogs(animalCatalog1, animalCatalog2, animalCatalog3, animalCatalog4, animalCatalog5, animalCatalog6, animalCatalog7, animalCatalog8, animalCatalog9, animalCatalog10);
 const nAnimal = checkSet('animal', animalCatalog, animalText);
-assert.strictEqual(nAnimal, 60); // v0.21.3 で 30種を 足した
+assert.strictEqual(nAnimal, 90); // v0.21.3・v0.21.8 で 30種ずつ 足した
 for (const id of Object.keys(animalText.species)) assert.ok(animalCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(animalCatalog, animalText).taxOrderOf('lion'), 'ネコ');
 
