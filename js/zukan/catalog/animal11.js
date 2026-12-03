@@ -375,9 +375,11 @@ function earTuft(ctx, E, len, color = '#16100c') {
   const uy = (ty - base[1]) / d;
   const px = -uy;
   const py = ux;
-  const end = [tx + ux * len + px * len * 0.12, ty + uy * len + py * len * 0.12];
-  shape(ctx, [[tx - ux * 2.4 + px * 1.3, ty - uy * 2.4 + py * 1.3], [tx + ux * len * 0.5 + px * 0.9, ty + uy * len * 0.5 + py * 0.9], end, [tx + ux * len * 0.45 - px * 0.5, ty + uy * len * 0.45 - py * 0.5], [tx - ux * 2.4 - px * 1.3, ty - uy * 2.4 - py * 1.3]], color, null);
-  stroke(ctx, [[tx, ty], [tx + ux * len * 0.7 + px * 0.6, ty + uy * len * 0.7 + py * 0.6]], 'rgba(120,100,90,0.35)', 0.35);
+  // 根もとは みみの 先の 内がわ。先へ ほそく なる 毛の たば（線を 何本か かさねる。ぬった 形だと 先が まるく なる）
+  for (const [k, side, wd] of [[1, 0.1, 0.9], [0.92, 0.5, 0.7], [0.86, -0.3, 0.7], [0.74, 0.9, 0.5], [0.7, -0.6, 0.5], [0.6, 0.2, 0.45]]) {
+    const l = len * k;
+    stroke(ctx, [[tx - ux * 2 + px * side * 0.6, ty - uy * 2 + py * side * 0.6], [tx + ux * l * 0.5 + px * side * 0.7, ty + uy * l * 0.5 + py * side * 0.7], [tx + ux * l + px * (side * 0.5 + l * 0.1), ty + uy * l + py * (side * 0.5 + l * 0.1)]], color, wd);
+  }
 }
 const caracal = {
   group: 'cat', level: 3, similar: ['lynx', 'serval', 'puma'],
