@@ -876,7 +876,7 @@ const slothBear = {
             fuzz(ctx, mane.map(([x, y]) => [x, y + 1.8]), () => -0.9, () => 'rgba(80,74,68,0.7)', 60, 5, 1455, 0.45);
           }
         }
-        if (botE?.length > 2) fuzz(ctx, botE.map(([x, y]) => [x, y - 0.8]), (i) => 1.5 + (i % 3) * 0.12, () => 'rgba(20,18,16,0.95)', 110, 3.6, 1456, 0.55);
+        if (botE?.length > 2) fuzz(ctx, botE.map(([x, y]) => [x, y - 0.8]), (i) => 1.5 + (i % 3) * 0.12, () => 'rgba(20,18,16,0.95)', 90, 2.8, 1456, 0.55);
         // 大きな ぼさぼさの みみ
         const E = H.earShapes[0];
         within(ctx, E, () => shape(ctx, ell(...H.L(-4, 9.4), 2, 2.2, 10), 'rgba(70,64,60,0.7)', null));
