@@ -1,6 +1,6 @@
 // catalog/animal.js — どうぶつの ずかん画（v0.21.0。別冊05 §3）。はじめの 30種＝バランスゲームと 同じ ID（ずかんの 記録を 消さない ため）。
 // むずかしい・おとなの なまえあてと その ずかんで 使う。かんたん・ふつうは いままでの つみきの 絵。
-// この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は animal2〜animal4.js（はじめの 30種）と animal5〜animal7.js（v0.21.3 で 足した 30種）、animal8〜animal10.js（v0.21.8 で 足した 30種）。registry.js が ぜんぶを 1つに まとめる。
+// この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は animal2〜animal4.js（はじめの 30種）と animal5〜animal7.js（v0.21.3 で 足した 30種）、animal8〜animal10.js（v0.21.8 で 足した 30種）、animal11〜animal13.js（v0.21.12 で 足した 30種）。registry.js が ぜんぶを 1つに まとめる。
 // （3つの 絵の ファイルを 同時に 描き進めた ため、どれかが 書きかけでも ほかが 読める ように 分けた）
 // きまり（むし・うみと 同じ）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイントを 先に 決めて その とおりに 描く
@@ -12,17 +12,17 @@
 // GROUPS = タブの 中の 見出し（科 くらいの なかま）、ORDERS = タブ（大きな なかま）。分類の「目」は 種類ごとに 文字の ファイルで 持つ
 export const GROUPS = [
   'cat', 'dog', 'bear', 'redpanda', 'raccoon', 'hyena', 'mongoose', 'weasel', 'skunk', 'civet',
-  'pig', 'hippo', 'bovid', 'deer', 'giraffe', 'camel', 'horse', 'tapir', 'rhino', 'elephant',
-  'ape', 'gibbon', 'monkey', 'lemur', 'rabbit', 'rodent', 'hedgehog', 'mole', 'sloth', 'armadillo', 'pangolin',
-  'kangaroo', 'koala', 'devil', 'monotreme',
+  'pig', 'hippo', 'bovid', 'deer', 'chevrotain', 'giraffe', 'camel', 'horse', 'tapir', 'rhino', 'elephant',
+  'ape', 'gibbon', 'monkey', 'lemur', 'loris', 'rabbit', 'rodent', 'hedgehog', 'mole', 'bat', 'sloth', 'armadillo', 'pangolin',
+  'kangaroo', 'koala', 'wombat', 'glider', 'devil', 'monotreme',
   'fowl', 'owl', 'flamingo', 'ratite',
   'croc', 'snake', 'frog',
 ];
 export const ORDERS = [
   { key: 'carnivore', groups: ['cat', 'dog', 'bear', 'redpanda', 'raccoon', 'hyena', 'mongoose', 'weasel', 'skunk', 'civet'] },
-  { key: 'hoofed', groups: ['pig', 'hippo', 'bovid', 'deer', 'giraffe', 'camel', 'horse', 'tapir', 'rhino', 'elephant'] },
-  { key: 'small', groups: ['ape', 'gibbon', 'monkey', 'lemur', 'rabbit', 'rodent', 'hedgehog', 'mole', 'sloth', 'armadillo', 'pangolin'] },
-  { key: 'marsupial', groups: ['kangaroo', 'koala', 'devil', 'monotreme'] },
+  { key: 'hoofed', groups: ['pig', 'hippo', 'bovid', 'deer', 'chevrotain', 'giraffe', 'camel', 'horse', 'tapir', 'rhino', 'elephant'] },
+  { key: 'small', groups: ['ape', 'gibbon', 'monkey', 'lemur', 'loris', 'rabbit', 'rodent', 'hedgehog', 'mole', 'bat', 'sloth', 'armadillo', 'pangolin'] },
+  { key: 'marsupial', groups: ['kangaroo', 'koala', 'wombat', 'glider', 'devil', 'monotreme'] },
   { key: 'bird', groups: ['fowl', 'owl', 'flamingo', 'ratite'] },
   { key: 'reptile', groups: ['croc', 'snake', 'frog'] },
 ];
