@@ -665,8 +665,8 @@ const stripedHyena = {
         shape(ctx, ell(...H.L(4.4, 2.6), 3, 2.2, 14, -0.2), 'rgba(70,60,48,0.5)', null);
       },
       furs: [
-        { n: 520, len: 2.4, dir: fdir, color: 'rgba(80,70,56,0.26)', seed: 1433 },
-        { n: 380, len: 2.4, dir: fdir, color: 'rgba(255,250,240,0.32)', seed: 1434 },
+        { n: 380, len: 2.4, dir: fdir, color: 'rgba(80,70,56,0.26)', seed: 1433 },
+        { n: 280, len: 2.4, dir: fdir, color: 'rgba(255,250,240,0.32)', seed: 1434 },
       ],
       face: () => {
         // せなかの ながい たてがみ: りんかくの 上に のる とさか（根もとは りんかくの 内がわ）。かたで いちばん 高く、こしへ ひくく。
@@ -677,10 +677,10 @@ const stripedHyena = {
           const top = maneE.map(([x, y]) => [x + h(x) * 0.25, y - h(x)]);
           const crest = [...top, ...maneE.slice().reverse().map(([x, y]) => [x, y + 1.4])];
           shape(ctx, crest, vgrad(ctx, -34, -14, ['#2e2620', '#5a5044', '#a89c86']), null);
-          within(ctx, crest, () => furFlow(ctx, crest, 160, 2.6, () => -1.25, 'rgba(220,212,196,0.45)', 1435, 0.3));
+          within(ctx, crest, () => furFlow(ctx, crest, 110, 2.6, () => -1.25, 'rgba(220,212,196,0.45)', 1435, 0.3));
           // 毛は うしろ上へ なびく（まっすぐ 上だと ブラシに 見える）
-          fuzz(ctx, top.map(([x, y]) => [x, y + 0.8]), () => -0.8, () => 'rgba(34,28,22,0.95)', 170, 3.4, 1436, 0.5);
-          fuzz(ctx, top.map(([x, y]) => [x, y + 1.4]), () => -0.7, () => 'rgba(120,110,94,0.9)', 90, 2.8, 1437, 0.45);
+          fuzz(ctx, top.map(([x, y]) => [x, y + 0.8]), () => -0.8, () => 'rgba(34,28,22,0.95)', 140, 3.4, 1436, 0.5);
+          fuzz(ctx, top.map(([x, y]) => [x, y + 1.4]), () => -0.7, () => 'rgba(120,110,94,0.9)', 70, 2.8, 1437, 0.45);
         }
         // 大きな とがった みみ（うちがわは 白っぽい 毛、ふちは こい）
         const E = H.earShapes[0];
@@ -863,14 +863,14 @@ const slothBear = {
         if (xs.every(Number.isFinite)) band(ctx, [...ys.map((y, i) => [xs[i] + 2.6 + i * 0.4, y]), [xs[4] + 8, 10.4]], [1.2, 2.4, 3, 3, 2.6, 1.4], cream);
       },
       furs: [
-        { n: 760, len: 3.4, dir: fdir, color: 'rgba(160,150,140,0.2)', seed: 1451 },
-        { n: 520, len: 3.4, dir: fdir, color: 'rgba(0,0,0,0.45)', seed: 1452 },
+        { n: 600, len: 3.4, dir: fdir, color: 'rgba(160,150,140,0.2)', seed: 1451 },
+        { n: 420, len: 3.4, dir: fdir, color: 'rgba(0,0,0,0.45)', seed: 1452 },
       ],
       face: () => {
         // ぼさぼさの 長い 毛: せなかの ふち・おなかの 下・くびの うしろ〜かたの たてがみ（いちばん 長い）。根もとは ふちの 内がわ
         if (topE?.length > 4) {
           const mane = topE.filter(([x]) => x > -50 && x < -6);
-          fuzz(ctx, topE.map(([x, y]) => [x, y + 0.8]), () => -0.5, () => 'rgba(22,20,18,0.95)', 240, 4, 1453, 0.6);
+          fuzz(ctx, topE.map(([x, y]) => [x, y + 0.8]), () => -0.5, () => 'rgba(22,20,18,0.95)', 190, 4, 1453, 0.6);
           if (mane.length > 2) {
             fuzz(ctx, mane.map(([x, y]) => [x, y + 1.4]), (i) => -1 + i * 0.012, () => 'rgba(20,18,16,0.97)', 160, 6.4, 1454, 0.75);
             fuzz(ctx, mane.map(([x, y]) => [x, y + 1.8]), () => -0.9, () => 'rgba(80,74,68,0.7)', 60, 5, 1455, 0.45);
@@ -956,8 +956,8 @@ const wolverine = {
         shape(ctx, [H.L(16, 4.6), H.L(9, 4.6), H.L(6, 1.4), H.L(7, -3.6), H.L(16, -4.6)], 'rgba(24,16,10,0.6)', null);
       },
       furs: [
-        { n: 600, len: 2.8, dir: fdir, color: 'rgba(170,130,90,0.24)', seed: 1462 },
-        { n: 420, len: 2.8, dir: fdir, color: 'rgba(0,0,0,0.35)', seed: 1463 },
+        { n: 500, len: 2.8, dir: fdir, color: 'rgba(170,130,90,0.24)', seed: 1462 },
+        { n: 340, len: 2.8, dir: fdir, color: 'rgba(0,0,0,0.35)', seed: 1463 },
       ],
       face: () => {
         // ぼさぼさの ふち（せなか・おなか）
@@ -1108,7 +1108,7 @@ const binturong = {
     const shag = 'rgba(16,14,12,0.95)';
     const tip = 'rgba(190,180,164,0.75)';
     const tailStops = ['#2a2624', '#221e1c', '#1a1816'];
-    const tailFur = { n: 140, len: 2.4, color: 'rgba(200,190,170,0.28)', light: 'rgba(0,0,0,0.3)' };
+    const tailFur = { n: 100, len: 2.4, color: 'rgba(200,190,170,0.28)', light: 'rgba(0,0,0,0.3)' };
     let topE = null;
     let botE = null;
     paint(ctx, B, {
@@ -1144,13 +1144,13 @@ const binturong = {
         { const [gx, gy] = H.L(4, 0); glow(ctx, gx, gy, 6, 5, '170,162,150', 0.5); }
       },
       furs: [
-        { n: 700, len: 3, dir: fdir, color: 'rgba(200,190,170,0.3)', seed: 1487 },
-        { n: 500, len: 3, dir: fdir, color: 'rgba(0,0,0,0.4)', seed: 1488 },
+        { n: 520, len: 3, dir: fdir, color: 'rgba(200,190,170,0.3)', seed: 1487 },
+        { n: 380, len: 3, dir: fdir, color: 'rgba(0,0,0,0.4)', seed: 1488 },
       ],
       face: () => {
         // ぼさぼさの ふち（せなか・おなか）。根もとは ふちの 内がわ、毛先は はいいろ
         if (topE) {
-          fuzz(ctx, topE.map(([x, y]) => [x, y + 0.8]), () => -0.5, () => shag, 200, 3.6, 1489, 0.55);
+          fuzz(ctx, topE.map(([x, y]) => [x, y + 0.8]), () => -0.5, () => shag, 160, 3.6, 1489, 0.55);
           fuzz(ctx, topE.map(([x, y]) => [x, y + 0.4]), () => -0.45, () => tip, 70, 3, 1490, 0.35);
         }
         if (botE?.length > 2) fuzz(ctx, botE.map(([x, y]) => [x, y - 0.8]), () => 1.6, () => shag, 120, 3.6, 1491, 0.55);
