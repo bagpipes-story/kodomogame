@@ -89,6 +89,22 @@ function paddle(ctx, x, y, size, fill, edge, { web = fill, claw = 'rgba(40,28,20
   }
 }
 
+// 長い 初列かざきり（カモメ・アジサシ: つばさの 先が しっぽより うしろへ 出る）。bird.js の foldedWing だと 細い 針の ように 重なるので、
+// はばの ある 羽を 1まいずつ ずらして 描く。foldedWing（nPrim: 0）より 先に よび、三列かざきりの 下から 出て いる ように 見せる。
+// s・t・d は foldedWing と 同じ。fills = 下（いちばん 長い）から 上への 色。spot = 先の 小さな 白い 点の 色
+function longPrims(ctx, s, t, d, w, fills, edge, { spot = null, fringe = null, from = 0.36, step = 0.1, rise = 0.17 } = {}) {
+  const f = frame(s, t);
+  const A = (u, v) => f.at(u * f.L, v * d);
+  fills.forEach((fill, k) => {
+    const tip = A(1 - step * k, -0.02 - rise * k);
+    feather(ctx, A(from, -0.06 - 0.1 * k), tip, w, fill, edge, { tip: 0.35, base: 0.9, fringe, fringeW: 0.35 });
+    if (spot) {
+      const p = A(1 - step * k - 0.035, -0.02 - rise * k + 0.005);
+      shape(ctx, ell(p[0], p[1], w * 0.2, w * 0.16, 8), spot, null);
+    }
+  });
+}
+
 // 白い とりの かげ（おなか・わきの あおみの はいいろ）
 const coolShade = 'rgba(150,166,188,0.34)';
 
@@ -414,6 +430,7 @@ const gull = {
     volume(ctx, body, { dark: 0.1, wide: 3.6, light: 0.06 });
     shape(ctx, body, null, edge, 0.5);
     // つばさ: おおい羽は うすい はいいろ、初列かざきりは くろ（先に 小さな 白）で しっぽより 長い
+    longPrims(ctx, [-8, 3], [61, -15], 13, 4.6, ['#1a1a1e', '#1e1e22', '#222226', '#26262a'], 'rgba(0,0,0,0.6)', { spot: '#f4f4f4', fringe: 'rgba(120,124,132,0.5)' });
     foldedWing(ctx, [-8, 3], [61, -15], 13, {
       prim: '#1c1c20', primFringe: 'rgba(240,240,240,0.5)',
       sec: '#aab4be', secFringe: 'rgba(250,250,250,0.95)',
@@ -422,9 +439,7 @@ const gull = {
       median: '#bac4ce', medianFringe: 'rgba(236,240,244,0.7)',
       lesser: '#b8c2cc', lesserLine: 'rgba(90,104,122,0.2)',
       edge: 'rgba(70,82,98,0.5)',
-    }, { nPrim: 4, nSec: 3, nGreat: 6, nMedian: 5, primProj: 0.4, seed: 2442 });
-    // 初列かざきりの 先の 小さな 白い 点
-    for (const [x, y] of [[59.6, -15], [54.4, -16], [49.4, -16.6]]) disc(ctx, x, y, 0.8, '#f4f4f4');
+    }, { nPrim: 0, nSec: 3, nGreat: 6, nMedian: 5, primProj: 0.4, seed: 2442 });
     // くちばし（ほそい。こい あか、先は くらい）
     const upper = [[-37.4, -24.4], [-42, -23.2], [-46.4, -21.6], [-48.4, -19.6, 1], [-44, -20.6], [-37.6, -21]];
     beak(ctx, upper, [[-37.6, -21], [-44, -20.6], [-48, -19.8, 1], [-44.4, -18.6], [-37.8, -18.6]], lgrad(ctx, -38, -24, -48, -20, ['#a62c28', '#7c1c1a']), '#8e2422', redE, { nostril: [-41.4, -22.6, 1, 0.35] });
@@ -476,6 +491,7 @@ const tern = {
     volume(ctx, body, { dark: 0.1, wide: 3, light: 0.06 });
     shape(ctx, body, null, edge, 0.5);
     // つばさ: おおい羽は うすい はいいろ。初列かざきりは 長く、いちばん 外（下）が くろっぽい
+    longPrims(ctx, [-8, 3.4], [61, -9.4], 10, 3.6, ['#2e3036', '#6a737e', '#808a94', '#939da8'], 'rgba(30,34,42,0.55)', { fringe: 'rgba(226,230,236,0.6)' });
     foldedWing(ctx, [-8, 3.4], [61, -9.4], 10, {
       prim: '#7a838e', primFringe: 'rgba(230,234,240,0.6)',
       sec: '#aab4be', secFringe: 'rgba(250,250,250,0.9)',
@@ -484,9 +500,7 @@ const tern = {
       median: '#bcc6d0', medianFringe: 'rgba(236,240,244,0.7)',
       lesser: '#bac4ce', lesserLine: 'rgba(90,104,122,0.2)',
       edge: 'rgba(70,82,98,0.5)',
-    }, { nPrim: 4, nSec: 3, nGreat: 6, nMedian: 5, primProj: 0.42, seed: 2451 });
-    // いちばん 外の 初列かざきり（くろっぽい。つばさの 下の ふち）
-    feather(ctx, [18, -2.6], [61, -9.6], 1.9, '#2e3036', 'rgba(20,20,24,0.6)', { tip: 0.2, base: 0.9 });
+    }, { nPrim: 0, nSec: 3, nGreat: 6, nMedian: 5, primProj: 0.42, seed: 2451 });
     // くちばし（ほそく とがる。きいろ、先は くろ）
     const upper = [[-35.2, -13.2], [-41, -11.8], [-51.6, -9.2, 1], [-41, -10.2], [-35.4, -10.6]];
     const lower = [[-35.4, -10.6], [-41, -10.2], [-51.4, -9.1, 1], [-41, -8.6], [-35.6, -8.6]];
@@ -685,7 +699,7 @@ const cormorant = {
     // ほお〜のどの 白
     patch(ctx, body, [[-24.6, -50], [-20, -49.4], [-16, -46.4], [-15.6, -42], [-19, -41.4], [-23, -43.4], [-26, -46.4]], '#f2f0ea', 0.6);
     // あしの つけねの 白い もよう
-    patch(ctx, body, [[1, 22], [5.6, 21.4], [10, 24.6], [10.6, 28.6], [6, 29], [2, 26]], '#eceae4', 1.2);
+    patch(ctx, body, ell(6, 25.4, 5, 3.6, 14, 0.5), '#eceae4', 1);
     within(ctx, body, () => {
       // あたまと くびの 上の 細い 白い 羽（繁殖羽）
       furFlow(ctx, [[-26, -53], [-14, -54], [-9, -40], [-12, -32], [-17, -40], [-22, -45]], 70, 2.6, 0.9, 'rgba(240,240,236,0.8)', 2482, 0.3);
