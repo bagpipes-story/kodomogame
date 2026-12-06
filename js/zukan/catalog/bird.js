@@ -342,15 +342,17 @@ export function groundFoot(ctx, x, y, size, fill, edge, { claw = 'rgba(40,28,20,
 
 // 水かきの ある 足（カモ・カモメ・ウ・ペリカン）。(x, y) = あしくび（地面の すぐ 上）。真横から 見るので、前へ のびる 3本の ゆびと その あいだの まくが
 // 平たい 三角に 見える。まくを 先に ぬり、ゆびを 上に 細く ひく。back = うしろの 小さな ゆび
-export function webFoot(ctx, x, y, size, fill, edge, { web = null, claw = 'rgba(40,28,20,0.8)', w = size * 0.13, back = true } = {}) {
+export function webFoot(ctx, x, y, size, fill, edge, { web = null, claw = 'rgba(40,28,20,0.8)', w = size * 0.075, back = true } = {}) {
   const s = size;
-  const tips = [[x - s * 0.92, y + s * 0.03], [x - s * 1.22, y + s * 0.2], [x - s * 0.72, y + s * 0.3]];
   const c = (p) => [p[0], p[1], 1];
-  shape(ctx, [c([x + s * 0.04, y - s * 0.02]), c(tips[0]), [x - s * 1.08, y + s * 0.09], c(tips[1]), [x - s * 0.98, y + s * 0.29], c(tips[2]), [x - s * 0.3, y + s * 0.2]], web ?? fill, edge, 0.3);
-  if (back) tube(ctx, [[x, y], [x + s * 0.2, y + s * 0.1]], w * 0.8, fill, edge, 0.25);
+  // まくを 広く、ゆびを 細く（ゆびが 太いと まくが かくれて 棒の たばに 見える）
+  const tips = [[x - s * 0.98, y - s * 0.02], [x - s * 1.26, y + s * 0.2], [x - s * 0.74, y + s * 0.4]];
+  const mid = (a, b2, k) => [(a[0] + b2[0]) / 2 + (x - (a[0] + b2[0]) / 2) * k, (a[1] + b2[1]) / 2 + (y - (a[1] + b2[1]) / 2) * k];
+  shape(ctx, [c([x + s * 0.05, y - s * 0.04]), c(tips[0]), mid(tips[0], tips[1], 0.14), c(tips[1]), mid(tips[1], tips[2], 0.14), c(tips[2]), [x - s * 0.2, y + s * 0.2]], web ?? fill, edge, 0.32);
+  if (back) tube(ctx, [[x, y], [x + s * 0.2, y + s * 0.1]], w * 0.9, fill, edge, 0.22);
   for (const [tx, ty] of tips) {
-    tube(ctx, [[x, y], [(x + tx) / 2, (y + ty) / 2 + s * 0.02], [tx, ty]], w, fill, edge, 0.25);
-    stroke(ctx, [[tx, ty], [tx - s * 0.08, ty + s * 0.03]], claw, w * 0.5);
+    tube(ctx, [[x, y], [(x + tx) / 2, (y + ty) / 2 + s * 0.012], [tx, ty]], w, fill, edge, 0.2);
+    stroke(ctx, [[tx, ty], [tx - s * 0.08, ty + s * 0.025]], claw, s * 0.05);
   }
 }
 
