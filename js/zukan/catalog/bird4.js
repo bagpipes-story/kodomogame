@@ -212,21 +212,46 @@ const mandarinDuck = {
 // 色: ぜんしん 白。くちばしは ねもとが きいろで、先と 合わせめが くろい。きいろは はなの あなを こえて 先へ するどく とがって のびる
 // （コハクチョウは きいろが 小さく まるい）。目は こい ちゃいろ、あしと 水かきは くろ。
 // 白い からだは うろこもようを 描かず、あおみの はいいろの かげで 形を 出す。羽の ならびは たたんだ つばさだけ（v0.22.0 の 見なおし: ガチョウに 見えた ため）
+// くびは 1本の なめらかな 曲線に そって みじかい つつを つなぐ（2本の つつだと つなぎめに かどが 出た）。
+// 太さ: あたまの 下 3.5 → まんなか 4.9 → つけね 10.7（上 2/3 は 細いまま、つけねで むねへ ひろがる）。ゆるい S字
+const SWAN_NECK = [];
+for (let i = 0; i < 8; i++) {
+  const at = (t) => [-31.6 - 2.2 * Math.sin(Math.PI * t * 0.9) + 5.6 * t * t * t, -75 + 72 * t, 3.5 + 1.2 * t + 6 * t * t * t];
+  const [x0, y0, r0] = at(i / 8);
+  const [x1, y1, r1] = at((i + 1) / 8);
+  SWAN_NECK.push({ c: [+x0.toFixed(2), +y0.toFixed(2), +r0.toFixed(2), +x1.toFixed(2), +y1.toFixed(2), +r1.toFixed(2)], k: i === 0 ? 4 : 3 });
+}
 const SWAN_BODY = [
   { e: [-36, -80, 11.6, 7.4] },
-  { c: [-31.6, -75, 3.5, -32.8, -40, 4.4], k: 3 },
-  { c: [-32.8, -40, 4.4, -28.4, -3, 10.6], k: 2 },
-  { e: [12, 8, 47, 21.6, -0.05] },
+  ...SWAN_NECK,
+  { e: [12, 8, 47, 21.6, -0.05], k: 5 },
   { e: [-20, 10, 18.6, 19.6] },
   { c: [42, 2, 13, 64, -4, 4.4] },
   { e: [24, 25, 9, 5] },
 ];
+// りんかくの くびの ところだけ ならす（みじかい つつの つなぎめに のこる 小さな 波を けす）。計算は 1回だけ
+let swanOutline = null;
+function swanBody() {
+  if (swanOutline) return swanOutline;
+  let pts = blob(SWAN_BODY, { k: 3.4, step: 0.9 }).map((q) => [q[0], q[1]]);
+  const n = pts.length;
+  for (let pass = 0; pass < 40; pass++) {
+    pts = pts.map((q, i) => {
+      if (!(q[1] > -71 && q[1] < -13 && q[0] < -14)) return q;
+      const a = pts[(i - 1 + n) % n];
+      const b = pts[(i + 1) % n];
+      return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4];
+    });
+  }
+  swanOutline = pts;
+  return pts;
+}
 const swan = {
   group: 'duck', level: 1, similar: ['greatEgret', 'pelican', 'spotbill'],
   box: [-70, -90, 70, 46],
   draw(ctx) {
     const edge = '#7e8a9a';
-    const body = blob(SWAN_BODY, { k: 3.4, step: 0.9 });
+    const body = swanBody();
     shadowAt(ctx, 8, 41.6, 54, 3);
     // あし（くろ。太く みじかい。からだの うしろ寄り。水かき）
     shank(ctx, [32, 24], [34.4, 35.4], 5.8, 4.6, '#2a2826', '#0e0c0a', { rings: 3, line: 'rgba(120,116,108,0.4)' });
