@@ -820,7 +820,7 @@ const cassowary = {
       for (const [n, col, w] of [[150, 'rgba(120,134,164,0.34)', 0.5], [90, 'rgba(0,0,0,0.5)', 0.6]]) {
         ctx.beginPath();
         for (let k = 0; k < n; k++) {
-          const x = -22 + r() * 84;
+          const x = -22 + r() * 72;
           const y = -32 + r() * 56;
           const l = 9 + r() * 8;
           const a0 = flow(y) + (r() - 0.5) * 0.16;
