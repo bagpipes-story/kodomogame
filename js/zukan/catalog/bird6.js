@@ -4,7 +4,7 @@
 // きまり: 真横から（左むき）。フクロウと クジャクだけは 正面（かおや かざりばねが 見分けポイントの ため）。オスと メスで ちがう 種類は オス。口は とじる
 
 import {
-  PI, ell, shape, stroke, disc, oval, within, vgrad, lgrad, rgrad, limb, seeded, bbox, resample, sprinkle, volume, snake, furFlow, mEye, blob,
+  PI, ell, shape, stroke, disc, oval, within, vgrad, lgrad, rgrad, limb, seeded, resample, sprinkle, volume, snake, furFlow, mEye, blob,
 } from '../draw.js';
 import {
   frame, feather, scales, tiles, patch, tube, bars, foldedWing, tailFan, beak, shank, perchFoot, groundFoot, perch, shadowAt, birdEye,
@@ -418,7 +418,7 @@ const copperPheasant = {
       edge: 'rgba(60,26,10,0.55)',
     }, { nPrim: 3, nSec: 4, nGreat: 6, nMedian: 5, primProj: 0.14, seed: 6214 });
     // 目の まわりの あかい はだ（キジより 小さい）
-    const skin = [[-66.6, -21], [-64.6, -23], [-61.8, -22.8], [-60.2, -20.6], [-60.6, -17.8], [-62.8, -16.4], [-65.4, -17], [-66.8, -18.8]];
+    const skin = [[-66.4, -20.8], [-64.6, -22.6], [-62.2, -22.4], [-60.8, -20.6], [-61.2, -18.2], [-63, -17], [-65.2, -17.5], [-66.5, -19]];
     shape(ctx, skin, lgrad(ctx, -66, -23, -60, -16, ['#e04a40', '#c42c2a']), 'rgba(116,20,26,0.6)', 0.3);
     within(ctx, skin, () => sprinkle(ctx, skin, 16, 0.3, 'rgba(120,10,16,0.35)', 6215));
     beak(ctx,
@@ -1150,7 +1150,7 @@ export const SPECIES = {
 export const MARK_POINTS = {
   peacock: [[38, -38], [1, 12], [-3.4, -27], [-8, -17.6]],
   woodpecker: [[5.6, -37], [-3, 18], [9.6, -9], [-8, 40]],
-  dollarbird: [[-29, -24], [-8, 8], [-12, -32], [5, 12]],
+  dollarbird: [[-29, -24], [-8, 8], [-12, -32], [7.2, 13.5]],
   kiwi: [[-50, 2], [22, -8], [0, 8], [2, 28]],
   cassowary: [[-26, -72], [-25, -40], [20, -8], [2, 54]],
   vulture: [[-22, -40], [-10, -20], [20, 30], [-43, -37]],
