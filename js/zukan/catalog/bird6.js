@@ -762,10 +762,10 @@ const cassowary = {
     const claw = '#1e1a16';
     // あし 1本: すねの 下（うろこ）→ 太い かかと → ふしょ → 3本の 太い ゆび（内がわの ゆびに 長い まっすぐな つめ）
     const leg = (hip, heel, foot, col, k) => {
-      scaledLeg(ctx, hip, heel, 20 * k, 15.6 * k, col, legE, 4);
+      // ふしょを 先に、その 上に すねを かさねて、かかとは 太い ふしの ふくらみ（まるい 玉に しない）
       scaledLeg(ctx, heel, foot, 15.4 * k, 12 * k, col, legE, 7);
-      disc(ctx, heel[0], heel[1] + 0.4, 8.6 * k, col, legE, 0.45);
-      stroke(ctx, [[heel[0] - 4 * k, heel[1] - 2], [heel[0] + 1, heel[1] + 3 * k]], 'rgba(40,30,24,0.3)', 0.4);
+      scaledLeg(ctx, hip, heel, 20 * k, 16.4 * k, col, legE, 4);
+      stroke(ctx, [[heel[0] - 6.4 * k, heel[1] + 3], [heel[0] - 1, heel[1] + 6.6 * k], [heel[0] + 5.6 * k, heel[1] + 5]], 'rgba(40,30,24,0.4)', 0.45);
       const [fx, fy] = foot;
       limb(ctx, [fx + 1, fy + 1.6], [fx + 11 * k, fy + 5], 7 * k, 4 * k, col, legE, 0.4); // 外がわの ゆび（うしろより）
       shape(ctx, [[fx + 11 * k, fy + 3.4], [fx + 15.4 * k, fy + 5.6], [fx + 10.6 * k, fy + 6.6]], claw, null);
