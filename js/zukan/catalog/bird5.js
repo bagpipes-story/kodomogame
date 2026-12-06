@@ -259,11 +259,11 @@ const cattleEgret = {
     const orange = '#e9a34c';
     const body = egret(ctx, {
       parts: CATTLE_PARTS, center: [7, 3], seed: 2531,
-      shadow: [3, 54, 25],
+      shadow: [6, 54, 26],
       legW: 3, legEdge: '#1a140e',
       legs: [
-        { hip: [13, 14], heel: [15.6, 31], foot: [-3, 51], col: '#33291f', size: 10, rings: 6 },
-        { hip: [6, 14], heel: [10, 31.6], foot: [6, 51], col: '#43372a', size: 10, rings: 6 },
+        { hip: [13, 14], heel: [18.6, 31.6], foot: [17.6, 51], col: '#33291f', size: 10, rings: 6 },
+        { hip: [6, 14], heel: [8.6, 31], foot: [-2, 51], col: '#43372a', size: 10, rings: 6 },
       ],
       tail: [[31, 13.6], 0.56, 12],
       wing: [[-8, 0], [36, 19], 16],
@@ -483,11 +483,11 @@ const crane = {
     const black = '#1c1d21';
     const body = egret(ctx, {
       parts: CRANE_PARTS, center: [8, 1], seed: 2571,
-      shadow: [3, 80.6, 27],
+      shadow: [7, 80.6, 28],
       legW: 3, legEdge: '#0e0f12',
       legs: [
-        { hip: [14, 12], heel: [17.6, 44.6], foot: [-1, 77.4], col: '#232529', size: 12 },
-        { hip: [6, 12], heel: [11.6, 45], foot: [6, 77.4], col: '#30333a', size: 12 },
+        { hip: [14, 12], heel: [21, 45], foot: [19, 77.4], col: '#232529', size: 12 },
+        { hip: [6, 12], heel: [9.6, 44.6], foot: [-1, 77.4], col: '#30333a', size: 12 },
       ],
       tail: [[31, 11], 0.5, 11],
       wing: [[-9, -2], [34, 14], 16],

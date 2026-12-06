@@ -108,7 +108,8 @@ const tit = {
     patch(ctx, body, [[2, -19], [12, -15], [30, 2], [34, 14], [22, 12], [8, 2], [0, -4]], '#7c8a9a', 2);
     patch(ctx, body, [[-13, -11], [-8, -23], [4, -19], [9, -9], [1, -2], [-8, -4]], '#a2ac48', 2);
     // ネクタイ（のどから おなかの まんなかを 下へ。あしの あいだで ひろがる）
-    patch(ctx, body, [[-32, -2], [-24.6, -3], [-23, 5], [-19, 11.4], [-13, 15.6], [-5, 17.8], [3, 17.4], [9, 16.6], [10, 25], [-10, 25], [-24, 19], [-32, 8]], black, 0.6);
+    // 真横から 見るので、むねの 前の ふちに そった ほそい 帯に 見える。つばさ・わきとの あいだは 白い
+    patch(ctx, body, [[-32, -2], [-26.4, -3], [-25.9, 5], [-23.1, 10.9], [-18.6, 15.4], [-12.2, 18.5], [-4, 20], [2, 19.3], [7, 19.6], [10, 25], [-10, 25], [-24, 19], [-32, 8]], black, 0.3);
     // あたまの くろ（てっぺん〜うなじ）
     patch(ctx, body, [[-39, -18.6], [-37, -27], [-26, -31], [-13, -28], [-7, -19], [-8, -10], [-12.6, -12.6], [-17, -19.4], [-26, -21.4], [-33, -20.2]], black, 0.5);
     // ほお（白）
@@ -662,7 +663,7 @@ const CRESTED_BODY = [
 ];
 const crestedKingfisher = {
   group: 'kingfisher', level: 3, similar: ['kingfisher', 'ruddyKingfisher', 'woodpecker'],
-  box: [-56, -46, 44, 46],
+  box: [-56, -44, 44, 46],
   draw(ctx) {
     const edge = '#34343a';
     const black = '#242428';
@@ -676,21 +677,33 @@ const crestedKingfisher = {
     // しっぽ（くろに 白い 帯）
     const tb = [[0.14, 0.2, white], [0.3, 0.36, white], [0.46, 0.52, white], [0.62, 0.68, white], [0.78, 0.84, white], [0.93, 1.1, white]];
     tailFan(ctx, [14, 20], 1.0, 27, 6, 4, black, 'rgba(10,10,14,0.7)', { fan: 0.07, tip: 0.75, bands: tb });
-    // かんむり羽（ぼさぼさ。くろに 白い 帯。あたまの うしろほど 長い）
+    // かんむり羽（ぼさぼさ。あたまの 半分ほどの 高さ。まんなかより うしろが いちばん 長く、おでこと うなじへ むかって みじかい）。
+    // ほそく とがった 羽を 2れつ かさね、ねもとは くろい 下地で つないで すきまを 出さない。白い 帯は 羽ごとに ふぞろい
     {
       const r = seeded(2392);
-      for (let k = 0; k < 15; k++) {
-        const t = k / 14;
-        const bx = -23 + t * 24 + (r() - 0.5) * 1.6;
-        const by = -29 - Math.sin(t * Math.PI) * 2.6 + t * 3;
-        const a = -2.05 + t * 1.3 + (r() - 0.5) * 0.4;
-        const len = 8 + t * 6 + r() * 6;
-        // 白い 帯は 羽ごとに 位置と はばを かえる（はしごの ように そろえない）
-        const b0 = 0.24 + r() * 0.14;
-        const b1 = b0 + 0.2 + r() * 0.14;
-        const bands = [[b0, b0 + 0.07 + r() * 0.07, white], [b1, b1 + 0.07 + r() * 0.07, white]];
-        if (r() > 0.4) bands.push([0.86 + r() * 0.06, 1.1, white]);
-        feather(ctx, [bx, by], [bx + Math.cos(a) * len, by + Math.sin(a) * len], 2.8 + r() * 1.2, black, 'rgba(10,10,14,0.7)', { tip: 0.2, base: 0.8, bend: (r() - 0.5) * 2, bands });
+      // あたまの てっぺんの りんかく（だえん）の 上の 点
+      const crown = (x) => -20 - 12.6 * Math.sqrt(Math.max(0, 1 - ((x + 13) / 14.6) ** 2));
+      const hump = [];
+      for (let k = 0; k <= 10; k++) {
+        const t = k / 10;
+        const x = -24.6 + t * 25;
+        hump.push([x - 0.6 + t * 1.6, crown(x) - 4.4 * Math.sin(Math.PI * t ** 0.8) - 0.6]);
+      }
+      shape(ctx, [[-25, crown(-25) + 3], ...hump, [1, crown(1) + 3], [-12, -26]], black, null);
+      for (const row of [0, 1]) {
+        const n = row ? 15 : 14;
+        for (let k = 0; k < n; k++) {
+          const t = (k + (row ? 0 : 0.5)) / n;
+          const bx = -24 + t * 24.6 + (r() - 0.5) * 0.8;
+          const by = crown(bx) + 1.6;
+          const a = -1.82 + t * 1.12 + (r() - 0.5) * 0.3;
+          const len = (4.4 + 8.6 * Math.sin(Math.PI * t ** 0.8)) * (row ? 0.74 : 1) + r() * 2.2;
+          const b0 = 0.34 + r() * 0.14;
+          const b1 = b0 + 0.16 + r() * 0.12;
+          const bands = [[b0, b0 + 0.05 + r() * 0.04, white], [b1, b1 + 0.05 + r() * 0.04, white]];
+          if (r() > 0.5) bands.push([0.88 + r() * 0.05, 1.1, white]);
+          feather(ctx, [bx, by], [bx + Math.cos(a) * len, by + Math.sin(a) * len], 1.5 + r() * 0.5, black, 'rgba(10,10,14,0.7)', { tip: 0.1, base: 0.9, bend: (r() - 0.5) * 1.2, bands, ew: 0.25 });
+        }
       }
     }
     // からだ: 下地は 白
@@ -823,7 +836,7 @@ export const SPECIES = {
 export const MARK_POINTS = {
   birdOfParadise: [[52, 6], [-26, -26], [-30, -12], [4, -4]],
   kingfisher: [[-42, -20.6], [10, 0], [-10, 8], [18, 28]],
-  crestedKingfisher: [[-6, -40], [6, -14], [-42, -20], [-8, 2]],
+  crestedKingfisher: [[-8, -37], [6, -14], [-42, -20], [-8, 2]],
   ruddyKingfisher: [[-44, -21], [8, -10], [2.6, 30]],
   crow: [[-56, -22], [-38, -29], [10, -6]],
   starling: [[-46, -15], [-26, -13], [0, 0], [36, 14]],

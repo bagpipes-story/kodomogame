@@ -9,7 +9,7 @@ import {
   ell, shape, stroke, disc, within, vgrad, lgrad, seeded, furFlow, volume, blob,
 } from '../draw.js';
 import {
-  frame, feather, scales, tiles, patch, tube, bars, foldedWing, tailFan, beak, shank, webFoot, shadowAt, birdEye,
+  frame, feather, scales, tiles, patch, tube, bars, foldedWing, tailFan, beak, shank, shadowAt, birdEye,
 } from './bird.js';
 
 // ---------- 部品（この ファイルだけ） ----------
@@ -73,6 +73,22 @@ function lobedFoot(ctx, x, y, size, fill, edge, { lobe = fill, claw = 'rgba(40,4
   toe(-0.8, 0.34, 3);
 }
 
+// 水かきの ある 足（この ファイルの とり）。bird.js の webFoot は ゆびが 太く、まくが かくれて 棒の たばに 見えたので、
+// まくを 大きく ひろげて ゆびを 細く した。(x, y) = あしくび（地面の すぐ 上）。前へ ひらいた 3本の ゆびの あいだに まく（ふちは ゆるく へこむ）
+function paddle(ctx, x, y, size, fill, edge, { web = fill, claw = 'rgba(40,28,20,0.8)', toe = null } = {}) {
+  const s = size;
+  const c = (p) => [p[0], p[1], 1];
+  const tips = [[x - s * 0.98, y - s * 0.02], [x - s * 1.26, y + s * 0.2], [x - s * 0.74, y + s * 0.4]];
+  const mid = (a, b, k) => [(a[0] + b[0]) / 2 + (x - (a[0] + b[0]) / 2) * k, (a[1] + b[1]) / 2 + (y - (a[1] + b[1]) / 2) * k];
+  shape(ctx, [c([x + s * 0.05, y - s * 0.04]), c(tips[0]), mid(tips[0], tips[1], 0.14), c(tips[1]), mid(tips[1], tips[2], 0.14), c(tips[2]), [x - s * 0.2, y + s * 0.2]], web, edge, 0.32);
+  // うしろの 小さな ゆび
+  tube(ctx, [[x, y], [x + s * 0.2, y + s * 0.1]], s * 0.07, fill, edge, 0.22);
+  for (const [tx, ty] of tips) {
+    tube(ctx, [[x, y], [(x + tx) / 2, (y + ty) / 2 + s * 0.012], [tx, ty]], s * 0.075, toe ?? fill, edge, 0.2);
+    stroke(ctx, [[tx, ty], [tx - s * 0.08, ty + s * 0.025]], claw, s * 0.05);
+  }
+}
+
 // 白い とりの かげ（おなか・わきの あおみの はいいろ）
 const coolShade = 'rgba(150,166,188,0.34)';
 
@@ -101,9 +117,9 @@ const mandarinDuck = {
     shadowAt(ctx, 2, 37.4, 42, 3);
     // あし（オレンジがかった きいろ。水かき）
     shank(ctx, [15, 14], [16, 32], 3.8, 3, '#c88a2a', '#6a4414', { rings: 6 });
-    webFoot(ctx, 16, 32.6, 11.4, '#c88a2a', '#6a4414', { web: '#a8742a' });
+    paddle(ctx, 16, 32.6, 11.4, '#c88a2a', '#6a4414', { web: '#a8742a' });
     shank(ctx, [7, 14], [6, 32], 4.2, 3.2, '#eca838', '#7a4e14', { rings: 6 });
-    webFoot(ctx, 6, 32.6, 12.4, '#eca838', '#7a4e14', { web: '#c88a34' });
+    paddle(ctx, 6, 32.6, 12.4, '#eca838', '#7a4e14', { web: '#c88a34' });
     // しっぽ（こい オリーブ色）
     tailFan(ctx, [42, -6], -0.06, 17, 4.6, 4, '#4a4234', 'rgba(30,24,16,0.6)', { fan: 0.1, tip: 0.4, fringe: 'rgba(150,136,104,0.7)' });
     // からだ: 下地は わきの きつね色
@@ -196,9 +212,9 @@ const swan = {
     shadowAt(ctx, 4, 41.4, 46, 3);
     // あし（くろ。太く みじかい。水かき）
     shank(ctx, [20, 20], [22.6, 36], 5.6, 4.4, '#2a2826', '#0e0c0a', { rings: 5, line: 'rgba(120,116,108,0.4)' });
-    webFoot(ctx, 22.6, 36.6, 16, '#2a2826', '#0e0c0a', { web: '#3a3632', claw: 'rgba(10,10,10,0.9)' });
+    paddle(ctx, 22.6, 36.6, 16, '#2a2826', '#0e0c0a', { web: '#3a3632', claw: 'rgba(10,10,10,0.9)' });
     shank(ctx, [10, 20], [7, 36], 6, 4.6, '#3a3734', '#0e0c0a', { rings: 5, line: 'rgba(140,136,128,0.4)' });
-    webFoot(ctx, 7, 36.6, 18, '#3a3734', '#0e0c0a', { web: '#4a4640', claw: 'rgba(10,10,10,0.9)' });
+    paddle(ctx, 7, 36.6, 18, '#3a3734', '#0e0c0a', { web: '#4a4640', claw: 'rgba(10,10,10,0.9)' });
     // しっぽ（白。みじかい）
     tailFan(ctx, [50, -4], -0.12, 14, 5, 3, '#f4f6f8', 'rgba(110,124,144,0.6)', { fan: 0.1, tip: 0.5 });
     // からだ: 白。下と うしろへ あおみの はいいろの かげ
@@ -383,7 +399,7 @@ const gull = {
       shank(ctx, [2 + dx, 9], [5 + dx, 15.4], 3.6, 2.6, col, redE, { rings: 0 });
       disc(ctx, 5.2 + dx, 16, 1.7, col, redE, 0.3);
       shank(ctx, [5 + dx, 16.4], [2 + dx + sx, 28.4], 2.6, 2.3, col, redE, { rings: 5 });
-      webFoot(ctx, 2 + dx + sx, 29, 11 - dx * 0.14, col, redE, { web });
+      paddle(ctx, 2 + dx + sx, 29, 11 - dx * 0.14, col, redE, { web });
     }
     // しっぽ（白）
     tailFan(ctx, [38, -8], -0.14, 14, 4.6, 3, '#f6f8fa', 'rgba(110,124,144,0.6)', { fan: 0.08, tip: 0.6 });
@@ -443,9 +459,9 @@ const tern = {
     shadowAt(ctx, 2, 18.6, 34, 2);
     // あし（とても みじかい。オレンジがかった きいろ）
     shank(ctx, [6, 8], [6.6, 15], 2.2, 1.8, '#c8842a', legE, { rings: 2 });
-    webFoot(ctx, 6.6, 15.4, 6, '#c8842a', legE);
+    paddle(ctx, 6.6, 15.4, 6, '#c8842a', legE);
     shank(ctx, [0, 8], [-0.4, 15], 2.4, 2, leg, legE, { rings: 2 });
-    webFoot(ctx, -0.4, 15.4, 6.6, leg, legE, { web: '#d88a26' });
+    paddle(ctx, -0.4, 15.4, 6.6, leg, legE, { web: '#d88a26' });
     // しっぽ（白。2つに わかれる: 外の 羽が 長い）
     tailFan(ctx, [34, -3.6], 0.06, 25, 3, 4, '#f6f8fa', 'rgba(110,124,144,0.6)', { fan: 0.16, tip: 0.25, lens: [1, 0.66, 0.62, 0.9] });
     // からだ: 白
@@ -500,9 +516,9 @@ function aukStand(ctx, seed) {
   const leg = '#e8662a';
   const legE = '#7a2a0e';
   shank(ctx, [10, 26], [10.6, 35.4], 3.6, 3, '#c4521e', legE, { rings: 3 });
-  webFoot(ctx, 10.6, 36, 11, '#c4521e', legE, { web: '#b04a1c' });
+  paddle(ctx, 10.6, 36, 11, '#c4521e', legE, { web: '#b04a1c' });
   shank(ctx, [3, 27], [2.4, 35.4], 4, 3.2, leg, legE, { rings: 3 });
-  webFoot(ctx, 2.4, 36, 12, leg, legE, { web: '#d45a22' });
+  paddle(ctx, 2.4, 36, 12, leg, legE, { web: '#d45a22' });
 }
 const puffin = {
   group: 'auk', level: 2, similar: ['tuftedPuffin', 'cormorant', 'gull'],
@@ -661,9 +677,9 @@ const cormorant = {
     });
     // あし（くろ。みじかい。水かき）
     shank(ctx, [8, 31], [8, 38.6], 4, 3.4, '#1a1a1c', '#000000', { rings: 2, line: 'rgba(110,110,116,0.4)' });
-    webFoot(ctx, 8, 39.2, 11, '#1a1a1c', '#000000', { web: '#242426' });
+    paddle(ctx, 8, 39.2, 11, '#1a1a1c', '#000000', { web: '#242426' });
     shank(ctx, [2, 32], [1.4, 38.6], 4.4, 3.6, '#26262a', '#000000', { rings: 2, line: 'rgba(120,120,126,0.4)' });
-    webFoot(ctx, 1.4, 39.2, 12, '#26262a', '#000000', { web: '#303034' });
+    paddle(ctx, 1.4, 39.2, 12, '#26262a', '#000000', { web: '#303034' });
     // からだ: くろ
     shape(ctx, body, lgrad(ctx, -20, -50, 14, 36, ['#30343a', '#22252a', '#17181b']), null);
     // ほお〜のどの 白
@@ -725,9 +741,9 @@ const pelican = {
     shadowAt(ctx, 8, 41.6, 48, 3);
     // あし（もも色。みじかく 太い。大きな 水かき）
     shank(ctx, [21, 22], [23.6, 36], 5.6, 4.6, '#d89088', legE, { rings: 4 });
-    webFoot(ctx, 23.6, 36.6, 16, '#d89088', legE, { web: '#c8807a' });
+    paddle(ctx, 23.6, 36.6, 16, '#d89088', legE, { web: '#c8807a' });
     shank(ctx, [12, 22], [9, 36], 6, 4.8, leg, legE, { rings: 4 });
-    webFoot(ctx, 9, 36.6, 18, leg, legE, { web: '#e89890' });
+    paddle(ctx, 9, 36.6, 18, leg, legE, { web: '#e89890' });
     // しっぽ（白。みじかい）
     tailFan(ctx, [52, -5], -0.1, 13, 5, 3, '#fbf2ee', 'rgba(150,120,120,0.6)', { fan: 0.1, tip: 0.6 });
     // からだ: うすい もも色がかった 白
@@ -787,15 +803,15 @@ export const SPECIES = {
 
 // 見分けポイントの 印の 場所（i18n/zukan/bird.js の marks と 同じ 数・同じ じゅん）
 export const MARK_POINTS = {
-  mandarinDuck: [[20, -18], [-26, -24], [-30, -11], [-49, -24.6]],
-  swan: [[-31.6, -30], [-52, -59.4], [-59.4, -56.6]],
-  grebe: [[-24, -10], [-34.8, -16], [38, -2], [-30.6, -19.4]],
-  coot: [[-34, -30], [6, 2], [-29.6, -26], [-4, 39.4]],
-  gull: [[-44, -20.6], [-28, -26], [10, -11], [56, -15]],
-  tern: [[-49, -9.6], [-33, -15.6], [50, -5], [-0.4, 12]],
-  puffin: [[-11.6, -39], [-28, -30], [-8, 8], [-6, 39]],
-  tuftedPuffin: [[6, -24], [-6, 14], [-14, -30], [-32, -30]],
-  cormorant: [[10, 4], [-44.6, -47.6], [-26.6, -49], [3, 27]],
-  pelican: [[-42, -14], [10, 0], [44, -6], [-4, 39]],
+  mandarinDuck: [[20, -18], [-26, -23], [-31, -11], [-49, -24.6]],
+  swan: [[-31, -34], [-53, -60.2], [-60.4, -57.4]],
+  grebe: [[-24, -9], [-35, -16.2], [28, -2], [-30.6, -19.4]],
+  coot: [[-35, -30], [8, 2], [-29.6, -26], [-6, 40]],
+  gull: [[-44, -21], [-27, -27], [10, -11], [54, -14]],
+  tern: [[-49, -9.6], [-33.4, -15.6], [54, -1], [-0.4, 12]],
+  puffin: [[-11.8, -38], [-28, -31], [-8, 6], [-5, 39.6]],
+  tuftedPuffin: [[6, -26], [-6, 14], [-14, -28], [-33, -31]],
+  cormorant: [[12, 6], [-44.8, -47.4], [-27, -49], [6, 25.6]],
+  pelican: [[-42, -14], [6, -2], [44, -6], [0, 41]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
