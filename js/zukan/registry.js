@@ -15,7 +15,8 @@ const LOADERS = {
     import('./catalog/animal5.js'), import('./catalog/animal6.js'), import('./catalog/animal7.js'),
     import('./catalog/animal8.js'), import('./catalog/animal9.js'), import('./catalog/animal10.js'),
     import('./catalog/animal11.js'), import('./catalog/animal12.js'), import('./catalog/animal13.js'),
-    import('./catalog/animal14.js'), import('./catalog/animal15.js'), import('./catalog/animal16.js'), import('../i18n/zukan/animal.js')])
+    import('./catalog/animal14.js'), import('./catalog/animal15.js'), import('./catalog/animal16.js'),
+    import('./catalog/animal17.js'), import('./catalog/animal18.js'), import('./catalog/animal19.js'), import('../i18n/zukan/animal.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
 };
 

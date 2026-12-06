@@ -31,6 +31,9 @@ import * as animalCatalog13 from '../js/zukan/catalog/animal13.js';
 import * as animalCatalog14 from '../js/zukan/catalog/animal14.js';
 import * as animalCatalog15 from '../js/zukan/catalog/animal15.js';
 import * as animalCatalog16 from '../js/zukan/catalog/animal16.js';
+import * as animalCatalog17 from '../js/zukan/catalog/animal17.js';
+import * as animalCatalog18 from '../js/zukan/catalog/animal18.js';
+import * as animalCatalog19 from '../js/zukan/catalog/animal19.js';
 import { ZUKAN_TEXT as animalText } from '../js/i18n/zukan/animal.js';
 
 const KANJI = /[一-鿿㐀-䶿]/;
@@ -167,16 +170,16 @@ assert.strictEqual(makeSet(insectCatalog, insectText).taxOrderOf('ladybug'), '�
 assert.ok(hasZukanArt('animal'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['animal', animalCatalog1], ['animal2', animalCatalog2], ['animal3', animalCatalog3], ['animal4', animalCatalog4], ['animal5', animalCatalog5], ['animal6', animalCatalog6], ['animal7', animalCatalog7], ['animal8', animalCatalog8], ['animal9', animalCatalog9], ['animal10', animalCatalog10], ['animal11', animalCatalog11], ['animal12', animalCatalog12], ['animal13', animalCatalog13], ['animal14', animalCatalog14], ['animal15', animalCatalog15], ['animal16', animalCatalog16]]) {
+  for (const [file, cat] of [['animal', animalCatalog1], ['animal2', animalCatalog2], ['animal3', animalCatalog3], ['animal4', animalCatalog4], ['animal5', animalCatalog5], ['animal6', animalCatalog6], ['animal7', animalCatalog7], ['animal8', animalCatalog8], ['animal9', animalCatalog9], ['animal10', animalCatalog10], ['animal11', animalCatalog11], ['animal12', animalCatalog12], ['animal13', animalCatalog13], ['animal14', animalCatalog14], ['animal15', animalCatalog15], ['animal16', animalCatalog16], ['animal17', animalCatalog17], ['animal18', animalCatalog18], ['animal19', animalCatalog19]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const animalCatalog = mergeCatalogs(animalCatalog1, animalCatalog2, animalCatalog3, animalCatalog4, animalCatalog5, animalCatalog6, animalCatalog7, animalCatalog8, animalCatalog9, animalCatalog10, animalCatalog11, animalCatalog12, animalCatalog13, animalCatalog14, animalCatalog15, animalCatalog16);
+const animalCatalog = mergeCatalogs(animalCatalog1, animalCatalog2, animalCatalog3, animalCatalog4, animalCatalog5, animalCatalog6, animalCatalog7, animalCatalog8, animalCatalog9, animalCatalog10, animalCatalog11, animalCatalog12, animalCatalog13, animalCatalog14, animalCatalog15, animalCatalog16, animalCatalog17, animalCatalog18, animalCatalog19);
 const nAnimal = checkSet('animal', animalCatalog, animalText);
-assert.strictEqual(nAnimal, 150); // v0.21.3・v0.21.8・v0.21.12・v0.21.15 で 30種ずつ 足した
+assert.strictEqual(nAnimal, 180); // 30種ずつ 足して 180種（v0.21.20。設計書の 最終目標）
 for (const id of Object.keys(animalText.species)) assert.ok(animalCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(animalCatalog, animalText).taxOrderOf('lion'), 'ネコ');
 
