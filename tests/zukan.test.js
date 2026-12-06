@@ -35,6 +35,13 @@ import * as animalCatalog17 from '../js/zukan/catalog/animal17.js';
 import * as animalCatalog18 from '../js/zukan/catalog/animal18.js';
 import * as animalCatalog19 from '../js/zukan/catalog/animal19.js';
 import { ZUKAN_TEXT as animalText } from '../js/i18n/zukan/animal.js';
+import * as birdCatalog1 from '../js/zukan/catalog/bird.js';
+import * as birdCatalog2 from '../js/zukan/catalog/bird2.js';
+import * as birdCatalog3 from '../js/zukan/catalog/bird3.js';
+import * as birdCatalog4 from '../js/zukan/catalog/bird4.js';
+import * as birdCatalog5 from '../js/zukan/catalog/bird5.js';
+import * as birdCatalog6 from '../js/zukan/catalog/bird6.js';
+import { ZUKAN_TEXT as birdText } from '../js/i18n/zukan/bird.js';
 
 const KANJI = /[一-鿿㐀-䶿]/;
 
@@ -183,6 +190,24 @@ assert.strictEqual(nAnimal, 180); // 30種ずつ 足して 180種（v0.21.20。�
 for (const id of Object.keys(animalText.species)) assert.ok(animalCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(animalCatalog, animalText).taxOrderOf('lion'), 'ネコ');
 
+// とり（v0.22.0）: 48種（バランスゲームと 同じ ID）。bird.js は なかま・タブと 描く 部品、絵は bird2〜bird6.js
+assert.ok(hasZukanArt('bird'));
+{
+  const seen = new Set();
+  for (const [file, cat] of [['bird', birdCatalog1], ['bird2', birdCatalog2], ['bird3', birdCatalog3], ['bird4', birdCatalog4], ['bird5', birdCatalog5], ['bird6', birdCatalog6]]) {
+    for (const id of Object.keys(cat.SPECIES)) {
+      assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
+      seen.add(id);
+    }
+  }
+}
+const birdCatalog = mergeCatalogs(birdCatalog1, birdCatalog2, birdCatalog3, birdCatalog4, birdCatalog5, birdCatalog6);
+const nBird = checkSet('bird', birdCatalog, birdText);
+assert.strictEqual(nBird, 48);
+for (const id of Object.keys(birdText.species)) assert.ok(birdCatalog.SPECIES[id], `文字だけ ある: ${id}`);
+assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('sparrow'), 'スズメ');
+assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('greyHeron'), 'ペリカン');
+
 // 読みこみ（import()）で 同じ ものが とれる。2回目は 同じ もの（もう一度 読まない）
 const a = await loadZukanSet('insect');
 const b = await loadZukanSet('insect');
@@ -193,5 +218,6 @@ assert.strictEqual(await loadZukanSet('pref'), null);
 assert.strictEqual((await loadZukanSet('sea')).name('whale'), 'シロナガスクジラ');
 assert.strictEqual((await loadZukanSet('sea')).ids.length, 60);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
+assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
-console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal})`);
+console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird})`);
