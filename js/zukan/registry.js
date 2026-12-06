@@ -18,6 +18,10 @@ const LOADERS = {
     import('./catalog/animal14.js'), import('./catalog/animal15.js'), import('./catalog/animal16.js'),
     import('./catalog/animal17.js'), import('./catalog/animal18.js'), import('./catalog/animal19.js'), import('../i18n/zukan/animal.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
+  // とり（v0.22.0）: bird.js = なかま・タブと とりを 描く 部品、bird2〜bird6.js = 絵（48種）
+  bird: () => Promise.all([import('./catalog/bird.js'), import('./catalog/bird2.js'), import('./catalog/bird3.js'), import('./catalog/bird4.js'),
+    import('./catalog/bird5.js'), import('./catalog/bird6.js'), import('../i18n/zukan/bird.js')])
+    .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
 };
 
 // 分けた 絵の ファイルを 1つの なかまに まとめる（なかま・目の ならびは 1つめの ファイルの もの）
