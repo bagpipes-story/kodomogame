@@ -360,9 +360,15 @@ function turtleLimb(ctx, pts, foot, claws, tone, edge, { web = null, seed = 1, s
   fill3d(ctx, pts, tone, edge, 0.5);
   if (scale) within(ctx, pts, () => blotches(ctx, pts, 16, 1.3, 'rgba(30,30,16,0.4)', seed));
   if (web) shape(ctx, web, tone[1], edge, 0.4);
+  // つめ（みじかい 三角。足の ふちから すこしだけ 出る。細い 線に しない）
   for (const [a, b] of claws) {
-    stroke(ctx, [a, b], edge, 1.5, false);
-    stroke(ctx, [a, b], foot, 0.8, false);
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const l = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / l) * 1.1;
+    const ny = (dx / l) * 1.1;
+    const t = [a[0] + dx * 0.62, a[1] + dy * 0.62];
+    shape(ctx, [[a[0] - dx * 0.3 + nx, a[1] - dy * 0.3 + ny], [t[0], t[1], 1], [a[0] - dx * 0.3 - nx, a[1] - dy * 0.3 - ny]], foot, edge, 0.35);
   }
 }
 
@@ -419,12 +425,12 @@ const softshellTurtle = {
 // くびの よこに きみどりの 線が ない（クサガメには ある）。しっぽは 長め
 const pondTurtle = {
   group: 'turtle', level: 2, similar: ['softshellTurtle', 'riverCrab', 'giantSalamander'],
-  box: [-54, -38, 58, 38],
+  box: [-54, -38, 53, 38],
   draw(ctx) {
     const edge = '#2a2212';
     const skin = ['#a89868', '#74683e', '#3a321a'];
     // しっぽ（長め）
-    fill3d(ctx, mirrorY([[32, 0], [35, -2.8], [46, -1.8], [56, 0]]), skin, edge, 0.45);
+    fill3d(ctx, mirrorY([[32, 0], [35, -2.8], [44, -1.8], [51, 0]]), skin, edge, 0.45);
     bothY(ctx, () => {
       // うしろあし・まえあし（つめの ある 足。ふちに オレンジの すじ）
       turtleLimb(ctx, [[20, -16], [27, -25], [34, -31], [40, -30], [40, -24], [34, -18], [28, -12]], skin[0], [[[38, -31.6], [40, -35]], [[40.4, -29.6], [43.4, -31.6]], [[41, -27], [44.4, -27.6]], [[40.6, -24.4], [43.6, -23.6]]], skin, edge, { seed: 4351 });
