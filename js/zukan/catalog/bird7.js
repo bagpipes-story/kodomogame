@@ -301,35 +301,37 @@ const redstart = {
 // くちばし・あしは くろ
 const SHRIKE_BODY = [
   { e: [-24, -18, 14.8, 13.6] },
-  { c: [-22, -11, 12, -11, -3, 12.6] },
-  { e: [-6, 3, 20, 15.4, 0.34] },
-  { c: [-9, -5, 12, 21, 11, 7] },
-  { c: [2, 12, 10, 21, 16, 4.4] },
-  { e: [3, 19.6, 5.4, 4] },
+  { c: [-22, -11, 13.4, -10, -2, 14.6] },
+  { e: [-6, 4, 18, 19, 0.3] },
+  { c: [-8, -5, 13, 16, 9, 7.4] },
+  { c: [1, 12, 11, 16, 14, 4.6] },
+  { e: [0, 21, 6, 4.4] },
 ];
 const shrike = {
   group: 'shrike', level: 2, similar: ['redstart', 'sparrow', 'bulbul'],
-  box: [-48, -34, 13, 78],
+  box: [-48, -34, 13, 64],
   draw(ctx) {
     const edge = '#3e3228';
     const black = '#1a1a1c';
     const leg = '#34302c';
     const legE = '#100e0c';
-    const Q = pose(0, 0.74);
+    const Q = pose(0, 0.6);
     const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
     const body = keep(blob(Q.parts(SHRIKE_BODY), { k: 5, step: 0.8 }));
-    const hip = Q.P([2, 19.4]);
-    const fy = hip[1] + 11;
-    perch(ctx, hip[0] + 30, fy + 30, hip[0] - 5, fy + 2.4, 3.4, 1.9, 2731);
-    legAt(ctx, [hip[0] + 5.6, hip[1] - 1], [hip[0] + 4, fy + 3.6], '#26221f', legE, { size: 6.6, w: 2.1, bend: 2.4, back: false });
-    legAt(ctx, hip, [hip[0] - 1.6, fy + 0.6], leg, legE, { size: 7, w: 2.3, bend: 2.4 });
-    // しっぽ（長く、下へ たれる。くろっぽい）
-    tailFan(ctx, [19, 12], 0.74, 47, 5.6, 4, '#2c2826', 'rgba(10,10,12,0.7)', { fan: 0.06, tip: 0.7, fringe: 'rgba(150,130,110,0.6)', lens: [0.86, 0.95, 1, 0.94] });
+    // みじかい くいの てっぺんに とまる。あしは みじかく、足は ならんで つかむ
+    const hip = Q.P([0, 21.6]);
+    const fy = hip[1] + 6;
+    perch(ctx, hip[0] + 0.6, fy + 1, hip[0] + 1, fy + 15, 6.4, 6.8, 2731, { stops: ['#a08a6a', '#7c6a50', '#5a4c3a'] });
+    RAW.shape(ctx, [[hip[0] - 5.8, fy + 1, 1], [hip[0] + 0.6, fy - 0.8], [hip[0] + 7, fy + 1, 1], [hip[0] + 0.6, fy + 2.8]], '#b8a482', 'rgba(50,36,22,0.7)', 0.4);
+    legAt(ctx, [hip[0] + 4.4, hip[1] - 0.6], [hip[0] + 5.4, fy + 0.4], '#26221f', legE, { size: 4.6, w: 2.1, bend: 1.4, back: false, rings: 2 });
+    legAt(ctx, hip, [hip[0] - 0.6, fy + 0.6], leg, legE, { size: 5, w: 2.3, bend: 1.4, rings: 2 });
+    // しっぽ（長い。ま下より すこし うしろへ）
+    tailFan(ctx, [14.6, 11], 0.7, 39, 6.2, 4, '#2c2826', 'rgba(10,10,12,0.7)', { fan: 0.06, tip: 0.7, fringe: 'rgba(150,130,110,0.6)', lens: [0.86, 0.95, 1, 0.94] });
     shape(ctx, body, lgrad(ctx, -20, -10, 10, 26, ['#f8f4ea', '#ece4d4', '#d6ccb8']), null);
     // わき（オレンジがかった うす茶）
     patch(ctx, body, [[-20, 0], [-6, 4], [10, 8], [20, 13], [12, 20], [-4, 18], [-18, 10]], '#e6a460', 3);
     // せなか〜こし（はいいろ）
-    patch(ctx, body, [[-12, -10], [-6, -22], [10, -18], [28, 2], [32, 14], [20, 12], [8, 2], [-6, -2]], '#8a8e94', 1.6);
+    patch(ctx, body, [[-12, -10], [-6, -22], [8, -19], [22, 0], [26, 13], [16, 11], [8, 2], [-6, -2]], '#8a8e94', 1.6);
     // あたまの てっぺん〜うなじ（オレンジがかった ちゃいろ）
     patch(ctx, body, [[-39.6, -22], [-36, -29.6], [-25, -33], [-12, -30], [-6, -20], [-8, -10], [-12.6, -12], [-16, -18], [-24, -22.4], [-32, -22.4]], '#c8742e', 0.8);
     // 白い まゆ（くろい 帯の 上の ほそい 線）
@@ -342,7 +344,7 @@ const shrike = {
     });
     volume(ctx, body, { dark: 0.1, wide: 3.4, light: 0.1 });
     shape(ctx, body, null, edge, 0.5);
-    const W = foldedWing(ctx, [-13, 0.6], [30, 22], 16.4, {
+    const W = foldedWing(ctx, [-13, 0.6], [25, 19], 16, {
       prim: '#1e1c1c', primFringe: 'rgba(150,130,110,0.6)',
       sec: '#222020', secFringe: 'rgba(170,150,130,0.7)',
       tert: '#262322', tertFringe: 'rgba(190,170,150,0.75)',
@@ -701,7 +703,7 @@ const POSES = {
   bushWarbler: pose(-0.14, -0.3),
   variedTit: pose(-1.45, -0.6),
   redstart: pose(0.04, 0.74),
-  shrike: pose(0, 0.74),
+  shrike: pose(0, 0.6),
   bulbul: pose(0, 0.46),
   azureMagpie: pose(0, -0.22),
   jay: pose(0.04, -0.27),
