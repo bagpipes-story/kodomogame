@@ -23,6 +23,9 @@ const LOADERS = {
     import('./catalog/bird5.js'), import('./catalog/bird6.js'),
     import('./catalog/bird7.js'), import('./catalog/bird8.js'), import('./catalog/bird9.js'), import('./catalog/bird10.js'), import('../i18n/zukan/bird.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
+  // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）
+  fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('../i18n/zukan/fresh.js')])
+    .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
 };
 
 // 分けた 絵の ファイルを 1つの なかまに まとめる（なかま・目の ならびは 1つめの ファイルの もの）
