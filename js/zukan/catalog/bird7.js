@@ -11,6 +11,83 @@ import {
   feather, patch, foldedWing, tailFan, beak, shank, perchFoot, perch, birdEye,
 } from './bird.js';
 
+// ---------- しせい（v0.22.3）: 種類ごとに からだの かたむきと あたまの むきを かえる ----------
+// 小鳥を ぜんぶ スズメと 同じ かたむきで 描くと、かげ（りんかく）が そっくりに なる（開発者の 指摘）。
+// そこで、スズメと 同じ 向きで 決めた 点を、くびの つけねを 中心に「あたまは th、からだは tb」だけ 回して 置きなおす。
+// あたまと からだの あいだ（x0〜x1）は 角度を なめらかに つなぐので、りんかくは 1本の まま。キャンバスの 回転は 使わず 点を 計算する。
+function pose(th, tb, { px = -15, py = -7, x0 = -22, x1 = -6, dx = 0, dy = 0 } = {}) {
+  const at = (x) => th + (tb - th) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0)));
+  const P = (p) => {
+    const a = at(p[0]);
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const x = p[0] - px;
+    const y = p[1] - py;
+    const q = [px + x * c - y * s + dx, py + x * s + y * c + dy];
+    if (p.length > 2) q.push(p[2]);
+    return q;
+  };
+  // 多角形は 辺を こまかく 分けてから 置きなおす（まがる ところで 辺が まっすぐに ならない ように）
+  const poly = (pts) => {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4));
+      for (let k = 0; k < n; k++) out.push(P([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]));
+    }
+    return out;
+  };
+  const parts = (list) => list.map((q) => {
+    if (q.e) {
+      const [cx, cy, rx, ry, rot = 0] = q.e;
+      const c = P([cx, cy]);
+      return { ...q, e: [r2(c[0]), r2(c[1]), rx, ry, r2(rot + at(cx))] };
+    }
+    const [xa, ya, ra, xb, yb, rb] = q.c;
+    const a = P([xa, ya]);
+    const b = P([xb, yb]);
+    return { ...q, c: [r2(a[0]), r2(a[1]), ra, r2(b[0]), r2(b[1]), rb] };
+  });
+  return { at, P, poly, parts };
+}
+const r2 = (v) => Math.round(v * 100) / 100;
+const RAW = { shape, stroke, within, furFlow, feather, patch, foldedWing, tailFan, beak, birdEye };
+// しせい Q に 合わせて 点を 置きなおしてから 描く 部品（名前は もとの 部品と 同じ。draw の 中で 使う）
+function posed(Q) {
+  const done = new WeakSet();
+  const pl = (pts) => (done.has(pts) ? pts : Q.poly(pts));
+  const mid = (pts) => pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  return {
+    body: (pts) => { done.add(pts); return pts; },
+    shape: (ctx, pts, ...r) => RAW.shape(ctx, pl(pts), ...r),
+    within: (ctx, pts, fn) => RAW.within(ctx, pl(pts), fn),
+    stroke: (ctx, pts, ...r) => RAW.stroke(ctx, pts.map(Q.P), ...r),
+    patch: (ctx, body, pts, ...r) => RAW.patch(ctx, body, Q.poly(pts), ...r),
+    furFlow: (ctx, pts, count, len, dir, ...r) => {
+      const a = Q.at(mid(pts));
+      return RAW.furFlow(ctx, Q.poly(pts), count, len, typeof dir === 'function' ? (x, y) => dir(x, y) + a : dir + a, ...r);
+    },
+    feather: (ctx, a, b, ...r) => RAW.feather(ctx, Q.P(a), Q.P(b), ...r),
+    foldedWing: (ctx, s, t, ...r) => RAW.foldedWing(ctx, Q.P(s), Q.P(t), ...r),
+    tailFan: (ctx, base, ang, ...r) => RAW.tailFan(ctx, Q.P(base), ang + Q.at(base[0]), ...r),
+    beak: (ctx, upper, lower, fu, fl, edge, o = {}) => RAW.beak(ctx, upper.map(Q.P), lower && lower.map(Q.P), fu, fl, edge, {
+      ...o,
+      nostril: o.nostril && [...Q.P(o.nostril), o.nostril[2], o.nostril[3]],
+      shine: o.shine && o.shine.map(Q.P),
+      gape: o.gape && o.gape.map(Q.P),
+    }),
+    birdEye: (ctx, x, y, ...r) => RAW.birdEye(ctx, ...Q.P([x, y]), ...r),
+  };
+}
+// あし 1本（もも → かかとの ふし → 足）。かかとは うしろへ すこし 出る。足は とまり木を つかむ
+function legAt(ctx, hip, foot, col, edge, { size = 7, w = 2.3, bend = 2, back = true, rings = 4 } = {}) {
+  const heel = [(hip[0] + foot[0]) / 2 + bend, hip[1] + (foot[1] - hip[1]) * 0.45];
+  shank(ctx, hip, heel, w * 1.2, w, col, edge, { rings: 0 });
+  shank(ctx, heel, foot, w, w * 0.86, col, edge, { rings });
+  perchFoot(ctx, foot[0], foot[1] - 0.2, size, col, edge, { back });
+}
+
 // ---------- ウグイス（やぶの えだに とまる。真横・左むき） ----------
 // 資料の 数字: 全長 14〜15.5cm。あたまは まるく、くちばしは ほそく あたまの 半分。しっぽは 長め（全長の 4わり）で すこし 上げる。あしは 長め。
 // 色: 上面は じみな ちゃいろがかった オリーブ（メジロの ような きみどりでは ない）。下面は にごった 白、わきは はいいろがかった うす茶。
@@ -25,20 +102,23 @@ const WARBLER_BODY = [
 ];
 const bushWarbler = {
   group: 'warbler', level: 1, similar: ['whiteEye', 'sparrow', 'bulbul'],
-  box: [-50, -32, 64, 44],
+  box: [-47, -29, 67, 34],
   draw(ctx) {
     const edge = '#4a3e26';
     const olive = '#8c7c50';
     const leg = '#e2aa98';
     const legE = '#7a4a3c';
-    const body = blob(WARBLER_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -46, 35, 60, 38, 3.4, 2.6, 2701);
-    shank(ctx, [7, 18], [9.2, 31.6], 2.1, 1.8, '#c08a7a', legE, { rings: 5 });
-    perchFoot(ctx, 9.2, 31.6, 6.8, '#c08a7a', legE, { back: false });
-    shank(ctx, [1, 18.6], [2.8, 31.6], 2.3, 1.9, leg, legE, { rings: 5 });
-    perchFoot(ctx, 2.8, 31.6, 7.2, leg, legE);
+    const Q = pose(-0.14, -0.3);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(WARBLER_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([2, 17.6]);
+    const fy = hip[1] + 15;
+    const py = (x) => fy + (x - hip[0]) * 0;
+    perch(ctx, hip[0] - 48, py(hip[0] - 48) + 3.2, hip[0] + 56, py(hip[0] + 56) + 3.2, 3.2, 2.6, 2701);
+    legAt(ctx, [hip[0] + 6.5, hip[1] - 0.8], [hip[0] + 5.5, py(hip[0] + 5.5)], '#c08a7a', legE, { size: 6.768, w: 1.9320000000000002, bend: 2.6, back: false });
+    legAt(ctx, hip, [hip[0] - 1, py(hip[0] - 1)], leg, legE, { size: 7.2, w: 2.1, bend: 2.6 });
     // しっぽ（長めで、すこし 上げる。先は まるい）
-    tailFan(ctx, [20, 9], 0.16, 42, 5.6, 4, '#7c6a42', 'rgba(50,40,20,0.7)', { fan: 0.08, tip: 0.75, fringe: 'rgba(170,150,100,0.8)', lens: [0.9, 1, 1, 0.9] });
+    tailFan(ctx, [20, 8], -0.2, 42, 5.6, 4, '#7c6a42', 'rgba(50,40,20,0.7)', { fan: 0.08, tip: 0.75, fringe: 'rgba(170,150,100,0.8)', lens: [0.9, 1, 1, 0.9] });
     shape(ctx, body, lgrad(ctx, -20, -10, 10, 24, ['#efe9da', '#e2dac6', '#cdc3aa']), null);
     // わき（はいいろがかった うす茶）
     patch(ctx, body, [[-16, 2], [0, 6], [14, 8], [22, 12], [14, 18], [0, 16], [-12, 10]], 'rgba(176,160,128,0.5)', 2.6);
@@ -77,15 +157,15 @@ const bushWarbler = {
 // せなかの 上と 下面は オレンジがかった くり色。せなか・つばさ・しっぽは あおみの ある はいいろ（つばさの 白い おびは ない）。
 // くちばしは くろ、あしは あおい はいいろ
 const VTIT_BODY = [
-  { e: [-25, -17, 12.6, 11.6] },
-  { e: [-7, 3, 21.6, 17, 0.3] },
-  { c: [-10, -4, 12.2, 22, 11, 7.2] },
-  { c: [2, 12, 10.6, 22, 16, 4.6] },
-  { e: [3, 20, 5.8, 4] },
+  { e: [-25, -17, 13.6, 12.6] },
+  { e: [-7, 3, 21, 17, 0.3] },
+  { c: [-10, -4, 12.2, 20, 10, 7.2] },
+  { c: [2, 12, 10.6, 20, 15, 4.6] },
+  { e: [-8, 18, 6, 4.6] },
 ];
 const variedTit = {
   group: 'tit', level: 2, similar: ['tit', 'redstart', 'sparrow'],
-  box: [-50, -35, 58, 42],
+  box: [-57, -30, 52, 32],
   draw(ctx) {
     const edge = '#3e342c';
     const black = '#17171b';
@@ -93,13 +173,19 @@ const variedTit = {
     const chestnut = '#c66a2e';
     const leg = '#6e7a8a';
     const legE = '#343a44';
-    const body = blob(VTIT_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -46, 33, 54, 36, 3.8, 3, 2711);
-    shank(ctx, [7, 20], [9, 29.6], 2.5, 2.1, '#5a6472', legE, { rings: 4 });
-    perchFoot(ctx, 9, 29.4, 7.2, '#5a6472', legE, { back: false });
-    shank(ctx, [1, 20.4], [2.6, 29.6], 2.7, 2.2, leg, legE, { rings: 4 });
-    perchFoot(ctx, 2.6, 29.4, 7.6, leg, legE);
-    tailFan(ctx, [21, 12], 0.42, 33, 5.6, 4, '#5e6a7a', 'rgba(30,36,46,0.7)', { fan: 0.07, tip: 0.6, fringe: 'rgba(150,166,190,0.85)', lens: [0.96, 1, 1, 0.96] });
+    const Q = pose(-1.45, -0.6);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(VTIT_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([-8, 18]);
+    const tip = Q.P([-44.4, -16.2]);
+    const fy = tip[1] + 0.6;
+    perch(ctx, tip[0] - 26, fy + 3.6, tip[0] + 74, fy + 5.6, 3.8, 3.2, 2711);
+    // 足で おさえた 木の実（エゴノキの み）。くちばしの 先が とどく
+    const sx = tip[0] + 6.4;
+    RAW.shape(ctx, [[sx - 3.6, fy - 3.2], [sx, fy - 5.4], [sx + 3.6, fy - 3.2], [sx + 3, fy - 0.2], [sx, fy + 0.8], [sx - 3, fy - 0.2]], lgrad(ctx, sx - 3, fy - 5, sx + 3, fy, ['#c8b48a', '#9a8660', '#6e5c3e']), '#4a3c26', 0.4);
+    legAt(ctx, [hip[0] + 5, hip[1] - 0.8], [sx + 11, fy + 0.4], '#5a6472', legE, { size: 7, w: 2.3, bend: 3, back: false });
+    legAt(ctx, hip, [sx + 5.6, fy], leg, legE, { size: 7.6, w: 2.5, bend: 3 });
+    tailFan(ctx, [19, 12], 0.42, 27, 5.6, 4, '#5e6a7a', 'rgba(30,36,46,0.7)', { fan: 0.07, tip: 0.6, fringe: 'rgba(150,166,190,0.85)', lens: [0.96, 1, 1, 0.96] });
     // からだ: 下地は 下面の くり色
     shape(ctx, body, lgrad(ctx, -20, -10, 10, 26, ['#d87c3a', chestnut, '#a8521e']), null);
     // おなかの まんなか（すこし うすい）
@@ -153,21 +239,24 @@ const REDSTART_BODY = [
 ];
 const redstart = {
   group: 'flycatcher', level: 2, similar: ['bluetail', 'variedTit', 'shrike'],
-  box: [-50, -34, 62, 45],
+  box: [-45, -33, 19, 70],
   draw(ctx) {
     const edge = '#3a2a20';
     const black = '#1b1a1c';
     const orange = '#e8782a';
     const leg = '#3a3632';
     const legE = '#14120f';
-    const body = blob(REDSTART_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -46, 36, 58, 39, 3.6, 2.8, 2721);
-    shank(ctx, [7, 19], [9.4, 32.6], 1.9, 1.6, '#2c2926', legE, { rings: 5 });
-    perchFoot(ctx, 9.4, 32.6, 6.6, '#2c2926', legE, { back: false });
-    shank(ctx, [1, 19.6], [2.8, 32.6], 2, 1.7, leg, legE, { rings: 5 });
-    perchFoot(ctx, 2.8, 32.6, 7, leg, legE);
+    const Q = pose(0.04, 0.74);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(REDSTART_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([2, 19]);
+    const fy = hip[1] + 15;
+    perch(ctx, hip[0] + 2, fy + 1, hip[0] + 2.4, fy + 26, 5.6, 6, 2721, { stops: ['#a08a6a', '#7c6a50', '#5a4c3a'] });
+    RAW.shape(ctx, [[hip[0] - 3.6, fy + 1, 1], [hip[0] + 2, fy - 0.8], [hip[0] + 7.6, fy + 1, 1], [hip[0] + 2, fy + 2.6]], '#b8a482', 'rgba(50,36,22,0.7)', 0.4);
+    legAt(ctx, [hip[0] + 4.6, hip[1] - 1], [hip[0] + 4.4, fy + 0.2], '#2c2926', legE, { size: 5.6, w: 1.7, bend: 2.4, back: false, rings: 6 });
+    legAt(ctx, hip, [hip[0] + 0.4, fy + 0.6], leg, legE, { size: 6, w: 1.8, bend: 2.4, rings: 6 });
     // しっぽ（外がわは オレンジ、まんなか＝上に 見える 羽は くろ）
-    tailFan(ctx, [20, 12], 0.5, 37, 5.6, 4, '#e0702a', 'rgba(70,30,10,0.7)', { fan: 0.06, tip: 0.6, fringe: 'rgba(250,170,100,0.8)', colors: ['#2a2422', '#d86a26', '#e0702a', '#e87a30'], lens: [0.98, 1, 1, 0.96] });
+    tailFan(ctx, [20, 12], 0.34, 36, 5.6, 4, '#e0702a', 'rgba(70,30,10,0.7)', { fan: 0.06, tip: 0.6, fringe: 'rgba(250,170,100,0.8)', colors: ['#2a2422', '#d86a26', '#e0702a', '#e87a30'], lens: [0.98, 1, 1, 0.96] });
     // からだ: 下地は オレンジ（むね〜おなか・こし）
     shape(ctx, body, lgrad(ctx, -20, -10, 10, 26, ['#f08a36', orange, '#c85e1c']), null);
     // おなかの 下（すこし うすい）
@@ -186,7 +275,7 @@ const redstart = {
     });
     volume(ctx, body, { dark: 0.1, wide: 3.4, light: 0.1 });
     shape(ctx, body, null, edge, 0.5);
-    const W = foldedWing(ctx, [-14, 0.6], [34, 19], 16.6, {
+    const W = foldedWing(ctx, [-14, 0.6], [35, 22], 16.6, {
       prim: '#2a2624', primFringe: 'rgba(150,130,110,0.6)',
       sec: '#2e2a28', secFringe: 'rgba(150,130,110,0.6)',
       tert: '#24211f', tertFringe: 'rgba(160,140,120,0.6)',
@@ -196,7 +285,7 @@ const redstart = {
       edge: 'rgba(8,8,10,0.6)',
     }, { nPrim: 4, nSec: 4, primProj: 0.26, seed: 2724 });
     // つばさの 白い もよう（次列かざきりの ねもと。三角に 見える）
-    shape(ctx, [W.A(0.36, -0.34), W.A(0.5, -0.3), W.A(0.56, -0.16), W.A(0.5, -0.06), W.A(0.38, -0.1)], '#f8f8f4', 'rgba(60,56,54,0.5)', 0.3);
+    RAW.shape(ctx, [W.A(0.36, -0.34), W.A(0.5, -0.3), W.A(0.56, -0.16), W.A(0.5, -0.06), W.A(0.38, -0.1)], '#f8f8f4', 'rgba(60,56,54,0.5)', 0.3);
     beak(ctx,
       [[-36.6, -18.8], [-40.6, -17.8], [-44.2, -15.8, 1], [-40.6, -15.9], [-36.6, -15.8]],
       [[-36.6, -15.8], [-40.6, -15.9], [-44, -15.7, 1], [-40.4, -14.4], [-36.8, -13.8]],
@@ -211,39 +300,42 @@ const redstart = {
 // つばさは くろく、初列かざきりの ねもとに 白い もよう（オス）。しっぽは くろっぽい。のどは 白、わきは オレンジがかった うす茶、おなかの まんなかは 白っぽい。
 // くちばし・あしは くろ
 const SHRIKE_BODY = [
-  { e: [-24, -18, 13.6, 12.6] },
-  { e: [-7, 3, 20.6, 16, 0.34] },
+  { e: [-24, -18, 14.8, 13.6] },
+  { c: [-22, -11, 12, -11, -3, 12.6] },
+  { e: [-6, 3, 20, 15.4, 0.34] },
   { c: [-9, -5, 12, 21, 11, 7] },
   { c: [2, 12, 10, 21, 16, 4.4] },
   { e: [3, 19.6, 5.4, 4] },
 ];
 const shrike = {
   group: 'shrike', level: 2, similar: ['redstart', 'sparrow', 'bulbul'],
-  box: [-50, -36, 60, 50],
+  box: [-48, -34, 13, 78],
   draw(ctx) {
     const edge = '#3e3228';
     const black = '#1a1a1c';
     const leg = '#34302c';
     const legE = '#100e0c';
-    const body = blob(SHRIKE_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -46, 34, 44, 37, 3.6, 2.6, 2731);
-    shank(ctx, [7, 19.6], [9, 30.6], 2.3, 1.9, '#26221f', legE, { rings: 4 });
-    perchFoot(ctx, 9, 30.4, 7, '#26221f', legE, { back: false });
-    shank(ctx, [1, 20], [2.6, 30.6], 2.5, 2, leg, legE, { rings: 4 });
-    perchFoot(ctx, 2.6, 30.4, 7.4, leg, legE);
+    const Q = pose(0, 0.74);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(SHRIKE_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([2, 19.4]);
+    const fy = hip[1] + 11;
+    perch(ctx, hip[0] + 30, fy + 30, hip[0] - 5, fy + 2.4, 3.4, 1.9, 2731);
+    legAt(ctx, [hip[0] + 5.6, hip[1] - 1], [hip[0] + 4, fy + 3.6], '#26221f', legE, { size: 6.6, w: 2.1, bend: 2.4, back: false });
+    legAt(ctx, hip, [hip[0] - 1.6, fy + 0.6], leg, legE, { size: 7, w: 2.3, bend: 2.4 });
     // しっぽ（長く、下へ たれる。くろっぽい）
-    tailFan(ctx, [19, 12], 0.68, 46, 5.6, 4, '#2c2826', 'rgba(10,10,12,0.7)', { fan: 0.06, tip: 0.7, fringe: 'rgba(150,130,110,0.6)', lens: [0.86, 0.95, 1, 0.94] });
+    tailFan(ctx, [19, 12], 0.74, 47, 5.6, 4, '#2c2826', 'rgba(10,10,12,0.7)', { fan: 0.06, tip: 0.7, fringe: 'rgba(150,130,110,0.6)', lens: [0.86, 0.95, 1, 0.94] });
     shape(ctx, body, lgrad(ctx, -20, -10, 10, 26, ['#f8f4ea', '#ece4d4', '#d6ccb8']), null);
     // わき（オレンジがかった うす茶）
     patch(ctx, body, [[-20, 0], [-6, 4], [10, 8], [20, 13], [12, 20], [-4, 18], [-18, 10]], '#e6a460', 3);
     // せなか〜こし（はいいろ）
     patch(ctx, body, [[-12, -10], [-6, -22], [10, -18], [28, 2], [32, 14], [20, 12], [8, 2], [-6, -2]], '#8a8e94', 1.6);
     // あたまの てっぺん〜うなじ（オレンジがかった ちゃいろ）
-    patch(ctx, body, [[-38, -22], [-35, -28.6], [-25, -32], [-13, -29], [-6, -20], [-8, -10], [-12.6, -12], [-16, -18], [-24, -22.4], [-32, -22.4]], '#c8742e', 0.8);
+    patch(ctx, body, [[-39.6, -22], [-36, -29.6], [-25, -33], [-12, -30], [-6, -20], [-8, -10], [-12.6, -12], [-16, -18], [-24, -22.4], [-32, -22.4]], '#c8742e', 0.8);
     // 白い まゆ（くろい 帯の 上の ほそい 線）
-    patch(ctx, body, [[-38, -21.6], [-32, -23.4], [-24, -23.2], [-16, -19], [-12.6, -13.6], [-14, -13], [-17.4, -17.6], [-24.4, -21.4], [-32, -21.6], [-37.6, -20]], '#f6f2ea', 0.3);
+    patch(ctx, body, [[-39.4, -21.6], [-32, -23.4], [-24, -23.2], [-16, -19], [-12.6, -13.6], [-14, -13], [-17.4, -17.6], [-24.4, -21.4], [-32, -21.6], [-39.4, -20]], '#f6f2ea', 0.3);
     // 目を とおる 太い くろい 帯（くちばしの ねもと → ほお）
-    patch(ctx, body, [[-38.4, -20.4], [-32, -21.6], [-24.4, -21.2], [-17.4, -17.4], [-13.4, -12.6], [-15.4, -9.6], [-21, -12.6], [-27, -15], [-33, -15.6], [-38.4, -15.4]], black, 0.3);
+    patch(ctx, body, [[-39.6, -20.4], [-32, -21.6], [-24.4, -21.2], [-17.4, -17.4], [-13.4, -12.6], [-15.4, -9.6], [-21, -12.6], [-27, -15], [-33, -15.6], [-39.6, -15.4]], black, 0.3);
     within(ctx, body, () => {
       furFlow(ctx, [[-30, -6], [-14, -2], [6, 10], [14, 22], [-6, 22], [-26, 12]], 100, 2.6, (x, y) => 0.9 + (y - 6) * 0.02, 'rgba(150,120,80,0.3)', 2732, 0.28);
       furFlow(ctx, [[-35, -24], [-26, -31], [-12, -28], [-7, -14], [-16, -19]], 50, 2, 0.5, 'rgba(100,46,10,0.3)', 2733, 0.26);
@@ -260,12 +352,12 @@ const shrike = {
       edge: 'rgba(8,8,10,0.6)',
     }, { nPrim: 4, nSec: 4, primProj: 0.24, seed: 2734 });
     // つばさの 白い もよう（初列かざきりの ねもと。オス）
-    shape(ctx, [W.A(0.4, -0.2), W.A(0.5, -0.24), W.A(0.56, -0.12), W.A(0.52, -0.02), W.A(0.42, -0.04)], '#f8f8f4', 'rgba(60,56,54,0.5)', 0.3);
+    RAW.shape(ctx, [W.A(0.4, -0.2), W.A(0.5, -0.24), W.A(0.56, -0.12), W.A(0.52, -0.02), W.A(0.42, -0.04)], '#f8f8f4', 'rgba(60,56,54,0.5)', 0.3);
     // くちばし（みじかく 太い。先が かぎに まがる）
-    const upper = [[-36.6, -21.6], [-41, -21], [-44.6, -18.8], [-45.6, -14.6, 1], [-43.4, -16.8], [-36.6, -17]];
+    const upper = [[-37.8, -21.6], [-42.2, -21], [-45.8, -18.8], [-46.8, -14.6, 1], [-44.6, -16.8], [-37.8, -17]];
     beak(ctx, upper,
-      [[-36.6, -17], [-43.2, -16.8], [-43.6, -15.4], [-40.6, -14.2], [-36.8, -14]],
-      lgrad(ctx, -40, -22, -40, -16, ['#3a3836', '#1c1a1a']), '#2a2828', '#0c0a0a', { nostril: [-38.8, -19.6, 0.7, 0.4], shine: [[-38.4, -20.6], [-42.6, -19.4]] });
+      [[-37.8, -17], [-44.4, -16.8], [-44.8, -15.4], [-41.8, -14.2], [-38, -14]],
+      lgrad(ctx, -40, -22, -40, -16, ['#3a3836', '#1c1a1a']), '#2a2828', '#0c0a0a', { nostril: [-40, -19.6, 0.7, 0.4], shine: [[-39.6, -20.6], [-43.8, -19.4]] });
     birdEye(ctx, -29, -18.4, 2.1, { iris: '#22160e', rim: 'rgba(110,110,116,0.7)' });
   },
 };
@@ -284,20 +376,23 @@ const BULBUL_BODY = [
 ];
 const bulbul = {
   group: 'bulbul', level: 2, similar: ['starling', 'bushWarbler', 'azureMagpie'],
-  box: [-52, -33, 70, 50],
+  box: [-63, -31, 36, 76],
   draw(ctx) {
     const edge = '#3a3632';
     const grey = '#8a929c';
     const leg = '#4a4038';
     const legE = '#1c1612';
-    const body = blob(BULBUL_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -48, 32, 50, 35, 3.8, 3, 2741);
-    shank(ctx, [8, 19], [10, 28.6], 2.5, 2.1, '#3a322c', legE, { rings: 3 });
-    perchFoot(ctx, 10, 28.4, 7.2, '#3a322c', legE, { back: false });
-    shank(ctx, [2, 19.4], [3.6, 28.6], 2.7, 2.2, leg, legE, { rings: 3 });
-    perchFoot(ctx, 3.6, 28.4, 7.6, leg, legE);
+    const Q = pose(0, 0.46);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(BULBUL_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([3, 18.6]);
+    const fy = hip[1] + 9.5;
+    const py = (x) => fy + (x - hip[0]) * 0;
+    perch(ctx, hip[0] - 50, py(hip[0] - 50) + 3.8, hip[0] + 40, py(hip[0] + 40) + 3.8, 3.8, 3, 2741);
+    legAt(ctx, [hip[0] + 6.5, hip[1] - 0.8], [hip[0] + 5.5, py(hip[0] + 5.5)], '#3a322c', legE, { size: 6.9559999999999995, w: 2.3000000000000003, bend: 2, back: false });
+    legAt(ctx, hip, [hip[0] - 1, py(hip[0] - 1)], leg, legE, { size: 7.4, w: 2.5, bend: 2 });
     // しっぽ（長い。下へ たれる）
-    tailFan(ctx, [21, 12], 0.58, 52, 6.2, 4, '#57524c', 'rgba(26,22,18,0.7)', { fan: 0.05, tip: 0.8, fringe: 'rgba(150,144,134,0.7)', lens: [0.95, 1, 1, 0.96] });
+    tailFan(ctx, [21, 12], 0.66, 54, 6.2, 4, '#57524c', 'rgba(26,22,18,0.7)', { fan: 0.05, tip: 0.8, fringe: 'rgba(150,144,134,0.7)', lens: [0.95, 1, 1, 0.96] });
     // あたまの ぼさぼさの 羽（てっぺん〜うなじ。みじかく とがる。ねもとは あたまの 中）
     {
       const r = seeded(2742);
@@ -362,27 +457,30 @@ const bulbul = {
 // 色: くろい ぼうし（目の 下・うなじまで）。のどと くびの よこは 白。せなかは うすい はいいろがかった ちゃいろ。つばさと しっぽは うすい みずいろ。
 // しっぽの まんなかの 羽の 先は 白い。下面は うすい はいいろがかった 白。くちばし・あしは くろ
 const ONAGA_BODY = [
-  { e: [-25, -16, 11, 10] },
-  { e: [-7, 2, 20, 14, 0.24] },
-  { c: [-10, -4, 11, 22, 8, 6.6] },
-  { c: [2, 10, 9, 22, 12, 4.4] },
-  { e: [3, 16.6, 5.2, 4] },
+  { e: [-25, -16, 10.6, 9.6] },
+  { e: [-6, 2, 21, 12.6, 0.24] },
+  { c: [-10, -4, 10.6, 22, 8, 6.4] },
+  { c: [2, 9.6, 8.6, 22, 12, 4.2] },
+  { e: [3, 15.6, 5.2, 4] },
 ];
 const azureMagpie = {
   group: 'crow', level: 2, similar: ['jay', 'crow', 'wagtail'],
-  box: [-50, -30, 98, 40],
+  box: [-47, -29, 104, 31],
   draw(ctx) {
     const edge = '#4a4a50';
     const black = '#19191d';
     const blue = '#8cb6de';
     const leg = '#34302c';
     const legE = '#100e0c';
-    const body = blob(ONAGA_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -46, 31, 60, 34, 3.8, 3, 2751);
-    shank(ctx, [7, 17], [9, 27.6], 2.5, 2.1, '#26221f', legE, { rings: 4 });
-    perchFoot(ctx, 9, 27.4, 7.6, '#26221f', legE, { back: false });
-    shank(ctx, [1, 17.4], [2.6, 27.6], 2.7, 2.2, leg, legE, { rings: 4 });
-    perchFoot(ctx, 2.6, 27.4, 8, leg, legE);
+    const Q = pose(0, -0.22);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(ONAGA_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([2.4, 15.6]);
+    const fy = hip[1] + 11;
+    const py = (x) => fy + (x - hip[0]) * 0;
+    perch(ctx, hip[0] - 48, py(hip[0] - 48) + 3.8, hip[0] + 62, py(hip[0] + 62) + 3.8, 3.8, 3, 2751);
+    legAt(ctx, [hip[0] + 6.5, hip[1] - 0.8], [hip[0] + 5.5, py(hip[0] + 5.5)], '#26221f', legE, { size: 7.332, w: 2.3000000000000003, bend: 2, back: false });
+    legAt(ctx, hip, [hip[0] - 1, py(hip[0] - 1)], leg, legE, { size: 7.8, w: 2.5, bend: 2 });
     // しっぽ（とても 長い。まんなか＝上の 羽が いちばん 長く 先が 白い。外の 羽ほど みじかい）
     tailFan(ctx, [20, 8], 0.34, 76, 6.4, 4, blue, 'rgba(40,60,90,0.65)', { fan: 0.035, tip: 0.8, fringe: 'rgba(200,224,246,0.9)', shaft: 'rgba(70,100,140,0.45)', colors: ['#96bee4', blue, '#84aed6', '#7ca6ce'], lens: [1, 0.84, 0.68, 0.52], tipCol: '#f8f8f6', tipLen: 0.09 });
     shape(ctx, body, lgrad(ctx, -20, -12, 10, 20, ['#f6f4f0', '#e6e2dc', '#cec8c0']), null);
@@ -420,28 +518,33 @@ const azureMagpie = {
 // からだは ぶどう色がかった ちゃいろ。つばさは くろく、かどに あお・くろ・白の こまかい しま、次列かざきりに 白い もよう。こしは 白、しっぽは くろ。
 // くちばしは こい はいいろ、目は 白っぽい、あしは もも色がかった ちゃいろ
 const JAY_BODY = [
-  { e: [-25, -17, 13, 12] },
-  { e: [-6, 3, 23, 17.6, 0.28] },
-  { c: [-10, -4, 13, 22, 9, 8] },
-  { c: [3, 12, 11, 23, 14, 5] },
-  { e: [3.6, 20.4, 6.4, 4.4] },
+  { e: [-25, -17, 13.6, 12.4] },
+  { e: [-21, -25, 8.6, 6], k: 3 },
+  { c: [-23, -11, 12, -11, -2, 15] },
+  { e: [-5, 4, 24.6, 19, 0.26] },
+  { c: [-10, -5, 14, 24, 9, 9] },
+  { c: [3, 13, 12, 25, 14, 5.6] },
+  { e: [4, 21, 7.4, 5.6] },
 ];
 const jay = {
   group: 'crow', level: 2, similar: ['azureMagpie', 'crow', 'bulbul'],
-  box: [-50, -35, 60, 44],
+  box: [-49, -33, 71, 41],
   draw(ctx) {
     const edge = '#4a362e';
     const black = '#1b1a1c';
     const leg = '#b88a74';
     const legE = '#5a3a2a';
-    const body = blob(JAY_BODY, { k: 5, step: 0.8 });
-    perch(ctx, -46, 34, 56, 37, 4.4, 3.6, 2761);
-    shank(ctx, [8, 21], [10, 30], 2.9, 2.5, '#9a705c', legE, { rings: 4 });
-    perchFoot(ctx, 10, 29.8, 8.4, '#9a705c', legE, { back: false });
-    shank(ctx, [1.6, 21.4], [3.2, 30], 3.1, 2.6, leg, legE, { rings: 4 });
-    perchFoot(ctx, 3.2, 29.8, 9, leg, legE);
+    const Q = pose(0.04, -0.27);
+    const { shape, within, stroke, patch, furFlow, feather, foldedWing, tailFan, beak, birdEye, body: keep } = posed(Q);
+    const body = keep(blob(Q.parts(JAY_BODY), { k: 5, step: 0.8 }));
+    const hip = Q.P([3, 21.4]);
+    const fy = hip[1] + 13;
+    const py = (x) => fy + (x - hip[0]) * 0;
+    perch(ctx, hip[0] - 50, py(hip[0] - 50) + 5.6, hip[0] + 58, py(hip[0] + 58) + 5.6, 5.6, 4.8, 2761);
+    legAt(ctx, [hip[0] + 8, hip[1] - 0.8], [hip[0] + 7, py(hip[0] + 7)], '#9a705c', legE, { size: 8.836, w: 2.9440000000000004, bend: 3, back: false });
+    legAt(ctx, hip, [hip[0] - 1, py(hip[0] - 1)], leg, legE, { size: 9.4, w: 3.2, bend: 3 });
     // しっぽ（くろ。先は 四角い）
-    tailFan(ctx, [24, 10], 0.36, 34, 7.4, 4, '#222022', 'rgba(6,6,8,0.75)', { fan: 0.07, tip: 0.85, fringe: 'rgba(110,110,130,0.5)', lens: [0.95, 1, 1, 0.96] });
+    tailFan(ctx, [26, 10], 0.34, 36, 8.8, 4, '#222022', 'rgba(6,6,8,0.75)', { fan: 0.07, tip: 0.85, fringe: 'rgba(110,110,130,0.5)', lens: [0.95, 1, 1, 0.96] });
     // からだ: 下地は ぶどう色がかった ちゃいろ
     shape(ctx, body, lgrad(ctx, -20, -14, 10, 26, ['#c09a8a', '#b08878', '#9a7262']), null);
     // おなかの 下（うすい）・こし（白）
@@ -450,7 +553,7 @@ const jay = {
     // のど（白）
     patch(ctx, body, [[-37.6, -13.6], [-31, -12.6], [-25, -8], [-24, -2.6], [-30, -1.6], [-35.6, -6]], '#f6f2ec', 1.2);
     // あたまの てっぺん（白くて くろい すじ: ごましお）
-    const crown = [[-37.4, -20.6], [-35, -27.4], [-25, -30.4], [-15, -27.6], [-11, -22], [-17, -21.6], [-25, -23], [-32, -21.6]];
+    const crown = [[-38, -20.6], [-36, -27.4], [-28, -31], [-18, -32], [-10, -26], [-17, -21.6], [-25, -23], [-32, -21.6]];
     patch(ctx, body, crown, '#efeae2', 0.8);
     within(ctx, body, () => within(ctx, crown, () => {
       const r = seeded(2762);
@@ -477,22 +580,22 @@ const jay = {
       edge: 'rgba(6,6,8,0.6)',
     }, { nPrim: 4, nSec: 4, primProj: 0.22, seed: 2764 });
     // 次列かざきりの 白い もよう
-    shape(ctx, [W.A(0.44, -0.26), W.A(0.6, -0.22), W.A(0.64, -0.1), W.A(0.56, -0.04), W.A(0.45, -0.07)], '#f8f8f4', 'rgba(40,40,46,0.5)', 0.3);
+    RAW.shape(ctx, [W.A(0.44, -0.26), W.A(0.6, -0.22), W.A(0.64, -0.1), W.A(0.56, -0.04), W.A(0.45, -0.07)], '#f8f8f4', 'rgba(40,40,46,0.5)', 0.3);
     // つばさの かどの あお・くろ・白の こまかい しま（羽 1まいごとに しまが すこし ずれる）
     {
       const r = seeded(2765);
       for (let i = 0; i < 5; i++) {
         const v0 = -0.2 + i * 0.07;
         const quad = [W.A(0.17, v0 - 0.46), W.A(0.4, v0 - 0.36), W.A(0.4, v0 - 0.27), W.A(0.17, v0 - 0.37)];
-        shape(ctx, quad, '#3f8ee0', null);
-        within(ctx, quad, () => {
+        RAW.shape(ctx, quad, '#3f8ee0', null);
+        RAW.within(ctx, quad, () => {
           const off = r() * 0.02;
           for (let u = 0.175 + off; u < 0.4; u += 0.03 + r() * 0.008) {
-            stroke(ctx, [W.A(u, v0 - 0.5), W.A(u, v0 - 0.2)], 'rgba(14,16,30,0.9)', 0.55, false);
-            stroke(ctx, [W.A(u + 0.012, v0 - 0.5), W.A(u + 0.012, v0 - 0.2)], 'rgba(226,240,255,0.85)', 0.35, false);
+            RAW.stroke(ctx, [W.A(u, v0 - 0.5), W.A(u, v0 - 0.2)], 'rgba(14,16,30,0.9)', 0.55, false);
+            RAW.stroke(ctx, [W.A(u + 0.012, v0 - 0.5), W.A(u + 0.012, v0 - 0.2)], 'rgba(226,240,255,0.85)', 0.35, false);
           }
         });
-        shape(ctx, quad, null, 'rgba(10,14,30,0.6)', 0.25);
+        RAW.shape(ctx, quad, null, 'rgba(10,14,30,0.6)', 0.25);
       }
     }
     // くちばし（太い。こい はいいろ）
@@ -585,7 +688,7 @@ export const SPECIES = {
 
 export const MARK_POINTS = {
   swallow: [[-15, -13.6], [30, 52], [6, -12], [-8, 8]],
-  bushWarbler: [[0, -12], [-28, -20.6], [44, 14], [2.8, 26]],
+  bushWarbler: [[0, -12], [-28, -20.6], [43, 3], [2.8, 26]],
   bulbul: [[-27, -26], [-23.6, -12.6], [44, 28], [-14, 6]],
   shrike: [[-24, -17], [-44, -18], [-22, -28], [9, 8]],
   azureMagpie: [[-25, -22], [14, 4], [88, 33], [-16, 6]],
@@ -593,4 +696,14 @@ export const MARK_POINTS = {
   redstart: [[-22, -27], [-28, -8], [-4, 16], [8, 6]],
   variedTit: [[-8, 16], [-24, -13], [-20, -27], [10, 8]],
 };
-for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
+// しせいを かえた 種類は、印の 点も 同じ ように 置きなおす（点は スズメと 同じ 向きで 決めて ある）
+const POSES = {
+  bushWarbler: pose(-0.14, -0.3),
+  variedTit: pose(-1.45, -0.6),
+  redstart: pose(0.04, 0.74),
+  shrike: pose(0, 0.74),
+  bulbul: pose(0, 0.46),
+  azureMagpie: pose(0, -0.22),
+  jay: pose(0.04, -0.27),
+};
+for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = POSES[id] ? pts.map((p) => POSES[id].P(p).map(r2)) : pts;
