@@ -533,11 +533,11 @@ const loach = {
     ];
     const hair = (w, col, k) => {
       const q = w.map(([x, y]) => [h[0] + x, h[1] + y]);
-      stroke(ctx, q.slice(0, 2), col, 0.62 * k);
-      stroke(ctx, q, col, 0.34 * k);
+      stroke(ctx, q, col, 0.3 * k);
+      stroke(ctx, [q[0], [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]], col, 0.46 * k); // ねもとだけ すこし 太い
     };
     for (const w of far) hair(w, 'rgba(110,88,44,0.7)', 0.9); // むこうがわの 5本
-    for (const w of whisk) { hair(w, edge, 1.5); hair(w, '#dcc696', 1); }
+    for (const w of whisk) { hair(w, edge, 1.9); hair(w, '#dcc696', 1); }
   },
 };
 
@@ -662,8 +662,8 @@ export const SPECIES = {
 // 見分けポイントの 印の 場所（sea.js の MARK_POINTS と 同じ きまり）
 export const MARK_POINTS = {
   carp: [[-69.6, 12], [10, -22], [10, 4], [-30, -10]],
-  crucianCarp: [[-56, 4.6], [-6, -18], [10, 6], [-56, 3.6]],
-  loach: [[-72, 12], [-22, -12], [68, -3], [8, 0]],
+  crucianCarp: [[-53, 9], [-6, -18], [10, 6], [-58.6, 3]],
+  loach: [[-71, 13], [-22, -15], [63, 1], [8, 2]],
   rockCatfish: [[-20, -10], [-64, 4], [-80, 18], [34, 16]],
   goby: [[-31, 16], [-43.6, -9.6], [-50, -3.6], [-14, -24]],
   sculpin: [[-50, 6], [-6, 6], [10, -6], [20, 3]],
