@@ -388,7 +388,7 @@ function walkLimb(ctx, a, b, w, n, tone, edge, { paddle = 1, seed = 1, clawC = '
     const ny = (tip[0] - base[0]) * 0.42;
     shape(ctx, [[base[0] + nx, base[1] + ny], [tip[0], tip[1]], [base[0] - nx, base[1] - ny]], clawC, edge, 0.3);
   }
-  limb(ctx, a, P(-L * 0.2, 0), w * 1.2, w, tone[1], edge, 0.5);
+  limb(ctx, a, P(-L * 0.2, 0), w * 1.7, w * 1.25, tone[1], edge, 0.5);
   const foot = [P(-L * 0.6, -W * 0.36), P(-L * 0.1, -W * 0.56), P(L * 0.4, -W * 0.56), P(L * 0.62, 0), P(L * 0.4, W * 0.56), P(-L * 0.1, W * 0.56), P(-L * 0.6, W * 0.36)];
   fill3d(ctx, foot, tone, edge, 0.5);
   within(ctx, foot, () => {
