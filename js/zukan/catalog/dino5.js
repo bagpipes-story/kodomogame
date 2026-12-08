@@ -447,17 +447,26 @@ function topAt(pts, x) {
   return y === Infinity ? 0 : y;
 }
 
-// せなかの いた（ひし形〜木の葉形。うしろへ すこし かたむく）。からだより 先に 描く（まるい せなかが つけねを かくす）。
-// fill = ぬり、rim = ふちの 色の 帯、ink = ふちの 線、veins = いたの みぞ（血管の あと）
+// せなかの いた（たこ形〜五角形）: つけねは せまく、下から 3ぶんの1 くらいで いちばん ひろく、先は とがって すこし うしろへ たおれる。
+// からだより 先に 描く（まるい せなかが つけねを かくす）。fill = ぬり、rim = ふちの 色の 帯、ink = ふちの 線、veins = いたの みぞ（血管の あと）
 function plate(ctx, x, y, h, fill, rim, ink, veins = true) {
-  const w = h * 0.96;
-  const lean = h * 0.2;
-  const pts = [[x - w * 0.44, y + 2.4], [x - w * 0.53 + lean * 0.2, y - h * 0.36], [x - w * 0.3 + lean * 0.62, y - h * 0.84], [x + lean * 0.95, y - h], [x + w * 0.34 + lean * 0.8, y - h * 0.7], [x + w * 0.52 + lean * 0.3, y - h * 0.24], [x + w * 0.44, y + 2.4]];
+  const W = h * 0.31; // いちばん ひろい ところの はばの 半分
+  const b = h * 0.14; // つけねの はばの 半分
+  const lean = h * 0.2; // 先が うしろへ たおれる 量
+  const tip = [x + lean, y - h];
+  const L = [x - W + lean * 0.12, y - h * 0.36];
+  const R = [x + W + lean * 0.32, y - h * 0.4];
+  const pts = [[x - b, y + 3], [x - b - (W - b) * 0.55, y - h * 0.12], [...L, 1], [...tip, 1], [...R, 1], [x + b + (W - b) * 0.6, y - h * 0.14], [x + b, y + 3]];
   shape(ctx, pts, fill, null);
   within(ctx, pts, () => {
-    stroke(ctx, pts.slice(1, 6), rim, h * 0.18);
-    if (veins) for (const f of [-0.3, -0.1, 0.1, 0.3]) stroke(ctx, [[x + w * f, y + 1], [x + w * f * 1.3 + lean * 0.4, y - h * 0.5], [x + w * f * 0.6 + lean * 0.8, y - h * 0.86]], 'rgba(60,36,20,0.25)', 0.35);
-    stroke(ctx, [[x - w * 0.3, y - h * 0.2], [x - w * 0.12 + lean * 0.5, y - h * 0.7]], 'rgba(255,240,214,0.3)', 0.8);
+    stroke(ctx, [L, tip, R], rim, h * 0.12, false);
+    if (veins) {
+      for (const f of [-0.55, -0.2, 0.15, 0.5]) {
+        const ex = x + W * f * 1.3 + lean * (0.45 + f * 0.2);
+        stroke(ctx, [[x + b * f, y + 1], [x + W * f + lean * 0.25, y - h * 0.4], [ex, y - h * (0.78 - Math.abs(f) * 0.18)]], 'rgba(60,36,20,0.25)', 0.35);
+      }
+    }
+    stroke(ctx, [[L[0] + W * 0.25, L[1] - h * 0.02], [tip[0] - W * 0.18, tip[1] + h * 0.16]], 'rgba(255,240,214,0.32)', 0.8, false);
   });
   shape(ctx, pts, null, ink, 0.45);
 }
@@ -513,8 +522,9 @@ const STEGO = (() => {
   };
 })();
 // いたの ならび（[x, 高さ]）。手前の 列と むこうの 列は 半分ずつ ずれる（たがいちがい）
-const STEGO_NEAR = [[-47, 6.6], [-34, 10.4], [-18, 15], [0, 19.6], [18, 21.6], [35, 19.4], [51, 14.6], [64, 10], [75, 6.6]];
-const STEGO_FAR = [[-41, 8.4], [-26, 12.6], [-9, 17.4], [9, 21], [27, 21], [43, 17], [58, 12.4], [70, 8.4]];
+// （手前 8まい・むこう 8まい。同じ 列の 間は 18 くらい あけ、むこうの 列は 半分 ずらして すきまから 見せる）
+const STEGO_NEAR = [[-44, 7.4], [-28, 12], [-10, 17], [8, 21], [26, 22], [43, 18.6], [58, 13.4], [71, 8.6]];
+const STEGO_FAR = [[-36, 9], [-19, 14], [-1, 19], [17, 22], [35, 20.6], [50.6, 16], [64.6, 11], [77, 7]];
 const stegosaurus = {
   group: 'stego', level: 1, similar: ['kentrosaurus', 'ankylosaurus', 'amargasaurus'],
   box: [-74, -43, 100, 41],
@@ -525,9 +535,9 @@ const stegosaurus = {
     groundShadow(ctx, -40, 40);
     // しっぽの とげ（むこうの 2本）と、むこうの 列の いた（こい 色）
     const farPlates = () => {
-      for (const [x, h] of STEGO_FAR) plate(ctx, x + 1.4, topAt(outline, x + 1.4) + 3, h, lgrad(ctx, x, 0, x, -h - 20, ['#5c4a2c', '#7a5634', '#8e5a32']), 'rgba(120,60,30,0.5)', 'rgba(30,22,12,0.75)', false);
+      for (const [x, h] of STEGO_FAR) plate(ctx, x, topAt(outline, x) + 1.8, h * 0.92, lgrad(ctx, x, 0, x, -h - 20, ['#54442a', '#6e4e30', '#82522e']), 'rgba(110,56,28,0.5)', 'rgba(30,22,12,0.75)', false);
       // 手前の 列の いた（むこうの 列と 半分ずつ ずれて たがいちがい）
-      for (const [x, h] of STEGO_NEAR) plate(ctx, x, topAt(outline, x) + 3, h, lgrad(ctx, x, 0, x, -h - 20, ['#8a6c40', '#b2783e', '#c88444']), 'rgba(178,84,40,0.55)', edge);
+      for (const [x, h] of STEGO_NEAR) plate(ctx, x, topAt(outline, x) + 1.8, h, lgrad(ctx, x, 0, x, -h - 20, ['#8a6c40', '#b2783e', '#c88444']), 'rgba(178,84,40,0.55)', edge);
       spike(ctx, 80, topAt(outline, 80) + 1.4, 16, 40, 2.8, '#8a7a5c', 'rgba(30,22,12,0.75)');
       spike(ctx, 88.4, topAt(outline, 88.4) + 1.2, 14, 62, 2.4, '#8a7a5c', 'rgba(30,22,12,0.75)');
     };
