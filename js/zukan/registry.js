@@ -29,6 +29,9 @@ const LOADERS = {
   // しんかい（v0.24.0）: deep.js = なかまと タブ、deep2〜deep4.js = 絵（30種）
   deep: () => Promise.all([import('./catalog/deep.js'), import('./catalog/deep2.js'), import('./catalog/deep3.js'), import('./catalog/deep4.js'), import('../i18n/zukan/deep.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
+  // きょうりゅう（v0.25.0）: dino.js = なかま・タブと きょうりゅうを 描く 部品、dino2〜dino5.js = 絵（30種。大きな にくしょく／はねの ある 小さな なかま／つのりゅう・ちょうきゃくるい／りゅうきゃくるい・けんりゅう・よろいりゅう）
+  dino: () => Promise.all([import('./catalog/dino.js'), import('./catalog/dino2.js'), import('./catalog/dino3.js'), import('./catalog/dino4.js'), import('./catalog/dino5.js'), import('../i18n/zukan/dino.js')])
+    .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
 };
 
 // 分けた 絵の ファイルを 1つの なかまに まとめる（なかま・目の ならびは 1つめの ファイルの もの）

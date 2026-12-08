@@ -56,6 +56,12 @@ import * as deepCatalog2 from '../js/zukan/catalog/deep2.js';
 import * as deepCatalog3 from '../js/zukan/catalog/deep3.js';
 import * as deepCatalog4 from '../js/zukan/catalog/deep4.js';
 import { ZUKAN_TEXT as deepText } from '../js/i18n/zukan/deep.js';
+import * as dinoCatalog1 from '../js/zukan/catalog/dino.js';
+import * as dinoCatalog2 from '../js/zukan/catalog/dino2.js';
+import * as dinoCatalog3 from '../js/zukan/catalog/dino3.js';
+import * as dinoCatalog4 from '../js/zukan/catalog/dino4.js';
+import * as dinoCatalog5 from '../js/zukan/catalog/dino5.js';
+import { ZUKAN_TEXT as dinoText } from '../js/i18n/zukan/dino.js';
 
 const KANJI = /[一-鿿㐀-䶿]/;
 
@@ -131,8 +137,8 @@ function checkSet(set, catalog, words) {
       assert.ok(mx >= bx0 && mx <= bx1 && my >= by0 && my <= by1, `${id}: 印 ${mx},${my} が 絵の はこの 外`);
     }
     // ぶんるい（v0.19.5）: 科・属は カタカナ
-    // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0）だけ ひらがなの 読み
-    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
+    // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0／きょうりゅうの 竜盤目・鳥盤目。v0.25.0）だけ ひらがなの 読み
+    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく', 'りゅうばん', 'ちょうばん'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.family ?? ''), `${id}: 科 ${info.family}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.genus ?? ''), `${id}: 属 ${info.genus}`);
     for (const str of [info.name, info.size, info.where, ...info.marks]) {
@@ -254,6 +260,22 @@ const nDeep = checkSet('deep', deepCatalog, deepText);
 assert.strictEqual(nDeep, 30);
 for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
+// きょうりゅう（v0.25.0）: 30種（バランスゲームと 同じ ID）。dino.js は なかま・タブと 描く 部品、絵は dino2〜dino5.js
+assert.ok(hasZukanArt('dino'));
+{
+  const seen = new Set();
+  for (const [file, cat] of [['dino', dinoCatalog1], ['dino2', dinoCatalog2], ['dino3', dinoCatalog3], ['dino4', dinoCatalog4], ['dino5', dinoCatalog5]]) {
+    for (const id of Object.keys(cat.SPECIES)) {
+      assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
+      seen.add(id);
+    }
+  }
+}
+const dinoCatalog = mergeCatalogs(dinoCatalog1, dinoCatalog2, dinoCatalog3, dinoCatalog4, dinoCatalog5);
+const nDino = checkSet('dino', dinoCatalog, dinoText);
+assert.strictEqual(nDino, 30);
+for (const id of Object.keys(dinoText.species)) assert.ok(dinoCatalog.SPECIES[id], `文字だけ ある: ${id}`);
+
 // 読みこみ（import()）で 同じ ものが とれる。2回目は 同じ もの（もう一度 読まない）
 const a = await loadZukanSet('insect');
 const b = await loadZukanSet('insect');
@@ -266,4 +288,4 @@ assert.strictEqual((await loadZukanSet('sea')).ids.length, 60);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
-console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh}, deep ${nDeep})`);
+console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh}, deep ${nDeep}, dino ${nDino})`);
