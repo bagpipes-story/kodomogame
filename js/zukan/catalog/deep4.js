@@ -6,8 +6,8 @@
 
 import {
   PI, sym, ell, shape, stroke, disc, within, both,
-  vgrad, lgrad, rgrad, gloss, limb, seeded, fill3d, bbox,
-  sprinkle, volume, blob, chain, ribbon,
+  vgrad, lgrad, rgrad, gloss, limb, seeded, fill3d,
+  sprinkle, blob, ribbon,
 } from '../draw.js';
 
 // ---------- 部品（この ファイルだけ） ----------
@@ -21,19 +21,6 @@ function tube(ctx, pts, w, fill, edge, ew = 0.35) {
 // 上下 対称の 形（上半分 y<=0 → 下へ うつす）
 function mirY(half) {
   return half.concat(half.slice(1, -1).reverse().map((p) => (p.length > 2 ? [p[0], -p[1], p[2]] : [p[0], -p[1]])));
-}
-
-// いろいろな 向き・大きさの まだら（そろえない）
-function blotches(ctx, pts, count, r, color, seed) {
-  const rnd = seeded(seed);
-  const [x0, y0, x1, y1] = bbox(pts);
-  within(ctx, pts, () => {
-    for (let i = 0; i < count; i++) {
-      const x = x0 + rnd() * (x1 - x0);
-      const y = y0 + rnd() * (y1 - y0);
-      shape(ctx, ell(x, y, r * (0.5 + rnd()), r * (0.4 + rnd() * 0.7), 10, rnd() * PI), color, null);
-    }
-  });
 }
 
 // カニ・エビの あし（上から）: ふしを つないで、さきは とがった つめ。spot = ふしの 上の 白い まだらの 色
@@ -409,11 +396,12 @@ const seaPig = {
       stroke(ctx, pts.slice(0, 3).map(([x, y]) => [x - 0.9, y]), 'rgba(255,255,255,0.55)', 0.9);
     }
     // 口の まわりの みじかい 触手（前の はしの 下に ふさの ように ならぶ。からだより 先に 描いて ねもとを かくす）
-    for (const [x, y, a, l] of [[-31, 4, 186, 5.4], [-31, 7.4, 166, 6], [-29.4, 10.4, 146, 6.2], [-26.6, 12.6, 126, 6], [-23, 14, 108, 5.4]]) {
+    // （先は 平たい たての ような 形で、となりどうし 少し かさなって 1つの わに 見える）
+    for (const [x, y, a, l] of [[-31.4, 4, 192, 4.2], [-31.4, 7.2, 172, 4.8], [-30, 10.2, 152, 5], [-27.4, 12.6, 132, 4.8], [-24, 14, 114, 4.2]]) {
       const r = (a * PI) / 180;
       const t = [x + Math.cos(r) * l, y + Math.sin(r) * l];
-      limb(ctx, [x, y], t, 2.6, 2, '#f2b6c4', edge, 0.4);
-      disc(ctx, t[0], t[1], 1.5, '#f7cad4', edge, 0.35);
+      limb(ctx, [x, y], t, 3.2, 2.8, '#f2b6c4', edge, 0.4);
+      shape(ctx, ell(t[0], t[1], 1.7, 2.6, 12, r), '#f7cad4', edge, 0.35);
     }
     // からだと てまえの 管足（1本の りんかく。あしの つけねに つなぎめを 出さない）
     const body = blob(SEAPIG_BODY, { k: 6, step: 0.8 });
@@ -459,8 +447,8 @@ function webFan(o, rays, sag, start, end) {
   for (let i = 0; i < rays.length - 1; i++) {
     const [a0, l0] = rays[i];
     const [a1, l1] = rays[i + 1];
-    for (let k = 0; k < 6; k++) {
-      const f = k / 6;
+    for (let k = 0; k < 4; k++) {
+      const f = k / 4;
       pts.push(rayPt(o, a0 + (a1 - a0) * f, (l0 + (l1 - l0) * f) * (1 - sag * Math.sin(PI * f) ** 2)));
     }
   }
@@ -484,13 +472,13 @@ const swimmingSeaCucumber = {
   draw(ctx) {
     const edge = '#701c36';
     // 口の まわりの みじかい 触手（からだの 前の 下に 小さな ふさ。からだより 先に 描いて ねもとを かくす）
-    for (const [s, n, a, l] of [[-22.6, 8.4, 166, 2.6], [-21, 10.4, 150, 2.8], [-19, 12, 136, 2.6], [-16.6, 13.2, 124, 2.2]]) {
+    for (const [s, n, a, l] of [[-23.6, 7.6, 190, 2.8], [-22.4, 9.6, 176, 3], [-20.6, 11.4, 162, 3], [-18.4, 12.8, 150, 2.6]]) {
       const b = sscAt(s, n);
       const t = rayPt(b, a, l);
       limb(ctx, b, t, 2.2, 1.6, '#f0a8b6', edge, 0.3);
     }
     // からだ・まく・ひだを 1つの りんかくに（つなぎめを 出さない）
-    const out = blob(SSC_PARTS, { k: 5, step: 0.7 });
+    const out = blob(SSC_PARTS, { k: 5, step: 0.8 });
     shape(ctx, out, rgrad(ctx, 6, 6, 50, ['#ea8ea2', '#f4b8c4', '#fbe0e6']), null);
     within(ctx, out, () => {
       // まくと ひだを ささえる ほそい すじ（からだの ふちから 先へ）
@@ -764,7 +752,7 @@ const PT_SAC = [
   { e: [28, -14, 10, 11], k: 6 }, // ふうせんの 少し いびつな ふくらみ
   { c: [16, -24, 6.4, 20, -34, 3.6], k: 4 }, // 出水孔（みじかい やわらかい でっぱり）
   { c: [13, 14, 6, 13, 22, 3.4], k: 5 }, // くきの つけね
-  { p: [[-60, -11.6], [-60, 3.6], [-33, -4.4]], cut: true, k: 1.5 }, // 2まいの くちびるの あいだ（かげ絵でも 口が わかる ように 少し ひらく）
+  { p: [[-60, -15], [-60, 7], [-32, -4.6]], cut: true, k: 1.5 }, // 2まいの くちびるの あいだ（かげ絵でも 口が わかる ように 少し ひらく）
 ];
 // くちびるの うちがわの ふち（前 → 口の おく）。おくの かどが 上がって、にっこり わらった 口に 見える
 const PT_LIP_UP = [[-42, -9.8], [-32, -9.4], [-20, -8.8], [-9, -9.6], [-1, -11.8]];
