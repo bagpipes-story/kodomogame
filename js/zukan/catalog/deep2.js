@@ -938,23 +938,52 @@ const lancetfish = {
 };
 
 // フクロウナギ（真横・左むき。ペリカンの くちばしの ような 口を ほどほどに あけて しずかに ただよう。しっぽは くるりと まく）
-// 資料の 数字（全長 L ＝ 約 245）: 全長 0.6〜1m。あご（口先〜あごの つけね）は L の 0.21（52 ÷ 245）と とても 長く、ふくろの ような 下あごの まくが 大きく ひろがる。
+// 資料の 数字（全長 L ＝ 約 245）: 全長 0.6〜1m。あご（口先〜あごの つけね）は L の 0.21（52 ÷ 245）と とても 長い。
 // 上あごと 下あごは ほそく 長い ほねの ぼうで、うしろの つけね（関節）で つながる。口は ほどほどに ひらく（上下の あごの 角度 26°。とびかかる すがたに しない）。
-// 下あごの あいだの まく（ふくろ）は からだより すこし あかるい こげ茶で うすく すける。下あごの 線より すこし たれる。
-// あごの つけねの うしろは みじかい くびで、そこから からだが だんだん ほそく なる（いちばん 太い くびで L の 0.05）。
-// あたま（頭の ほね）は 口先に ある 小さな こぶで、目は とても 小さく 口先の すぐ うしろ。
-// からだは ほそく、うしろへ だんだん ほそく なり、むちの ような しっぽの さきに もも色に 光る 器官。
-// せびれと しりびれは ひくく 長い。むなびれは とても 小さい。おびれは ない。色: ビロードの ような 黒
-const GULP = snake([[-39, -0.8], [-30, -1.0], [-20, -1.2], [-8, 0.0], [6, 3.0], [22, 5.0], [38, 3.8], [53, 5.4], [65.6, 12.6], [72.4, 24.4], [70, 36], [60.4, 43], [48, 42.4], [41, 35], [43.6, 26.6], [52, 23.8], [58.6, 28.4]], [9.2, 11, 9.6, 8, 6.6, 5.4, 4.4, 3.5, 2.8, 2.2, 1.7, 1.3, 1.0, 0.8, 0.65, 0.55], 96);
+// 下あごの あいだの まく（ふくろ）は からだより すこし あかるい こげ茶で うすく すけ、下あごの 線より すこし たれる。口の おくは くらい。
+// あたま（頭の ほね）は 上あごの まえの はしに ある 小さな こぶで、目は とても 小さく 口先の すぐ うしろ。
+// あごの つけねの うしろは みじかい くびで、そこから からだが だんだん ほそく なる（いちばん 太い くびで L の 0.045）。
+// むちの ような しっぽの さきに もも色に 光る 器官。せびれと しりびれは ひくく 長い。むなびれは とても 小さい。おびれは ない。色: ビロードの ような 黒
+const GULP = snake([[-37.6, -1.2], [-30, -1.2], [-20, -1.2], [-8, 0.0], [6, 3.0], [22, 5.0], [38, 3.8], [53, 5.4], [65.6, 12.6], [72.4, 24.4], [70, 36], [60.4, 43], [48, 42.4], [41, 35], [43.6, 26.6], [52, 23.8], [58.6, 28.4]], [4.6, 10.6, 9.8, 8.2, 6.7, 5.4, 4.4, 3.5, 2.8, 2.2, 1.7, 1.3, 1.0, 0.8, 0.65, 0.55], 96);
+// あごの ほね（ぼう）: 口先 A から つけね H まで。bow = そり（＋で 上へ）、thickUp / thickDown = 芯から 上・下の あつみ（t の 関数）
+const GULP_H = [-36, -1.4];
+function gulpRod(A, bow, thickUp, thickDown, m = 26) {
+  const H = GULP_H;
+  const dx = H[0] - A[0];
+  const dy = H[1] - A[1];
+  const l = Math.hypot(dx, dy);
+  const nx = dy / l; // 上むきの 法線（左むきの 魚で 上がわ）
+  const ny = -dx / l;
+  const c = [];
+  const up = [];
+  const down = [];
+  for (let i = 0; i <= m; i++) {
+    const t = i / m;
+    const b = bow * Math.sin(PI * t);
+    const x = A[0] + dx * t + nx * b;
+    const y = A[1] + dy * t + ny * b;
+    c.push([x, y]);
+    up.push([x + nx * thickUp(t), y + ny * thickUp(t)]);
+    down.push([x - nx * thickDown(t), y - ny * thickDown(t)]);
+  }
+  return { c, up, down };
+}
+// 上あご（まえの はしに 小さな あたまの こぶ。ゆるく 上へ そる）と 下あご（すこし 下へ そる）
+const GULP_UJ = gulpRod([-88.6, -13.6], 2.2, (t) => 0.9 + 1.9 * Math.exp(-(((t - 0.06) / 0.07) ** 2)) + 0.5 * t, (t) => 0.9 + 0.3 * t);
+const GULP_LJ = gulpRod([-85.4, 9.6], -1.0, () => 0.85, () => 0.85);
+const GULP_EYE = [GULP_UJ.c[2][0] + 0.3, GULP_UJ.c[2][1] - 1.3];
 const gulperEel = {
   group: 'gulper', level: 2, similar: ['frilledShark', 'oarfish', 'snailfish'],
-  box: [-90, -22, 77, 46],
+  box: [-90, -20, 77, 46],
   draw(ctx) {
     const B = GULP;
     const n = B.c.length;
+    const UJ = GULP_UJ;
+    const LJ = GULP_LJ;
+    const H = GULP_H;
     const edge = '#030204';
     // せびれ・しりびれ（ひくく 長い ひだ。からだの うしろに）
-    for (const [side, i0, i1] of [['up', 0.06, 0.8], ['down', 0.2, 0.8]]) {
+    for (const [side, i0, i1] of [['up', 0.1, 0.8], ['down', 0.22, 0.8]]) {
       const E = side === 'up' ? B.up : B.down;
       const a = Math.round(i0 * (n - 1));
       const b = Math.round(i1 * (n - 1));
@@ -966,89 +995,73 @@ const gulperEel = {
         const h = 1.5 * Math.sin(PI * Math.min(1, (i - a) / 8)) * (1 - ((i - a) / (b - a)) * 0.6);
         line.push([E[i][0] + (dx / l) * h, E[i][1] + (dy / l) * h]);
       }
-      const finPts = [...line, ...E.slice(a, b + 1).reverse()];
-      shape(ctx, finPts, 'rgba(40,36,46,0.85)', 'rgba(10,8,12,0.7)', 0.3);
+      shape(ctx, [...line, ...E.slice(a, b + 1).reverse()], 'rgba(40,36,46,0.85)', 'rgba(10,8,12,0.7)', 0.3);
     }
-    // からだと しっぽ（ビロードの 黒。せなかに うすい てり）
+    // 口の なか: 上あごと まくの あいだが 口の おく（くらい）。あごの つけねの ちかくの 下がわには まく（ふくろの つづき）が はる。
+    // 口の まえの ほうは あいて いて むこうが 見える（かげ絵でも くちばしの ように ひらいて 見える）
+    const webEdge = [UJ.down[22], [-50, -2.0], [-56, 1.4], [-62, 4.2], LJ.up[9]];
+    const front = [LJ.up[9], [-65.4, 2.6], [-63.4, -1.6], [-63.2, -5.4], UJ.down[12]];
+    const cavity = [...UJ.down.slice(12, 23), ...webEdge.slice(1), ...front.slice(1, -1)];
+    shape(ctx, cavity, lgrad(ctx, H[0], H[1], -64, -2, ['rgba(6,4,8,0.97)', 'rgba(14,10,14,0.95)', 'rgba(26,20,24,0.93)']), null);
+    const web = [...UJ.down.slice(22), H, ...LJ.up.slice(9).reverse(), ...webEdge.slice(1, -1).reverse()];
+    shape(ctx, web, lgrad(ctx, H[0], H[1], -62, 4, ['rgba(44,36,36,0.95)', 'rgba(60,50,48,0.9)', 'rgba(78,66,62,0.86)']), null);
+    within(ctx, web, () => {
+      for (const [ex, ey] of [[-50, -1.6], [-54, 0.8], [-58, 2.6], [-62, 4.4], [-66, 5.6]]) stroke(ctx, [[H[0] - 1.6, H[1] + 0.2], [ex, ey + 0.6]], 'rgba(26,18,18,0.42)', 0.4);
+      stroke(ctx, [[-42, 0.4], [-50, 1.6], [-58, 4.0]], 'rgba(228,212,202,0.2)', 1.3); // まくの てり
+    });
+    stroke(ctx, webEdge, 'rgba(160,146,140,0.6)', 0.45); // まくの ふち
+    // ふくろ（下あごの あいだの まく。下あごの 線より すこし たれて、くびの のどへ つづく）
+    const sag = [];
+    for (let i = 2; i <= 21; i++) {
+      const t = i / 26;
+      const [x, y] = LJ.c[i];
+      sag.push([x, y + 0.85 + 5.2 * Math.sin((PI * t) / 0.9) ** 0.75]);
+    }
+    const pouch = [...LJ.c.slice(2), [-37.2, 1.8], [-39.4, 3.0], ...sag.slice().reverse()];
+    shape(ctx, pouch, lgrad(ctx, -60, 2, -60, 14, ['rgba(56,46,44,0.92)', 'rgba(68,57,54,0.88)', 'rgba(84,71,66,0.84)']), null);
+    within(ctx, pouch, () => {
+      // まくの しわ（つけねから おうぎの ように ひろがる）
+      for (let k = 0; k < 6; k++) {
+        const [ex, ey] = sag[Math.min(sag.length - 1, 1 + k * 3)];
+        const mx = (ex - 38) / 2 - 1;
+        const my = (ey + 3) / 2 + 1.4;
+        stroke(ctx, [[-38, 3], [mx, my], [ex, ey]], 'rgba(30,22,22,0.4)', 0.4);
+        stroke(ctx, [[-38, 3.4], [mx + 0.3, my + 0.5], [ex + 0.4, ey + 0.4]], 'rgba(210,190,180,0.14)', 0.35);
+      }
+      // やわらかい てり（うすく すける まく）
+      stroke(ctx, [[-80, 11.4], [-70, 11.0], [-58, 9.0], [-46, 6.0]], 'rgba(232,216,206,0.2)', 1.6);
+    });
+    shape(ctx, pouch, null, 'rgba(16,10,10,0.7)', 0.35);
+    // 下あごの ぼう（口がわの ふちが うすく あかるい）
+    const lowRod = [...LJ.up, ...LJ.down.slice().reverse()];
+    fill3d(ctx, lowRod, ['#4a4452', '#2a2630', '#0e0c12'], edge, 0.35, [0.3, 0.3]);
+    stroke(ctx, LJ.up.slice(1, -2), 'rgba(200,192,212,0.8)', 0.5);
+    // 上あご（ほそく 長い ほねの ぼう）と まえの はしの 小さな あたまの こぶ
+    const upRod = [...UJ.up, ...UJ.down.slice().reverse()];
+    fill3d(ctx, upRod, ['#4a4654', '#26232c', '#0c0b10'], edge, 0.4, [0.35, 0.25]);
+    stroke(ctx, UJ.up.slice(3, 22).map(([x, y]) => [x + 0.1, y + 0.5]), 'rgba(176,170,200,0.4)', 0.5); // せの てり
+    stroke(ctx, UJ.down.slice(1, -2), 'rgba(200,192,212,0.8)', 0.5); // 口の ふち
+    // くびと からだと しっぽ（ビロードの 黒）。くびの まえは あごの つけねを つつむ（りんかくは よこと しっぽの さきだけ）
     shape(ctx, B.outline, '#141218', null);
     within(ctx, B.outline, () => {
       stroke(ctx, B.up.slice(0, Math.round(n * 0.85)), 'rgba(120,120,150,0.35)', 1.6);
       stroke(ctx, B.c.slice(0, Math.round(n * 0.7)).map(([x, y]) => [x, y - 0.6]), 'rgba(90,90,120,0.18)', 2.2);
       stroke(ctx, B.down.slice(0, Math.round(n * 0.85)), 'rgba(0,0,0,0.5)', 1.4);
+      stroke(ctx, [UJ.up[20], [-38, -4.8], [-30, -5.4], [-20, -5.2]], 'rgba(176,170,200,0.3)', 0.6); // 上あごの てりが くびへ つづく
     });
-    shape(ctx, B.outline, null, edge, 0.4);
+    stroke(ctx, B.up.slice(1), edge, 0.4);
+    stroke(ctx, B.down.slice(1), edge, 0.4);
+    stroke(ctx, [B.up[n - 1], B.outline[n + 1], B.down[n - 1]], edge, 0.4);
     // しっぽの さきの 光る 器官（もも色。まわりに うすい 光）
     const [tx, ty] = B.c[n - 1];
     disc(ctx, tx, ty, 5.6, rgrad(ctx, tx, ty, 5.6, ['rgba(255,160,200,0.55)', 'rgba(255,170,210,0.22)', 'rgba(255,190,220,0)']));
     disc(ctx, tx, ty, 1.3, rgrad(ctx, tx - 0.3, ty - 0.3, 1.3, ['#fff2f8', '#ff8ab8', '#d0407a']), 'rgba(120,20,60,0.6)', 0.25);
-    // 口（ほどほどに あけて いる）: 上あごと 下あごは ほそく 長い ほねの ぼうで、うしろの つけね（H）で つながる
-    const H = [-36, -1.4];
-    const U0 = [-88.6, -13.6];
-    const L0 = [-85.4, 9.6];
-    const rod = (A, bow, thickUp, thickDown, m = 26) => {
-      const dx = H[0] - A[0];
-      const dy = H[1] - A[1];
-      const l = Math.hypot(dx, dy);
-      const nx = dy / l; // 上むきの 法線（左むきの 魚で 上がわ）
-      const ny = -dx / l;
-      const c = [];
-      const up = [];
-      const down = [];
-      for (let i = 0; i <= m; i++) {
-        const t = i / m;
-        const b = bow * Math.sin(PI * t);
-        const x = A[0] + dx * t + nx * b;
-        const y = A[1] + dy * t + ny * b;
-        c.push([x, y]);
-        up.push([x + nx * thickUp(t), y + ny * thickUp(t)]);
-        down.push([x - nx * thickDown(t), y - ny * thickDown(t)]);
-      }
-      return { c, up, down };
-    };
-    // 上あご: まえの はしに 小さな あたまの ほねの こぶ（目が ある）。ゆるく 上へ そる
-    const UJ = rod(U0, 2.2, (t) => 0.9 + 2.7 * Math.exp(-(((t - 0.07) / 0.075) ** 2)) + 0.6 * t, (t) => 0.9 + 0.3 * t);
-    // 下あご: すこし 下へ そる
-    const LJ = rod(L0, -1.0, (t) => 0.85, (t) => 0.85);
-    // 口の なか（おくほど くらい。まえは あいて いて むこうが 見える）
-    const gape = [...UJ.down, ...LJ.up.slice().reverse()];
-    const mid = [(U0[0] + L0[0]) / 2, (U0[1] + L0[1]) / 2];
-    shape(ctx, gape, lgrad(ctx, H[0], H[1], mid[0], mid[1], ['rgba(8,6,10,0.96)', 'rgba(12,10,14,0.85)', 'rgba(18,14,20,0.22)', 'rgba(20,16,22,0.05)', 'rgba(20,16,22,0)']), null);
-    // ふくろ（下あごの あいだの まく。からだより すこし あかるい こげ茶で うすく すける。下あごの 線より すこし たれる）
-    const sag = [];
-    for (let i = 2; i <= 26; i++) {
-      const t = i / 26;
-      const [x, y] = LJ.c[i];
-      sag.push([x, y + 0.85 + 5.6 * Math.sin(PI * Math.pow(t, 0.9)) ** 0.8 + 2.4 * t]);
-    }
-    const pouch = [...LJ.c.slice(2), [-33.6, 4.2], [-35.4, 7.2], ...sag.slice().reverse().filter(([x]) => x < -36.5)];
-    shape(ctx, pouch, lgrad(ctx, -60, 4, -60, 16, ['rgba(70,58,54,0.9)', 'rgba(86,72,66,0.86)', 'rgba(104,88,80,0.82)']), null);
-    within(ctx, pouch, () => {
-      // まくの しわ（つけねから おうぎの ように）
-      for (let k = 0; k < 6; k++) {
-        const [ex, ey] = sag[Math.round(2 + k * 3.8)] ?? sag[sag.length - 1];
-        stroke(ctx, [[-37.4, 3.2], [(ex - 37.4) / 2 - 1, (ey + 3.2) / 2 + 1.2], [ex, ey]], 'rgba(40,30,28,0.35)', 0.4);
-        stroke(ctx, [[-37.4, 3.6], [(ex - 37.4) / 2 - 0.6, (ey + 3.6) / 2 + 1.7], [ex + 0.4, ey + 0.4]], 'rgba(200,180,170,0.16)', 0.35);
-      }
-      // やわらかい てり
-      stroke(ctx, [[-80, 11.6], [-70, 11.4], [-58, 9.4], [-46, 6.4]], 'rgba(230,214,204,0.22)', 1.6);
-    });
-    shape(ctx, pouch, null, 'rgba(20,14,14,0.7)', 0.35);
-    // 下あごの ぼう（ふちが すこし あかるい）
-    const lowRod = [...LJ.up, ...LJ.down.slice().reverse()];
-    fill3d(ctx, lowRod, ['#4a4452', '#2a2630', '#0e0c12'], edge, 0.35, [0.3, 0.3]);
-    stroke(ctx, LJ.up.slice(1, -1), 'rgba(196,188,206,0.75)', 0.5);
-    // 上あご（ほそく 長い ほねの ぼう）と まえの はしの 小さな あたま
-    const upRod = [...UJ.up, ...UJ.down.slice().reverse()];
-    fill3d(ctx, upRod, ['#4a4654', '#26232c', '#0c0b10'], edge, 0.4, [0.35, 0.25]);
-    stroke(ctx, UJ.up.slice(2, 22).map(([x, y]) => [x + 0.1, y + 0.5]), 'rgba(176,170,200,0.4)', 0.5); // せの てり
-    stroke(ctx, UJ.down.slice(1, -1), 'rgba(196,188,206,0.75)', 0.5); // 口の ふち
     // 小さな 目（上あごの まえの はし。口先の すぐ うしろ）
-    const [ex, ey] = UJ.c[2];
-    disc(ctx, ex + 0.2, ey - 1.6, 1.05, '#08070a', 'rgba(205,200,222,0.85)', 0.35);
-    disc(ctx, ex - 0.12, ey - 1.95, 0.32, 'rgba(255,255,255,0.9)');
-    // とても 小さな むなびれ
+    disc(ctx, GULP_EYE[0], GULP_EYE[1], 1.05, '#08070a', 'rgba(210,205,226,0.9)', 0.35);
+    disc(ctx, GULP_EYE[0] - 0.32, GULP_EYE[1] - 0.35, 0.32, 'rgba(255,255,255,0.92)');
+    // えらあな（小さい）と とても 小さな むなびれ
+    stroke(ctx, [[-31.4, -2.6], [-31.0, 0.6]], 'rgba(150,146,170,0.5)', 0.4);
     shape(ctx, [[-28.6, 0.4], [-24.4, -0.8], [-23.6, 1.6], [-26.6, 3.0]], 'rgba(60,56,70,0.9)', edge, 0.3);
-    stroke(ctx, [[-31.4, -2.6], [-31.0, 0.6]], 'rgba(150,146,170,0.5)', 0.4); // えらあな（小さい）
   },
 };
 
@@ -1174,7 +1187,7 @@ export const MARK_POINTS = {
   oarfish: [OAR_CREST[2][4].map((q) => Math.round(q * 10) / 10), OAR.mark(100, -7.4), OAR_OARS[0][4].map((q) => Math.round(q * 10) / 10), OAR.mark(140, 0)],
   giantSlickhead: [[-20, -8], [18, 2], [28, -20], [-76, 4.4]],
   lancetfish: [[-38, -34], [-10, 0], [-80.6, 2.4], [40, 0.6]],
-  gulperEel: [[-60, 10], [-84, -17.2], GULP.c[52].map((q) => Math.round(q * 10) / 10), GULP.c[95].map((q) => Math.round(q * 10) / 10)],
+  gulperEel: [[-62, 8.8], GULP_EYE.map((q) => Math.round(q * 10) / 10), GULP.c[64].map((q) => Math.round(q * 10) / 10), GULP.c[95].map((q) => Math.round(q * 10) / 10)],
   snailfish: [[-46, 6], [-66, -12], [24, 1], [-26, 0]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
