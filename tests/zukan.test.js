@@ -131,8 +131,8 @@ function checkSet(set, catalog, words) {
       assert.ok(mx >= bx0 && mx <= bx1 && my >= by0 && my <= by1, `${id}: 印 ${mx},${my} が 絵の はこの 外`);
     }
     // ぶんるい（v0.19.5）: 科・属は カタカナ
-    // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8）だけ ひらがなの 読み
-    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
+    // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0）だけ ひらがなの 読み
+    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.family ?? ''), `${id}: 科 ${info.family}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.genus ?? ''), `${id}: 属 ${info.genus}`);
     for (const str of [info.name, info.size, info.where, ...info.marks]) {
