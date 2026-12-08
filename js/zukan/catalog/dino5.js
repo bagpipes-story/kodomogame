@@ -447,26 +447,30 @@ function topAt(pts, x) {
   return y === Infinity ? 0 : y;
 }
 
-// せなかの いた（たこ形〜五角形）: つけねは せまく、下から 3ぶんの1 くらいで いちばん ひろく、先は とがって すこし うしろへ たおれる。
+// せなかの いた: はばは 高さの 0.85〜0.9 ばい（大きな こしの いたも 小さな くびの いたも 同じ 比）、いちばん ひろいのは 下から 4わり くらい、
+// ふちは ゆるく ふくらみ、先は みじかく とがって（すこし まるく）うしろへ すこし たおれる。とげ（ケントロサウルス）と まちがえない 形。
 // からだより 先に 描く（まるい せなかが つけねを かくす）。fill = ぬり、rim = ふちの 色の 帯、ink = ふちの 線、veins = いたの みぞ（血管の あと）
 function plate(ctx, x, y, h, fill, rim, ink, veins = true) {
-  const W = h * 0.31; // いちばん ひろい ところの はばの 半分
-  const b = h * 0.14; // つけねの はばの 半分
-  const lean = h * 0.2; // 先が うしろへ たおれる 量
+  const W = h * 0.43; // いちばん ひろい ところの はばの 半分
+  const b = h * 0.22; // つけねの はばの 半分
+  const lean = h * 0.14; // 先が うしろへ たおれる 量
   const tip = [x + lean, y - h];
-  const L = [x - W + lean * 0.12, y - h * 0.36];
-  const R = [x + W + lean * 0.32, y - h * 0.4];
-  const pts = [[x - b, y + 3], [x - b - (W - b) * 0.55, y - h * 0.12], [...L, 1], [...tip, 1], [...R, 1], [x + b + (W - b) * 0.6, y - h * 0.14], [x + b, y + 3]];
+  const up = [
+    [x - W, y - h * 0.4], [x - W * 0.74 + lean * 0.45, y - h * 0.68], [x - W * 0.3 + lean * 0.85, y - h * 0.9],
+    [...tip, 1], [x + W * 0.36 + lean * 0.85, y - h * 0.87], [x + W * 0.8 + lean * 0.45, y - h * 0.63], [x + W + lean * 0.15, y - h * 0.4],
+  ];
+  const pts = [[x - b, y + 3], [x - W * 0.88, y - h * 0.17], ...up, [x + W * 0.88, y - h * 0.17], [x + b, y + 3]];
   shape(ctx, pts, fill, null);
   within(ctx, pts, () => {
-    stroke(ctx, [L, tip, R], rim, h * 0.12, false);
+    stroke(ctx, up.map((p) => [p[0], p[1]]), rim, h * 0.1);
     if (veins) {
-      for (const f of [-0.55, -0.2, 0.15, 0.5]) {
-        const ex = x + W * f * 1.3 + lean * (0.45 + f * 0.2);
-        stroke(ctx, [[x + b * f, y + 1], [x + W * f + lean * 0.25, y - h * 0.4], [ex, y - h * (0.78 - Math.abs(f) * 0.18)]], 'rgba(60,36,20,0.25)', 0.35);
+      for (const f of [-0.7, -0.35, 0, 0.35, 0.7]) {
+        const ex = x + W * f * 0.85 + lean * (0.7 - Math.abs(f) * 0.3);
+        const ey = y - h * (0.9 - Math.abs(f) * 0.32);
+        stroke(ctx, [[x + b * f, y + 1], [x + W * f * 0.75 + lean * 0.3, y - h * 0.45], [ex, ey]], 'rgba(60,36,20,0.24)', 0.35);
       }
     }
-    stroke(ctx, [[L[0] + W * 0.25, L[1] - h * 0.02], [tip[0] - W * 0.18, tip[1] + h * 0.16]], 'rgba(255,240,214,0.32)', 0.8, false);
+    stroke(ctx, [[x - W * 0.82, y - h * 0.36], [x - W * 0.6 + lean * 0.45, y - h * 0.66], [x - W * 0.2 + lean * 0.8, y - h * 0.85]], 'rgba(255,240,214,0.3)', 0.8);
   });
   shape(ctx, pts, null, ink, 0.45);
 }
