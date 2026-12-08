@@ -51,6 +51,11 @@ import * as freshCatalog2 from '../js/zukan/catalog/fresh2.js';
 import * as freshCatalog3 from '../js/zukan/catalog/fresh3.js';
 import * as freshCatalog4 from '../js/zukan/catalog/fresh4.js';
 import { ZUKAN_TEXT as freshText } from '../js/i18n/zukan/fresh.js';
+import * as deepCatalog1 from '../js/zukan/catalog/deep.js';
+import * as deepCatalog2 from '../js/zukan/catalog/deep2.js';
+import * as deepCatalog3 from '../js/zukan/catalog/deep3.js';
+import * as deepCatalog4 from '../js/zukan/catalog/deep4.js';
+import { ZUKAN_TEXT as deepText } from '../js/i18n/zukan/deep.js';
 
 const KANJI = /[一-鿿㐀-䶿]/;
 
@@ -233,6 +238,22 @@ const nFresh = checkSet('fresh', freshCatalog, freshText);
 assert.strictEqual(nFresh, 30);
 for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
+// しんかい（v0.24.0）: 30種（バランスゲームと 同じ ID）。deep.js は なかまと タブ、絵は deep2〜deep4.js
+assert.ok(hasZukanArt('deep'));
+{
+  const seen = new Set();
+  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4]]) {
+    for (const id of Object.keys(cat.SPECIES)) {
+      assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
+      seen.add(id);
+    }
+  }
+}
+const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4);
+const nDeep = checkSet('deep', deepCatalog, deepText);
+assert.strictEqual(nDeep, 30);
+for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id], `文字だけ ある: ${id}`);
+
 // 読みこみ（import()）で 同じ ものが とれる。2回目は 同じ もの（もう一度 読まない）
 const a = await loadZukanSet('insect');
 const b = await loadZukanSet('insect');
@@ -245,4 +266,4 @@ assert.strictEqual((await loadZukanSet('sea')).ids.length, 60);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
-console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh})`);
+console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh}, deep ${nDeep})`);
