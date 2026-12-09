@@ -331,6 +331,61 @@ const MICRO = (() => {
     far: [...chain(farH, 1.4), ...theroToes(farH, 5)],
   };
 })();
+// 上へ ひろげた つばさ（真横。とりが つばさを もちあげて 見せる すがた）: かた S（むねの 上・からだの りんかくの 中）→ ひじ E → 手くび W → 手の 先 F。
+// かざきり羽は うでの うしろの ふちから 生える: 手（W→F）から 初列（いちばん 長く、うしろ上へ）、前腕（E→W）から 次列（うしろへ）、
+// うでの つけね（S→E）から 三列（せなかの 上に ねて からだに かさなる）。かた・ひじ・手くびの 三角は 羽で おおわれた まくで うめ、
+// うでの ほねは 羽の 下に しずめ、さいごに おおい羽を うでの 上と かたに かさねる（つばさの つけねが からだに かかり、すきまが できない）。
+// 手くびの 前の ふちから 3本の かぎづめの ゆび。o = { fill, fringe, edge, prim: [手の 先の 長さ, 手くびの 長さ], sec: [手くび, ひじ], tert: [ひじ, かた],
+//   aPrim: [むき（先）, むき（手くび）], aSec: [手くび, ひじ], aTert: [ひじ, かた], w, front（手前の つばさは true: おおい羽・ゆび・前の ふちも 描く）, claws, nail }
+function raisedWing(ctx, S, E, W, F, o) {
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const row = (A, B, n, lens, angs, w, k0 = 0) => {
+    for (let i = n - 1; i >= 0; i--) {
+      const t = i / (n - 1);
+      const b = lerp(A, B, t);
+      const l = lens[0] + (lens[1] - lens[0]) * t;
+      const a = angs[0] + (angs[1] - angs[0]) * t;
+      // ねもとを すこし うでの 中へ（羽が うでから 生えて 見える）
+      feather(ctx, [b[0] - Math.cos(a) * k0, b[1] - Math.sin(a) * k0], [b[0] + Math.cos(a) * l, b[1] + Math.sin(a) * l], w, o.fill, o.edge, { tip: 0.45, fringe: o.fringe, fringeW: 0.32, base: 0.85, bend: o.bend ?? -0.4 });
+    }
+  };
+  // かざきり羽: 初列（手）→ 次列（前腕）→ 三列（うでの つけね）。うちがわの 羽が 外がわの 羽の ねもとに かさなる
+  row(F, W, 6, o.prim, o.aPrim, o.w, 1);
+  row(W, E, 6, o.sec, o.aSec, o.w, 1);
+  row(E, S, 5, o.tert, o.aTert, o.w * 1.05, 1);
+  // かた・ひじ・手くびの あいだの まく（羽で おおわれた ひふ）と、うで（ほねの まわりの 肉）
+  const lead = [S, lerp(S, W, 0.3).map((v, i) => v + (i === 0 ? -2 : 0)), lerp(S, W, 0.65).map((v, i) => v + (i === 0 ? -2.2 : 0)), W];
+  shape(ctx, [S, ...lead.slice(1), E], o.fill, null);
+  for (const [A, B, wa, wb] of [[S, E, 4.4, 3.2], [E, W, 3.2, 2.4], [W, F, 2.4, 1.4]]) limb(ctx, A, B, wa, wb, o.fill, null);
+  if (!o.front) return;
+  // おおい羽: 手と 前腕の 上に 2れつ（かざきり羽と 同じ むき）、うでの つけねと かたに 1れつ（うしろへ ねて からだに かかる）
+  const cover = (A, B, n, lens, angs, w) => {
+    for (let i = n - 1; i >= 0; i--) {
+      const t = i / (n - 1);
+      const b = lerp(A, B, t);
+      const l = lens[0] + (lens[1] - lens[0]) * t;
+      const a = angs[0] + (angs[1] - angs[0]) * t;
+      feather(ctx, [b[0] - Math.cos(a) * 1.4, b[1] - Math.sin(a) * 1.4], [b[0] + Math.cos(a) * l, b[1] + Math.sin(a) * l], w, o.fill, o.edge, { tip: 0.5, fringe: o.fringe, fringeW: 0.28, base: 0.9 });
+    }
+  };
+  cover(F, W, 5, [o.prim[0] * 0.34, o.prim[1] * 0.34], o.aPrim, o.w * 0.85);
+  cover(W, E, 5, [o.sec[0] * 0.4, o.sec[1] * 0.42], o.aSec, o.w * 0.85);
+  cover(F, W, 4, [o.prim[0] * 0.18, o.prim[1] * 0.18], o.aPrim, o.w * 0.75);
+  cover(W, E, 4, [o.sec[0] * 0.22, o.sec[1] * 0.24], o.aSec, o.w * 0.75);
+  // まくの 上の 小さな おおい羽（前の ふち S→W から うしろへ）
+  cover(lerp(S, W, 0.8), lerp(S, W, 0.3), 3, [4.2, 5.6], [o.aSec[0] + 0.2, o.aTert[1] + 0.2], o.w * 0.75);
+  // かたの おおい羽（うでの つけねから うしろへ ねて、からだの せなかに かかる）
+  cover(E, S, 5, [o.tert[0] * 0.55, o.tert[1] * 0.62], o.aTert, o.w * 0.95);
+  // 前の ふち（かた → 手くび → 手の 先）。からだの 中には 線を ひかない
+  stroke(ctx, [lead[1], lead[2], W, lerp(W, F, 0.55), F], o.edge, 0.45);
+  // 手くびの 前の 3本の かぎづめの ゆび
+  for (const [len, ang, w] of o.claws) {
+    const tip = [W[0] + Math.cos(ang) * len, W[1] + Math.sin(ang) * len];
+    limb(ctx, lerp(W, F, 0.08), tip, w * 1.1, w * 0.7, o.fill, o.edge, 0.3);
+    claw(ctx, tip, ang + 0.15, w * 2.4, w * 0.8, o.nail, 'rgba(0,0,0,0.75)', -0.45);
+  }
+}
+
 // あしの 羽（すね と 足の こうの うしろから うしろ下へ）。J = あしの 関節
 function legWing(ctx, J, lens, fill, edge, fringe) {
   const [, knee, ankle, ball] = J;
@@ -352,9 +407,11 @@ const microraptor = {
     const black = '#14171c';
     const sheen = 'rgba(110,160,240,0.5)';
     const fEdge = 'rgba(0,0,0,0.65)';
-    const wingOpt = (dx, dy, fill, fr) => ({
-      n: 12, len: [31, 14], ang: [-0.78, 0.28], w: 3.2, fill, fringe: fr, edge: fEdge, bend: -0.6,
-      arm: fill, armEdge: null, armW: [4, 3, 2.2], noArm: true, coverts: { n: 12, fill, fill2: fill }, fingers: [],
+    // つばさ: かた（むねの 上。からだの 中）から ひじ・手くび・手の 先へ。上へ 半分 ひろげる
+    const wing = (front, fill, fringe) => ({
+      fill, fringe, edge: fEdge, w: 3.2, front,
+      prim: [27, 23], aPrim: [-0.92, -0.46], sec: [21, 15], aSec: [-0.3, 0.34], tert: [15, 12], aTert: [0.3, 0.12],
+      claws: [[3.6, PI * 1.06, 0.75], [4.2, PI * 0.99, 0.8], [3.2, PI * 0.92, 0.7]], nail: '#5a5a62',
     });
     drawBiped(ctx, {
       shadow: [-38, 4], far: MICRO.far, farGrad: [0, ['#0c0d10', '#16181d']], edge,
@@ -364,7 +421,7 @@ const microraptor = {
         tailFrond(ctx, MICRO.tail, 0.84, 3, 11, 0.22, 2.2, black, fEdge, { fringe: sheen, tipLen: 24 });
         // むこうの うしろあしの 羽・むこうの うでの つばさ（すこし うしろ）
         legWing(ctx, MICRO.farH, [11, 15], '#0e1014', fEdge, 'rgba(90,130,210,0.35)');
-        armWing(ctx, [-44, -4], [-37, -16], [-46, -28], [-40, -39], wingOpt(0, 0, '#0e1014', 'rgba(90,130,210,0.35)'));
+        raisedWing(ctx, [-42, -3], [-31, -17], [-43, -30], [-35, -42], wing(false, '#0c0e12', 'rgba(90,130,210,0.35)'));
         // 手前の うしろあしの 羽（あしの うしろから。つけねは あしの 中に かくれる）
         legWing(ctx, MICRO.nearH, [12, 17], black, fEdge, sheen);
       },
@@ -380,10 +437,8 @@ const microraptor = {
       front: () => {
         theroClaws(ctx, MICRO.nearH, 5.4, { size: 0.55, nail: '#4a4a50' });
         sickle(ctx, MICRO.nearH, 4, '#2a2c32', '#4a4a50', edge);
-        // 手前の うでの つばさ（上へ 半分 ひろげる。先の かざきり羽が いちばん 長い）
-        armWing(ctx, [-49, -2], [-41, -14], [-51, -26], [-45, -38], wingOpt(0, 0, black, sheen));
-        // 手くびの 前の 小さな かぎづめの ゆび（つばさの 前の かどから 出る）
-        handClaws(ctx, [-51.6, -25], [[2.6, PI * 1.02, 0.75], [2.2, PI * 0.9, 0.7]], '#202329', null, '#4a4a50', { turn: -0.2, clawLen: 2.2, bend: 0.4 });
+        // 手前の つばさ（かたから 生え、上へ 半分 ひろげる。先の かざきり羽が いちばん 長い）
+        raisedWing(ctx, [-46, -2], [-36, -15], [-48, -27], [-41, -40], wing(true, black, sheen));
         // 口（とじる）・はなの あな・目
         stroke(ctx, [[-88.4, -11.6], [-82, -12], [-76, -11.8], [-72, -12.4]], '#000', 0.5);
         for (let k = 0; k < 6; k++) shape(ctx, [[-87 + k * 2.2, -11.9], [-86.6 + k * 2.2, -11.3, 1], [-86.2 + k * 2.2, -11.85]], '#e8e2d4', null);
