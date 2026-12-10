@@ -10,12 +10,12 @@ export const QUESTIONS_PER_ROUND = 10;
 export const OPTIONS = 4; // 4たく
 
 // えらべる なかま（バランスゲームの つみきの うち 図形いがい ＋ ずかんだけの なかま。メニューの じゅん）
-export const GUESS_SETS = ['sea', 'animal', 'bird', 'fresh', 'insect', 'deep', 'dino', 'herp', 'pref', 'world'];
+export const GUESS_SETS = ['sea', 'animal', 'bird', 'fresh', 'insect', 'deep', 'dino', 'herp', 'plant', 'pref', 'world'];
 
 // ずかんだけの なかま（v0.26.0。別冊05 §5.1）: つみきが なく、ずかん画だけで あそぶ。
 // つみきの 絵が ないので かんたん・ふつうも ずかん画で 出す（かんたん＝level 1、ふつう＝level 2 まで）。
 // 顔ぶれも つみきの 表では なく ずかん画の 種類（ui.js が わたす zukan）から きめる
-export const ZUKAN_ONLY_SETS = ['herp'];
+export const ZUKAN_ONLY_SETS = ['herp', 'plant']; // v0.27.0: しょくぶつ
 export function isZukanOnly(set) {
   return ZUKAN_ONLY_SETS.includes(set);
 }

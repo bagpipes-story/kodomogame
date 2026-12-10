@@ -556,6 +556,7 @@ export const text = {
   // なまえあて（v0.18）: バランスゲームの 絵の 黒い かげから 名前を あてる
   guessSetLabel: 'なかま',
   guessSetHerp: 'はちゅうるい・ りょうせいるい', // v0.26.0 ずかんだけの なかま。「・」の あとの あきで 2ぎょうに おれる
+  guessSetPlant: 'しょくぶつ', // v0.27.0 ずかんだけの なかま
   guessLoadFailed: 'よみこめなかったよ。アプリを ひらきなおしてね', // ずかん画を 読みこめなかった とき（ブラウザが しっぱいを おぼえる ことが あり、もどる だけでは なおらない ため）
   guessCall: 'おなまえ な〜んだ？',
   guessCallSpeak: 'おなまえ なーんだ？', // 読み上げ用（「〜」は へんに 読まれるので のばし棒）
@@ -584,6 +585,7 @@ export const text = {
   guessZukanTapHint: 'みつけた いきものを タップすると くわしく みられるよ',
   guessZukanSize: 'おおきさ',
   guessZukanWhere: 'すんでいる ところ',
+  guessZukanWherePlant: 'はえている ところ', // しょくぶつの ずかん（v0.27.0）
   guessZukanMarks: 'みわけ ポイント',
   guessZukanSimilar: 'にている なかま',
   guessZukanBack: 'もどる',

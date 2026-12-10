@@ -192,7 +192,7 @@ export function openZukanView(overlay, opts) {
     const pic = el('div', 'kgb-guess-zukan-bigwrap');
     pic.append(bigPicture(d));
     const facts = el('dl', 'kgb-guess-zukan-facts');
-    for (const [label, value] of [[text.guessZukanSize, d.size], [text.guessZukanWhere, d.where]]) facts.append(el('dt', '', label), el('dd', '', value));
+    for (const [label, value] of [[text.guessZukanSize, d.size], [d.whereLabel ?? text.guessZukanWhere, d.where]]) facts.append(el('dt', '', label), el('dd', '', value));
     const marksHead = el('p', 'kgb-guess-zukan-sub', text.guessZukanMarks);
     const ol = el('ol', 'kgb-guess-zukan-marks');
     d.marks.forEach((m, i) => {

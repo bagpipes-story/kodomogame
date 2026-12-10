@@ -45,11 +45,11 @@ const BLOCK_GUESS = GUESS_SETS.filter((s) => !isZukanOnly(s));
 {
   assert.deepStrictEqual([...BLOCK_GUESS].sort(), Object.keys(BLOCK_SETS).filter((k) => k !== 'shape').sort(), '図形いがいの つみき ぜんぶ');
   assert.ok(!GUESS_SETS.includes('shape'), '図形は 出ない');
-  assert.deepStrictEqual(ZUKAN_ONLY_SETS, ['herp']);
+  assert.deepStrictEqual(ZUKAN_ONLY_SETS, ['herp', 'plant']);
   for (const s of ZUKAN_ONLY_SETS) {
     assert.ok(GUESS_SETS.includes(s), `ずかんだけの なかま ${s} も えらべる`);
     assert.ok(!BLOCK_SETS[s], `${s} は つみきに しない`);
-    assert.ok(text.guessSetHerp && !/[一-鿿]/.test(text.guessSetHerp), 'メニューの 名前');
+    for (const key of ['guessSetHerp', 'guessSetPlant']) assert.ok(text[key] && !/[一-鿿]/.test(text[key]), `メニューの 名前 ${key}`);
     // つみきの 表が ないので うみに おとさない（ちがう なかまの 子が まじる）
     for (const d of Object.keys(DIFFICULTY)) assert.deepStrictEqual(poolOf(s, d), [], `${s}/${d}: つみきの 顔ぶれは から`);
     assert.deepStrictEqual(zukanAll(s), []);
@@ -318,7 +318,7 @@ for (const set of BLOCK_GUESS) {
     assert.strictEqual(usesZukanQuiz(s, 'hard'), true);
     assert.strictEqual(usesZukanQuiz(s, 'adult'), true);
   }
-  for (const d of Object.keys(DIFFICULTY)) assert.strictEqual(usesZukanQuiz('herp', d), true, `herp/${d}: ずかん画で 出す`);
+  for (const s of ZUKAN_ONLY_SETS) for (const d of Object.keys(DIFFICULTY)) assert.strictEqual(usesZukanQuiz(s, d), true, `${s}/${d}: ずかん画で 出す`);
   assert.strictEqual(usesZukanQuiz('sea', 'toString'), false, 'へんな むずかしさは ずかん画に しない');
   assert.deepStrictEqual(ZUKAN_LEVEL, { easy: 1, normal: 2, hard: 2, adult: 3 });
   assert.strictEqual(CLOSE_OPTIONS.easy, 0, 'かんたん: にている 種類は 入れない');

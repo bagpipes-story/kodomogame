@@ -58,7 +58,7 @@ const FILTER_MIN = 4;      // なかまを しぼる ボタンを 出す 種類�
 // ずかんの 見出し（メニューと 同じ なまえ）
 const SET_LABEL = {
   sea: 'balanceBlocksSea', animal: 'balanceBlocksAnimal', bird: 'balanceBlocksBird', fresh: 'balanceBlocksFresh',
-  insect: 'balanceBlocksInsect', deep: 'balanceBlocksDeep', dino: 'balanceBlocksDino', herp: 'guessSetHerp', pref: 'balanceBlocksPref', world: 'balanceBlocksWorld',
+  insect: 'balanceBlocksInsect', deep: 'balanceBlocksDeep', dino: 'balanceBlocksDino', herp: 'guessSetHerp', plant: 'guessSetPlant', pref: 'balanceBlocksPref', world: 'balanceBlocksWorld',
 };
 
 // 描いた 絵を まっくろな かげに する。すきとおった はね（セミ・トンボ）の ところも こい かげに して、
@@ -627,6 +627,7 @@ export function mount(root, config, { onExit, onBack }) {
         const sp = zset.species[id];
         if (!info || !sp) return null;
         return {
+          whereLabel: set === 'plant' ? text.guessZukanWherePlant : null, // しょくぶつは「すんでいる」では なく「はえている」
           name: info.name, groupLabel: `${zset.orderName(zset.orderOf(sp.group))} ／ ${zset.groupName(sp.group)}`, size: info.size, where: info.where,
           // にている なかまは その なかまに いる 種類だけ（v0.21.0。描いて いる とちゅうで 絵の ない 種類が あっても こわれない ように）
           marks: info.marks, points: sp.marks ?? [], similar: (sp.similar ?? []).filter((o) => zset.species[o]), art: zset.art(id),
