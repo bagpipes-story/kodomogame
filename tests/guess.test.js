@@ -25,6 +25,10 @@ import {
   tileRevealTimes,
   mosaicSize,
   MOSAIC_MAX,
+  ZUKAN_ONLY_SETS,
+  isZukanOnly,
+  usesZukanQuiz,
+  ZUKAN_LEVEL,
 } from '../js/games/guess/game.js';
 import { BLOCK_SETS } from '../js/games/balance/game.js';
 import { text } from '../js/i18n.js';
@@ -34,12 +38,24 @@ function makeRng(seed = 1) {
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 }
 
-// ---------- えらべる なかま: バランスゲームの 図形いがい ぜんぶ ----------
+// つみきの ある なかま（ずかんだけの なかま＝はちゅうるい・りょうせいるい（v0.26.0）を のぞく）
+const BLOCK_GUESS = GUESS_SETS.filter((s) => !isZukanOnly(s));
+
+// ---------- えらべる なかま: バランスゲームの 図形いがい ぜんぶ ＋ ずかんだけの なかま ----------
 {
-  assert.deepStrictEqual([...GUESS_SETS].sort(), Object.keys(BLOCK_SETS).filter((k) => k !== 'shape').sort(), '図形いがいの つみき ぜんぶ');
+  assert.deepStrictEqual([...BLOCK_GUESS].sort(), Object.keys(BLOCK_SETS).filter((k) => k !== 'shape').sort(), '図形いがいの つみき ぜんぶ');
   assert.ok(!GUESS_SETS.includes('shape'), '図形は 出ない');
+  assert.deepStrictEqual(ZUKAN_ONLY_SETS, ['herp']);
+  for (const s of ZUKAN_ONLY_SETS) {
+    assert.ok(GUESS_SETS.includes(s), `ずかんだけの なかま ${s} も えらべる`);
+    assert.ok(!BLOCK_SETS[s], `${s} は つみきに しない`);
+    assert.ok(text.guessSetHerp && !/[一-鿿]/.test(text.guessSetHerp), 'メニューの 名前');
+    // つみきの 表が ないので うみに おとさない（ちがう なかまの 子が まじる）
+    for (const d of Object.keys(DIFFICULTY)) assert.deepStrictEqual(poolOf(s, d), [], `${s}/${d}: つみきの 顔ぶれは から`);
+    assert.deepStrictEqual(zukanAll(s), []);
+  }
   const NAMES = { sea: text.sea, animal: text.animals, bird: text.birds, fresh: text.fresh, insect: text.insects, deep: text.deep, dino: text.dinos, pref: text.prefs, world: text.countries };
-  for (const set of GUESS_SETS) {
+  for (const set of BLOCK_GUESS) {
     for (const d of Object.keys(DIFFICULTY)) {
       const pool = poolOf(set, d);
       assert.ok(pool.length >= OPTIONS, `${set}/${d} は 4たくが つくれる`);
@@ -52,7 +68,7 @@ function makeRng(seed = 1) {
 }
 
 // ---------- 10問ラウンド: 4たく・正解が 1つ・かさならない ----------
-for (const set of GUESS_SETS) {
+for (const set of BLOCK_GUESS) {
   for (const difficulty of Object.keys(DIFFICULTY)) {
     const state = createGame({ set, difficulty, rng: makeRng(7) });
     const pool = poolOf(set, difficulty);
@@ -159,7 +175,7 @@ for (const set of GUESS_SETS) {
 
 // ---------- ずかん（v0.18.1） ----------
 {
-  for (const set of GUESS_SETS) assert.deepStrictEqual(zukanAll(set), BLOCK_SETS[set].adult, `${set} の ずかんは ぜんぶの 子`);
+  for (const set of BLOCK_GUESS) assert.deepStrictEqual(zukanAll(set), BLOCK_SETS[set].adult, `${set} の ずかんは ぜんぶの 子`);
   let zukan = {};
   assert.deepStrictEqual(zukanProgress(zukan, 'sea'), { found: 0, total: BLOCK_SETS.sea.adult.length });
   let r = addToZukan(zukan, 'sea', 'whale');
@@ -294,6 +310,42 @@ for (const set of GUESS_SETS) {
   assert.strictEqual(nextQuestion(g), null);
   const easyZ = createGame({ set: 'insect', difficulty: 'easy', zukan: makeZukan(allIds) });
   assert.strictEqual(easyZ.plan, null, 'かんたんは ずかん画の 出題を つかわない');
+
+  // ---------- ずかんだけの なかま（v0.26.0）: かんたん・ふつうも ずかん画で 出す ----------
+  for (const s of ['sea', 'insect', 'dino']) {
+    assert.strictEqual(usesZukanQuiz(s, 'easy'), false);
+    assert.strictEqual(usesZukanQuiz(s, 'normal'), false);
+    assert.strictEqual(usesZukanQuiz(s, 'hard'), true);
+    assert.strictEqual(usesZukanQuiz(s, 'adult'), true);
+  }
+  for (const d of Object.keys(DIFFICULTY)) assert.strictEqual(usesZukanQuiz('herp', d), true, `herp/${d}: ずかん画で 出す`);
+  assert.strictEqual(usesZukanQuiz('sea', 'toString'), false, 'へんな むずかしさは ずかん画に しない');
+  assert.deepStrictEqual(ZUKAN_LEVEL, { easy: 1, normal: 2, hard: 2, adult: 3 });
+  assert.strictEqual(CLOSE_OPTIONS.easy, 0, 'かんたん: にている 種類は 入れない');
+  assert.strictEqual(CLOSE_OPTIONS.normal, 0, 'ふつう: にている 種類は 入れない');
+  // ずかん画が まだ ない（読みこみ前）ときは 問題を 出さない（うみの 子を まぜない）
+  const empty = createGame({ set: 'herp', difficulty: 'easy', rng: makeRng(1) });
+  assert.strictEqual(empty.set, 'herp');
+  assert.strictEqual(nextQuestion(empty), null, 'ずかん画が ない ときは 出さない');
+  for (const [d, maxLevel] of [['easy', 1], ['normal', 2], ['hard', 2], ['adult', 3]]) {
+    const hg = createGame({ set: 'herp', difficulty: d, rng: makeRng(11), zukan: makeZukan(allIds, new Set(allIds)) });
+    assert.ok(hg.plan, `herp/${d}: ずかん画の 出題`);
+    assert.strictEqual(hg.strict, DIFFICULTY[d].strict, `herp/${d}: えらびなおせるか・時間ぎれは いままでと 同じ`);
+    let prev = null;
+    for (let i = 0; i < QUESTIONS_PER_ROUND; i++) {
+      const q = nextQuestion(hg);
+      assert.ok(q && q.options.length === OPTIONS && new Set(q.options).size === OPTIONS && q.options[q.correctIndex] === q.answer, `herp/${d} ${i + 1}もんめ`);
+      assert.ok(sp[q.answer][2] <= maxLevel, `herp/${d}: level ${maxLevel} まで`);
+      assert.notStrictEqual(q.answer, prev, 'おなじ 子が つづけて 出ない');
+      prev = q.answer;
+      if (CLOSE_OPTIONS[d] === 0) {
+        // にている（similar）・同じ 科は 入れない（ちがう 科が たりる とき）
+        for (const id of q.options) if (id !== q.answer) assert.ok(!sp[q.answer][3].includes(id) && sp[id][0] !== sp[q.answer][0], `herp/${d}: ${q.answer} に ${id} が まざる`);
+      }
+      answerAt(hg, q.correctIndex, 100);
+    }
+    assert.strictEqual(nextQuestion(hg), null);
+  }
 }
 
 console.log('guess.test.js: すべてのテストに合格');

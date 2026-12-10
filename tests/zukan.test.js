@@ -62,6 +62,13 @@ import * as dinoCatalog3 from '../js/zukan/catalog/dino3.js';
 import * as dinoCatalog4 from '../js/zukan/catalog/dino4.js';
 import * as dinoCatalog5 from '../js/zukan/catalog/dino5.js';
 import { ZUKAN_TEXT as dinoText } from '../js/i18n/zukan/dino.js';
+import * as herpCatalog1 from '../js/zukan/catalog/herp.js';
+import * as herpCatalog2 from '../js/zukan/catalog/herp2.js';
+import * as herpCatalog3 from '../js/zukan/catalog/herp3.js';
+import * as herpCatalog4 from '../js/zukan/catalog/herp4.js';
+import * as herpCatalog5 from '../js/zukan/catalog/herp5.js';
+import { ZUKAN_TEXT as herpText } from '../js/i18n/zukan/herp.js';
+import { ZUKAN_ONLY_SETS } from '../js/games/guess/game.js';
 
 const KANJI = /[一-鿿㐀-䶿]/;
 
@@ -95,10 +102,11 @@ function fakeCtx() {
 function checkSet(set, catalog, words) {
   const z = makeSet(catalog, words);
   const ids = z.ids;
-  const old = BLOCK_SETS[set].adult;
+  // ずかんだけの なかま（v0.26.0。はちゅうるい・りょうせいるい）は つみきが ないので この 2つは なし
+  const old = BLOCK_SETS[set]?.adult ?? [];
   for (const id of old) assert.ok(ids.includes(id), `${set}: いままでの ID ${id} が ずかん画に ない（記録が 消える）`);
   // かんたん〜おとなの 顔ぶれも ぜんぶ 描ける
-  for (const level of ['easy', 'normal', 'hard', 'adult']) for (const id of BLOCK_SETS[set][level]) assert.ok(z.art(id), `${set}/${level}: ${id}`);
+  if (BLOCK_SETS[set]) for (const level of ['easy', 'normal', 'hard', 'adult']) for (const id of BLOCK_SETS[set][level]) assert.ok(z.art(id), `${set}/${level}: ${id}`);
 
   // 目（もく）: どの なかま（科）も ちょうど 1つの 目に 入る（v0.19.4）
   const inOrders = catalog.ORDERS.flatMap((o) => o.groups);
@@ -276,6 +284,33 @@ const nDino = checkSet('dino', dinoCatalog, dinoText);
 assert.strictEqual(nDino, 30);
 for (const id of Object.keys(dinoText.species)) assert.ok(dinoCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
+// はちゅうるい・りょうせいるい（v0.26.0）: ずかんだけの なかま 30種。herp.js は なかまと タブ、絵は herp2〜herp5.js
+assert.ok(hasZukanArt('herp'));
+assert.ok(!BLOCK_SETS.herp, 'はちゅうるい・りょうせいるいは つみきに しない（ずかんだけ）');
+for (const s of ZUKAN_ONLY_SETS) assert.ok(hasZukanArt(s), `ずかんだけの なかま ${s} に ずかん画が ない`);
+{
+  const seen = new Set();
+  for (const [file, cat] of [['herp', herpCatalog1], ['herp2', herpCatalog2], ['herp3', herpCatalog3], ['herp4', herpCatalog4], ['herp5', herpCatalog5]]) {
+    for (const id of Object.keys(cat.SPECIES)) {
+      assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
+      seen.add(id);
+    }
+  }
+}
+const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herpCatalog4, herpCatalog5);
+const nHerp = checkSet('herp', herpCatalog, herpText);
+assert.strictEqual(nHerp, 30);
+for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id], `文字だけ ある: ${id}`);
+{
+  // つみきが ないので かんたん（level 1）・ふつう（level 2 まで）の 顔ぶれも ずかん画から。10問に 足りる 数（同じ 子ばかりに しない）
+  const levels = Object.values(herpCatalog.SPECIES).map((sp) => sp.level);
+  assert.ok(levels.filter((l) => l === 1).length >= 8, 'herp: かんたん（level 1）が 8種 いじょう');
+  assert.ok(levels.filter((l) => l <= 2).length >= 16, 'herp: ふつう（level 2 まで）が 16種 いじょう');
+  // ほかの ずかんと 同じ 名前を 入れない（どうぶつの イリエワニ・たんすいの オオサンショウウオ など。同じ 種を 2つの ずかんに しない）
+  const others = new Set([animalText, freshText, seaText, deepText, dinoText, birdText, insectText].flatMap((w) => Object.values(w.species).map((s) => s.name)));
+  for (const [id, info] of Object.entries(herpText.species)) assert.ok(!others.has(info.name), `herp: ${id}（${info.name}）は ほかの ずかんに いる`);
+}
+
 // 読みこみ（import()）で 同じ ものが とれる。2回目は 同じ もの（もう一度 読まない）
 const a = await loadZukanSet('insect');
 const b = await loadZukanSet('insect');
@@ -288,4 +323,4 @@ assert.strictEqual((await loadZukanSet('sea')).ids.length, 60);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
-console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh}, deep ${nDeep}, dino ${nDino})`);
+console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh}, deep ${nDeep}, dino ${nDino}, herp ${nHerp})`);

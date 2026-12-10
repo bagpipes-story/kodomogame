@@ -32,6 +32,9 @@ const LOADERS = {
   // きょうりゅう（v0.25.0）: dino.js = なかま・タブと きょうりゅうを 描く 部品、dino2〜dino5.js = 絵（30種。大きな にくしょく／はねの ある 小さな なかま／つのりゅう・ちょうきゃくるい／りゅうきゃくるい・けんりゅう・よろいりゅう）
   dino: () => Promise.all([import('./catalog/dino.js'), import('./catalog/dino2.js'), import('./catalog/dino3.js'), import('./catalog/dino4.js'), import('./catalog/dino5.js'), import('../i18n/zukan/dino.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
+  // はちゅうるい・りょうせいるい（v0.26.0。ずかんだけの なかま）: herp.js = なかまと タブ、herp2〜herp5.js = 絵（30種。トカゲ・ヤモリ／ヘビ／カメ・ワニ・イモリ・サンショウウオ／カエル）
+  herp: () => Promise.all([import('./catalog/herp.js'), import('./catalog/herp2.js'), import('./catalog/herp3.js'), import('./catalog/herp4.js'), import('./catalog/herp5.js'), import('../i18n/zukan/herp.js')])
+    .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
 };
 
 // 分けた 絵の ファイルを 1つの なかまに まとめる（なかま・目の ならびは 1つめの ファイルの もの）

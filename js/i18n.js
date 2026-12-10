@@ -555,6 +555,8 @@ export const text = {
   balanceBlocksWorld: 'せかいのくに',
   // なまえあて（v0.18）: バランスゲームの 絵の 黒い かげから 名前を あてる
   guessSetLabel: 'なかま',
+  guessSetHerp: 'はちゅうるい・ りょうせいるい', // v0.26.0 ずかんだけの なかま。「・」の あとの あきで 2ぎょうに おれる
+  guessLoadFailed: 'よみこめなかったよ。もどって もういちど ためしてね', // ずかん画を 読みこめなかった とき
   guessCall: 'おなまえ な〜んだ？',
   guessCallSpeak: 'おなまえ なーんだ？', // 読み上げ用（「〜」は へんに 読まれるので のばし棒）
   guessCorrect: 'せいかい！',

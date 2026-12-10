@@ -1,0 +1,29 @@
+// catalog/herp.js — はちゅうるい・りょうせいるいの ずかん画（v0.26.0。別冊05 §3）。ずかんだけの なかま（つみきが ない。§5.1）。
+// なまえあての かんたん〜おとなと その ずかんで 使う（かんたん＝level 1、ふつう・むずかしい＝level 2 まで、おとな＝ぜんぶ）。
+// この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は herp2.js（トカゲ・ヤモリ）、herp3.js（ヘビ）、herp4.js（カメ・ワニ・イモリ・サンショウウオ）、herp5.js（カエル）。
+// きまり（ほかの なかまと 同じ）:
+// - かわいさより「その種類だと 見分けられる」こと。見分けポイント（i18n/zukan/herp.js の marks）を 先に 決めて その とおりに 描く
+// - 真横から（左むき）。からだは ひとつづきの りんかく（blob）で、つなぎめに すきまや 線を 出さない。もようは ふぞろいに（バーコードに しない）
+// - 近い 種類の 合格ずみの 絵（どうぶつの ワニ・ヘビ・カエル、たんすいの オオサンショウウオ・イモリ・アマガエル・カメ）から 組み、
+//   その 種類の 体の 比（あたま・どう・しっぽ・あしの 長さ）と すがたを 種類ごとに 決める。色を かえた だけの 絵に しない
+// - 口は とじて おだやかに（おどかす 絵に しない）。わらい顔に しない
+
+// GROUPS = タブの 中の 見出し（科）、ORDERS = タブ（大きな なかま）。分類の「目」は 種類ごとに 文字の ファイルで 持つ
+export const GROUPS = [
+  'gecko', 'eyelidGecko', 'skink', 'lacertid', 'iguana', 'chameleon', 'agama', 'monitor',
+  'viper', 'colubrid', 'elapid', 'python',
+  'pondSlider', 'pondTurtle', 'tortoise', 'snapping',
+  'alligator', 'gavial',
+  'treeFrog', 'toad', 'trueFrog', 'poisonFrog', 'hornedFrog', 'goliath',
+  'moleSalamander', 'newt',
+];
+export const ORDERS = [
+  { key: 'lizard', groups: ['gecko', 'eyelidGecko', 'skink', 'lacertid', 'iguana', 'chameleon', 'agama', 'monitor'] },
+  { key: 'snake', groups: ['viper', 'colubrid', 'elapid', 'python'] },
+  { key: 'turtle', groups: ['pondSlider', 'pondTurtle', 'tortoise', 'snapping'] },
+  { key: 'crocodile', groups: ['alligator', 'gavial'] },
+  { key: 'frog', groups: ['treeFrog', 'toad', 'trueFrog', 'poisonFrog', 'hornedFrog', 'goliath'] },
+  { key: 'salamander', groups: ['moleSalamander', 'newt'] },
+];
+
+export const SPECIES = {};

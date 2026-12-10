@@ -26,6 +26,7 @@ import {
   bookOf,
   ZUKAN_KEYS,
   ZUKAN_LEVEL,
+  usesZukanQuiz,
   zukanProgress,
   revealProgress,
   tileRevealTimes,
@@ -57,7 +58,7 @@ const FILTER_MIN = 4;      // なかまを しぼる ボタンを 出す 種類�
 // ずかんの 見出し（メニューと 同じ なまえ）
 const SET_LABEL = {
   sea: 'balanceBlocksSea', animal: 'balanceBlocksAnimal', bird: 'balanceBlocksBird', fresh: 'balanceBlocksFresh',
-  insect: 'balanceBlocksInsect', deep: 'balanceBlocksDeep', dino: 'balanceBlocksDino', pref: 'balanceBlocksPref', world: 'balanceBlocksWorld',
+  insect: 'balanceBlocksInsect', deep: 'balanceBlocksDeep', dino: 'balanceBlocksDino', herp: 'guessSetHerp', pref: 'balanceBlocksPref', world: 'balanceBlocksWorld',
 };
 
 // 描いた 絵を まっくろな かげに する。すきとおった はね（セミ・トンボ）の ところも こい かげに して、
@@ -85,13 +86,15 @@ export function mount(root, config, { onExit, onBack }) {
   const difficulty = Object.prototype.hasOwnProperty.call(DIFFICULTY, config.difficulty) ? config.difficulty : 'easy';
   const rule = DIFFICULTY[difficulty];
   const strict = rule.strict; // しょうぶ（むずかしい いじょう）
-  const pieceSet = PIECE_SETS[set];
+  const pieceSet = PIECE_SETS[set] ?? null; // ずかんだけの なかま（v0.26.0）には つみきが ない
   // v0.19.0: ずかん画が ある なかま（むし）は ずかん画で 出す（別冊05）。読みこむ までは スタートを 待つ
   // v0.19.1: ずかん画は むずかしい・おとな だけ。かんたん・ふつうは バランスゲームと 同じ つみきの 絵（ずかんも べつ）
+  // v0.26.0: ずかんだけの なかま（はちゅうるい・りょうせいるい）は かんたん・ふつうも ずかん画（ずかんは むずかしさで 2さつの まま）
   const book = bookOf(difficulty);
   let filter = 'all'; // なかまを しぼる（目の key。'all' = ぜんぶ。この 画面を とじる まで おぼえる）
   const zukanKey = ZUKAN_KEYS[book];
-  const needsZukanArt = book === 'hard' && hasZukanArt(set);
+  const zukanQuizOn = usesZukanQuiz(set, difficulty); // ずかん画で 出題するか（にている 選択肢・まだの 子を 多めに・なかまを しぼる）
+  const needsZukanArt = zukanQuizOn && hasZukanArt(set);
   let zset = null;
   // 絵: { minX, minY, w, h, pad, draw(ctx) }。ずかん画が なければ いままでの つみきの 絵
   function artOf(id) {
@@ -577,6 +580,7 @@ export function mount(root, config, { onExit, onBack }) {
   }
 
   function zukanButtonLabel() {
+    if (needsZukanArt && !zset) return text.guessZukan; // 読みこみ中は かずを 出さない（つみきの 表では 0 / 0 に なる）
     const { found, total } = zukanProgress(loadZukan(), set, zukanList());
     return `${text.guessZukan}  ${found} / ${total}`;
   }
@@ -732,19 +736,20 @@ export function mount(root, config, { onExit, onBack }) {
 
   startZukan.addEventListener('click', (event) => {
     event.stopPropagation(); // スタートの タップに しない
+    if (needsZukanArt && !zset) return; // ずかん画を 読みこみ中（ふつうは 一しゅん）
     playTap();
     openZukan();
   }, { signal: abort.signal });
 
   startOverlay.addEventListener('click', (event) => {
     if (phase !== 'idle') return;
-    if (needsZukanArt && !zset) return; // ずかん画を 読みこみ中（ふつうは 一しゅん）
     if (event.target.closest('.kgb-guess-start-back')) {
-      // なまえあての メニュー（なかま・むずかしさ）に もどる（v0.19.8）
+      // なまえあての メニュー（なかま・むずかしさ）に もどる（v0.19.8）。読みこみ中でも もどれる（v0.26.0）
       playTap();
       (onBack ?? onExit)();
       return;
     }
+    if (needsZukanArt && !zset) return; // ずかん画を 読みこみ中（ふつうは 一しゅん）
     const chip = event.target.closest('.kgb-guess-filter-chip');
     if (chip) {
       // なかまを えらんだ だけ（スタートには しない）
@@ -758,7 +763,7 @@ export function mount(root, config, { onExit, onBack }) {
     playTap();
     startOverlay.hidden = true;
     // ずかん画の 出題（にている 選択肢・まだの 子を 多めに・なかまを しぼる）は 読みこみ後に つくりなおす
-    if (zset && strict) state = createGame({ set, difficulty, zukan: zukanQuiz() });
+    if (zset && zukanQuizOn) state = createGame({ set, difficulty, zukan: zukanQuiz() });
     askQuestion(); // タップ内で よびかけを 鳴らす
   }, { signal: abort.signal });
 
@@ -785,7 +790,7 @@ export function mount(root, config, { onExit, onBack }) {
 
   // なかまを しぼる ボタン: 「ぜんぶ」と、その むずかしさで 4種類 いじょう 出る 目（1〜3種類 だと 同じ 子ばかりに なるため）
   function buildFilter() {
-    if (!zset || !strict) return;
+    if (!zset || !zukanQuizOn) return;
     const max = ZUKAN_LEVEL[difficulty] ?? 3;
     const orders = zset.orders.filter((o) => zset.ids.filter((id) => o.groups.includes(zset.species[id].group) && zset.species[id].level <= max).length >= FILTER_MIN);
     if (!orders.some((o) => o.key === filter)) filter = 'all';
@@ -830,6 +835,11 @@ export function mount(root, config, { onExit, onBack }) {
       zset = z;
       startZukan.textContent = zukanButtonLabel(); // ずかん画の しゅるいの かずで かぞえなおす
       buildFilter();
+    }).catch(() => {
+      // 読みこめなかった（オフラインで まだ キャッシュに ない など）。スタートは できない ままなので、
+      // そう つたえて もどる ボタンで メニューに もどって もらう（v0.26.0。前は なにも 出ず とまって 見えた）
+      if (abort.signal.aborted) return;
+      startSub.textContent = text.guessLoadFailed;
     });
   }
 

@@ -73,9 +73,10 @@ const CATEGORY_OPTIONS = [['all', text.catAll], ['animal', text.catAnimal], ['fr
 const setupConfigs = {
   guess: {
     // なまえあて（v0.18）: バランスゲームの 図形いがいの つみきの 絵。むずかしさで 顔ぶれと 見えて くる はやさが かわる
+    // v0.26.0: はちゅうるい・りょうせいるいは ずかんだけの なかま（つみきが ない。バランスゲームの メニューには 出ない）
     defaults: { set: 'sea', difficulty: 'easy' },
     groups: [
-      { key: 'set', label: text.guessSetLabel, options: [['sea', text.balanceBlocksSea], ['animal', text.balanceBlocksAnimal], ['bird', text.balanceBlocksBird], ['fresh', text.balanceBlocksFresh], ['insect', text.balanceBlocksInsect], ['deep', text.balanceBlocksDeep], ['dino', text.balanceBlocksDino], ['pref', text.balanceBlocksPref], ['world', text.balanceBlocksWorld]] },
+      { key: 'set', label: text.guessSetLabel, options: [['sea', text.balanceBlocksSea], ['animal', text.balanceBlocksAnimal], ['bird', text.balanceBlocksBird], ['fresh', text.balanceBlocksFresh], ['insect', text.balanceBlocksInsect], ['deep', text.balanceBlocksDeep], ['dino', text.balanceBlocksDino], ['herp', text.guessSetHerp], ['pref', text.balanceBlocksPref], ['world', text.balanceBlocksWorld]] },
       { key: 'difficulty', label: text.difficultyLabel, options: [['easy', text.sizeEasy], ['normal', text.sizeNormal], ['hard', text.sizeHard], ['adult', text.sizeAdult]] },
     ],
   },

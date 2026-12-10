@@ -9,8 +9,16 @@ import { createQuizState, beginQuestion, answer as quizAnswer } from '../../quiz
 export const QUESTIONS_PER_ROUND = 10;
 export const OPTIONS = 4; // 4たく
 
-// えらべる なかま（バランスゲームの つみきの うち 図形いがい。メニューの じゅん）
-export const GUESS_SETS = ['sea', 'animal', 'bird', 'fresh', 'insect', 'deep', 'dino', 'pref', 'world'];
+// えらべる なかま（バランスゲームの つみきの うち 図形いがい ＋ ずかんだけの なかま。メニューの じゅん）
+export const GUESS_SETS = ['sea', 'animal', 'bird', 'fresh', 'insect', 'deep', 'dino', 'herp', 'pref', 'world'];
+
+// ずかんだけの なかま（v0.26.0。別冊05 §5.1）: つみきが なく、ずかん画だけで あそぶ。
+// つみきの 絵が ないので かんたん・ふつうも ずかん画で 出す（かんたん＝level 1、ふつう＝level 2 まで）。
+// 顔ぶれも つみきの 表では なく ずかん画の 種類（ui.js が わたす zukan）から きめる
+export const ZUKAN_ONLY_SETS = ['herp'];
+export function isZukanOnly(set) {
+  return ZUKAN_ONLY_SETS.includes(set);
+}
 
 // むずかしさ: 出る 顔ぶれは バランスゲームと 同じ（かんたん=よく 知られた 子 → おとな=ぜんぶ）。
 // revealMs = 黒い かげが すっかり 見える までの 時間。むずかしいほど ゆっくり 見えて くる
@@ -55,8 +63,10 @@ function shuffle(list, rng) {
   return out;
 }
 
-// 出題の 顔ぶれ（へんな 指定は うみ・かんたん）
+// 出題の 顔ぶれ（へんな 指定は うみ・かんたん）。ずかんだけの なかまは つみきの 表が ないので から
+// （うみに おとすと ちがう なかまの 子が まじる。顔ぶれは ずかん画の zukan から きめる）
 export function poolOf(set, difficulty) {
+  if (isZukanOnly(set)) return [];
   const table = Object.prototype.hasOwnProperty.call(BLOCK_SETS, set) && GUESS_SETS.includes(set) ? BLOCK_SETS[set] : BLOCK_SETS.sea;
   return Object.prototype.hasOwnProperty.call(table, difficulty) ? table[difficulty] : table.easy;
 }
@@ -66,14 +76,22 @@ export function poolOf(set, difficulty) {
 // zukan = { ids: [えらべる 種類（なかまを しぼった あと）], allIds: [その なかまの ぜんぶ], levelOf(id),
 //           closeOf(id) → { similar: [], group: [], order: [] }（にている・同じ 科・同じ 目）, unseen: Set（まだ ずかんに ない） }
 
-// むずかしいは level 2まで、おとなは ぜんぶ（level 3 = くわしい人むけ）
-export const ZUKAN_LEVEL = { hard: 2, adult: 3 };
+// むずかしいは level 2まで、おとなは ぜんぶ（level 3 = くわしい人むけ）。
+// かんたん・ふつうは ずかんだけの なかま（v0.26.0）で だけ 使う: かんたん＝よく 知られた level 1、ふつう＝level 2 まで
+export const ZUKAN_LEVEL = { easy: 1, normal: 2, hard: 2, adult: 3 };
+
+// ずかん画で 出題するか: つみきの ある なかまは しょうぶ（むずかしい・おとな）だけ、ずかんだけの なかまは いつも
+export function usesZukanQuiz(set, difficulty) {
+  if (isZukanOnly(set)) return true;
+  return Object.prototype.hasOwnProperty.call(DIFFICULTY, difficulty) && DIFFICULTY[difficulty].strict;
+}
 // 10問の うち、まだ ずかんに ない 種類を この 数まで 先に 入れる（数が ふえても「同じ ものばかり 出て 集まらない」を ふせぐ。
 // 運まかせに しない ため、確率では なく 数で きめる）
 export const UNSEEN_PER_ROUND = 7;
 // 4つの えらぶ ボタンの うち、にている 種類を いくつ 入れるか（ミヤマクワガタの 問題に ノコギリ・オオクワガタ など）。
 // v0.19.9: むずかしいは 1つ（のこり 2つは ちがう なかま）、おとなは 2つ（のこり 1つは ちがう なかま）
-export const CLOSE_OPTIONS = { hard: 1, adult: 2 };
+// v0.26.0: かんたん・ふつう（ずかんだけの なかま）は 0（4つとも ちがう なかま。小さい 子が 見分けやすい ように）
+export const CLOSE_OPTIONS = { easy: 0, normal: 0, hard: 1, adult: 2 };
 
 export function zukanPool(zukan, difficulty) {
   const max = ZUKAN_LEVEL[difficulty] ?? 3;
@@ -139,8 +157,8 @@ export function zukanOptions(answer, zukan, pool, rng = Math.random, closeCount 
 export function createGame({ set = 'sea', difficulty = 'easy', rng = Math.random, zukan = null } = {}) {
   const safeSet = GUESS_SETS.includes(set) ? set : 'sea';
   const safeDifficulty = Object.prototype.hasOwnProperty.call(DIFFICULTY, difficulty) ? difficulty : 'easy';
-  // ずかん画の 出題は しょうぶ（むずかしい・おとな）だけ
-  const useZukan = !!zukan && DIFFICULTY[safeDifficulty].strict;
+  // ずかん画の 出題は しょうぶ（むずかしい・おとな）だけ。ずかんだけの なかまは いつも（v0.26.0）
+  const useZukan = !!zukan && usesZukanQuiz(safeSet, safeDifficulty);
   const pool = useZukan ? zukanPool(zukan, safeDifficulty) : null;
   return {
     ...createQuizState({ mode: 'solo', questions: QUESTIONS_PER_ROUND }),
@@ -167,6 +185,7 @@ export function nextQuestion(state) {
     return beginQuestion(state, { answer: answerId, options, correctIndex: options.indexOf(answerId) });
   }
   const pool = poolOf(state.set, state.difficulty);
+  if (!pool.length) return null; // ずかんだけの なかまで ずかん画が まだ ない（ui.js は 読みこむ まで はじめない）
   let remaining = pool.filter((id) => !state.asked.includes(id));
   if (!remaining.length) {
     // 出しきったら もう1しゅう（ただし さっきと 同じ 子が つづけて 出ない ように）
