@@ -323,6 +323,140 @@ const SLIDER = (() => {
 // きいろの もようは ほそい 線（はば 0.55〜1.45）を たくさん。1本ずつ ほそい くろの ふちどりが ある。
 // よこの 板には「まんなかの たての すじ」と、そのまわりを 板の 形に そって まわる ほそい 線（ところどころ 小さな わや 枝わかれ）。
 // （太い 線を 2〜4本 おくと ひらがな・かんじの 字に、手で わを かさねると 的や 迷路・「回」の 字に 見えた）
+// 線の 長さ
+const plen = (pl) => {
+  let L = 0;
+  for (let j = 1; j < pl.length; j++) L += Math.hypot(pl[j][0] - pl[j - 1][0], pl[j][1] - pl[j - 1][1]);
+  return L;
+};
+// 線の はじめから s0〜s1 の 長さの ところだけ を 切りだす
+function cutArc(pl, s0, s1) {
+  const out = [];
+  let acc = 0;
+  for (let j = 1; j < pl.length; j++) {
+    const [ax, ay] = pl[j - 1];
+    const [bx, by] = pl[j];
+    const l = Math.hypot(bx - ax, by - ay);
+    const lerp = (s) => { const f = l ? (s - acc) / l : 0; return [ax + (bx - ax) * f, ay + (by - ay) * f]; };
+    if (acc + l >= s0 && acc <= s1) {
+      if (!out.length) out.push(lerp(Math.max(s0, acc)));
+      if (acc + l <= s1) out.push([bx, by]);
+      else { out.push(lerp(s1)); break; }
+    }
+    acc += l;
+  }
+  return out;
+}
+// よこの 板 1まいの まわりの ほそい 線（板の 中の 座標: x = 前→うしろ 0〜SW、y = 上→下 0〜SH。sx(y) = まんなかの すじの x）。
+// 等高線（さかいと すじからの きょり）を そのまま 引くと、板ごとに 大きな わが かさなって「0」「D」「◎」「回」の 字に 見えた。
+// そこで「流れの 線」に する: 線は 等高線の むきに すすみながら、場所ごとに すこし 内・外へ ずれる（ずれる むきは ゆるい なみ）ので
+// わに ならず、うずを まいたり となりの 線に 合流したり する。となりの 線に dtest まで 近づいたら、その 線に つないで おわる
+// （はしが みどりの 中で ぽつんと おわらない）。線と 線の あいだは だいたい dsep（ゆびの もんの ような こまかい 網）
+function costalLines(SW, SH, sx, tTop, tBot, r, { dsep = 2, dtest = 1.05, h = 0.35 } = {}) {
+  const kk = 1.6;
+  const db = (x, y) => -kk * Math.log(Math.exp(-x / kk) + Math.exp(-(SW - x) / kk) + Math.exp(-y / kk) + Math.exp(-(SH - y) / kk));
+  const F = (x, y) => Math.min(db(x, y), Math.abs(x - sx(y)) + 0.6);
+  const p = [r() * 6, r() * 6, r() * 6, r() * 6];
+  const drift = (x, y) => 0.5 * Math.sin(x * 0.33 + y * 0.21 + p[0]) + 0.3 * Math.sin(-x * 0.19 + y * 0.43 + p[1]);
+  const dir = (x, y) => {
+    const e = 0.3;
+    let gx = F(x + e, y) - F(x - e, y);
+    let gy = F(x, y + e) - F(x, y - e);
+    const l = Math.hypot(gx, gy);
+    if (l < 1e-4) return null;
+    gx /= l;
+    gy /= l;
+    const a = drift(x, y);
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    return [-gy * c + gx * sn, gx * c + gy * sn];
+  };
+  // 近くの 点を はやく さがす ための ます目（1ますに その 中の 点と 線の 番号）
+  const G = dsep;
+  const NX = Math.ceil(SW / G) + 1;
+  const grid = new Map();
+  const put = (x, y, id, idx) => {
+    const k = Math.floor(x / G) + Math.floor(y / G) * NX;
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push([x, y, id, idx]);
+  };
+  // (x, y) から rad いないで いちばん 近い 点。自分の 線（id）の 点は、線に そって idx の 近い（すぐ うしろの）ものを のぞく
+  const near = (x, y, rad, id = -9, idx = 0) => {
+    let best = null;
+    let bd = rad;
+    const cx = Math.floor(x / G);
+    const cy = Math.floor(y / G);
+    for (let j = cy - 1; j <= cy + 1; j++) {
+      for (let i = cx - 1; i <= cx + 1; i++) {
+        for (const q of grid.get(i + j * NX) ?? []) {
+          if (q[2] === id && Math.abs(q[3] - idx) * h < 7) continue;
+          const d = Math.hypot(q[0] - x, q[1] - y);
+          if (d < bd) { bd = d; best = q; }
+        }
+      }
+    }
+    return best;
+  };
+  const inside = (x, y) => Math.min(x, SW - x, y, SH - y) > 0.8;
+  // まんなかの すじ（id = -1）
+  for (let k = 0; k <= 60; k++) { const y = (tTop + (tBot - tTop) * (k / 60)) * SH; put(sx(y), y, -1, 0); }
+  const lines = [];
+  // 種から 1方向に すすむ（sgn = ±1。idx は 種から +1, +2 … または −1, −2 …）。合流先に ついたら その 点を たして おわる
+  const run = (x0, y0, sgn, id) => {
+    const pts = [];
+    let x = x0;
+    let y = y0;
+    let prev = null;
+    for (let n = 1; n < 200; n++) {
+      let d = dir(x, y);
+      if (!d) break;
+      if (prev ? d[0] * prev[0] + d[1] * prev[1] < 0 : sgn < 0) d = [-d[0], -d[1]];
+      let d2 = dir(x + d[0] * h * 0.5, y + d[1] * h * 0.5);
+      if (!d2) break;
+      if (d2[0] * d[0] + d2[1] * d[1] < 0) d2 = [-d2[0], -d2[1]];
+      x += d2[0] * h;
+      y += d2[1] * h;
+      prev = d2;
+      if (!inside(x, y)) { pts.push([x, y]); break; }
+      const hit = near(x, y, dtest, id, n * sgn);
+      if (hit) { pts.push([x, y], [hit[0], hit[1]]); break; }
+      pts.push([x, y]);
+      put(x, y, id, n * sgn);
+    }
+    return pts;
+  };
+  const seeds = [];
+  for (let k = 1; k < 12; k++) {
+    const y = (tTop + (tBot - tTop) * (k / 12)) * SH;
+    seeds.push([sx(y) - dsep, y], [sx(y) + dsep, y]);
+  }
+  while (seeds.length) {
+    const [x, y] = seeds.splice(Math.floor(r() * Math.min(seeds.length, 4)), 1)[0];
+    if (!inside(x, y) || near(x, y, dsep * 0.95)) continue;
+    const id = lines.length;
+    put(x, y, id, 0);
+    const fwd = run(x, y, 1, id);
+    const back = run(x, y, -1, id);
+    const pl = [...back.reverse(), [x, y], ...fwd];
+    if (plen(pl) < 3) {
+      // みじかい 線は すてる（ます目からも のぞく）
+      for (const list of grid.values()) for (let j = list.length - 1; j >= 0; j--) if (list[j][2] === id) list.splice(j, 1);
+      continue;
+    }
+    lines.push(pl);
+    // 次の 種: 線の よこ dsep の ところ
+    for (let k = 2; k < pl.length - 2; k += 4) {
+      const [ax, ay] = pl[k - 1];
+      const [bx, by] = pl[k + 1];
+      const l = Math.hypot(bx - ax, by - ay) || 1;
+      const nx = -(by - ay) / l;
+      const ny = (bx - ax) / l;
+      seeds.push([pl[k][0] + nx * dsep, pl[k][1] + ny * dsep], [pl[k][0] - nx * dsep, pl[k][1] - ny * dsep]);
+    }
+  }
+  return lines.map((pl) => [pl, 0.55]);
+}
+
 let sliderLines = null;
 function sliderPattern() {
   if (sliderLines) return sliderLines;
@@ -357,31 +491,7 @@ function sliderPattern() {
       const ds = (r() < 0.5 ? -1 : 1) * (0.12 + r() * 0.06);
       add([at(i, sc(tf), tf), at(i, sc(tf) + ds * 0.5, tf * 0.45), at(i, sc(tf) + ds, 0)], 0.75);
     }
-    // まわりの ほそい 線: 「さかいからの きょり」と「まんなかの すじからの きょり」の 近い ほうに ゆるい なみを たした 高さの 等高線。
-    // さかいの 近くでは さかいに そい、すじの 近くでは すじに そい、あいだでは うねって ところどころ 小さな わや 枝わかれが できる
-    const nP = [r() * 6, r() * 6, r() * 6, r() * 6];
-    const nA = [0.7 + r() * 0.3, 0.5 + r() * 0.3, 0.35 + r() * 0.2];
-    const kk = 1.6;
-    const F = (x, y) => {
-      const dc = Math.abs(x - sc(y / SH) * SW);
-      const db = -kk * Math.log(Math.exp(-x / kk) + Math.exp(-(SW - x) / kk) + Math.exp(-y / kk) + Math.exp(-(SH - y) / kk));
-      return Math.min(db, dc + 0.6) + nA[0] * Math.sin(x * 0.42 + y * 0.28 + nP[0]) + nA[1] * Math.sin(-x * 0.31 + y * 0.52 + nP[1]) + nA[2] * Math.sin(x * 0.8 - y * 0.6 + nP[2]);
-    };
-    // まんなかの すじの すぐ そばと、ところどころで 線を 切る
-    const skip = (x, y) => Math.abs(x - sc(y / SH) * SW) < 1 || Math.sin(x * 0.9 + nP[3]) * Math.sin(y * 1.1 - nP[3]) > 0.86;
-    const lv0 = 1.5 + r() * 0.5;
-    const levels = [];
-    for (let lv = lv0; lv < 12; lv += 1.8) levels.push(lv);
-    // みじかい きれはしと 小さな わは すてる（ぽつんと ある きれはしは 字の 点に、小さな わは 「0」や 「D」の 字に 見えた）
-    for (const [pl, li] of isolines(F, SW, SH, 0.7, levels, skip)) {
-      let len = 0;
-      for (let j = 1; j < pl.length; j++) len += Math.hypot(pl[j][0] - pl[j - 1][0], pl[j][1] - pl[j - 1][1]);
-      const [x0, y0, x1, y1] = bbox(pl);
-      const ext = Math.max(x1 - x0, y1 - y0);
-      const closed = pl[0] === pl[pl.length - 1];
-      if (len < 3 || (closed && ext < 6.5) || (ext < 4.5 && len < 10)) continue;
-      add(pl.filter((_, j) => j % 2 === 0 || j === pl.length - 1).map(([x, y]) => at(i, x / SW, y / SH)), li < 1 ? 0.62 : 0.55);
-    }
+    for (const [pl, w] of costalLines(SW, SH, (y) => sc(y / SH) * SW, tTop, tBot, r)) add(pl.filter((_, j) => j % 2 === 0 || j === pl.length - 1).map(([x, y]) => at(i, x / SW, y / SH)), w);
   }
   // せなかの 板: ほそく うねる たての すじ（前→うしろ）と、左右 こうごに みじかい 小えだ（見える ところだけ）
   const addUF = (uvs, w) => {
@@ -1255,24 +1365,86 @@ function scuteRow(ctx, top, t0, t1, step, d, w, h, fill, edge, seed, knob = 'rgb
   }
 }
 
-// しっぽの 上の たての うろこの 板（とさか）: 芯 top に そって、gap おきに はば w の 板を ならべる（長さは 絵の 単位）。
-// 板は かどの まるい 三角で、うしろへ すこし たおれる。h = [はじめの 高さ, おわりの 高さ]。dx・dy = むこうがわの 列を ずらす 量
-function tailCrest(ctx, top, t0, t1, gap, w, h, fill, edge, seed, dx = 0, dy = 0) {
-  const c = resample(top, 120);
-  let L = 0;
-  for (let i = 1; i < c.length; i++) L += Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
-  const r = seeded(seed);
-  for (let t = t0; t < t1; t += (gap * (0.9 + r() * 0.2)) / L) {
-    const [p, nx, ny, tx, ty] = spineAt(c, t);
-    const k = (t - t0) / (t1 - t0);
-    const hh = (h[0] + (h[1] - h[0]) * k) * (0.85 + r() * 0.3);
-    const bw = (w * (1 - k * 0.45)) / 2;
-    const x = p[0] + dx;
-    const y = p[1] + dy;
-    const P = (a, b) => [x + tx * a - nx * b, y + ty * a - ny * b];
-    shape(ctx, [P(-bw, -1), P(-bw * 0.7, hh * 0.55), P(bw * 0.15, hh, 1), P(bw * 0.85, hh * 0.45), P(bw, -1)], fill, edge, 0.35);
-    stroke(ctx, [P(-bw * 0.5, hh * 0.35), P(bw * 0.05, hh * 0.8)], 'rgba(200,200,170,0.22)', 0.5);
+// しっぽの 上の たての うろこの 板（とさか）。板を 1まいずつ わで かこんで しっぽの 上に のせると、つけねに 線と すきまが でき、
+// しっぽに 玉を 通した ように 見えた。そこで とさかは「しっぽの りんかくの 上の ふちを のこぎりの 歯に かえた もの」として 作る:
+// 歯は うしろへ すこし たおれた とがった 三角で、となりの 歯と つけねで つながり、りんかくは ひとつづきの まま。
+// topAt = りんかく pts の x での いちばん 上の y（歯の 谷を りんかくの 上に ぴったり おく ため）
+function topAt(pts, x) {
+  let best = Infinity;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [ax, ay] = pts[j];
+    const [bx, by] = pts[i];
+    if ((ax <= x) !== (bx <= x)) best = Math.min(best, ay + ((by - ay) * (x - ax)) / (bx - ax));
   }
+  return best;
+}
+// x0〜x1 に 歯を ならべた 点の 列（谷 → 歯の 先 → 谷 …。谷と 先は かど）と、歯ごとの すじの 光の 線を かえす。
+// gap = はじめの 歯の はば（しっぽの 先ほど せまく）、h = [はじめの 高さ, おわりの 高さ]
+function crestTeeth(body, x0, x1, gap, h, seed) {
+  const r = seeded(seed);
+  const pts = [[x0, topAt(body, x0), 1]];
+  const keels = [];
+  for (let x = x0; ;) {
+    const k = Math.min(1, (x - x0) / (x1 - x0));
+    let g = gap * (1 - 0.42 * k) * (0.92 + r() * 0.16);
+    // さいごの 歯は x1 で おわる（しっぽの 先より うしろに 出すと りんかくが ない）
+    if (x + g > x1) {
+      if (x1 - x < g * 0.6) break;
+      g = x1 - x;
+    }
+    const a = [x, topAt(body, x)];
+    const b = [x + g, topAt(body, x + g)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const tx = (b[0] - a[0]) / l;
+    const ty = (b[1] - a[1]) / l;
+    const hh = (h[0] + (h[1] - h[0]) * k) * (0.88 + r() * 0.24);
+    const lean = 0.05 + r() * 0.07;
+    // u = 歯の まんなかから うしろへ（歯の はばの わりあい）、v = 上へ（高さの わりあい）
+    const P = (u, v) => [(a[0] + b[0]) / 2 + tx * u * l + ty * v * hh, (a[1] + b[1]) / 2 + ty * u * l - tx * v * hh];
+    pts.push(P(-0.22, 0.56), [...P(lean, 1), 1], P(0.31, 0.47), [b[0], b[1], 1]);
+    keels.push([P(-0.3, 0.2), P(lean - 0.07, 0.8)]);
+    x += g;
+  }
+  return { pts, keels };
+}
+// からだの りんかく body の 上の ふちの うち、歯の 列 teeth の はんいを 歯に おきかえた 新しい りんかく（body は かえない）
+function withCrest(body, teeth) {
+  const xa = teeth[0][0];
+  const xb = teeth[teeth.length - 1][0];
+  const n = body.length;
+  const on = body.map(([x, y]) => x > xa && x < xb && y <= topAt(body, x) + 1e-3);
+  // いちばん 長い ひとつづきの 区間（上の ふち）を さがす
+  let best = null;
+  for (let s = 0; s < n; s++) {
+    if (!on[s] || on[(s - 1 + n) % n]) continue;
+    let e = s;
+    while (on[(e + 1) % n] && (e + 1) % n !== s) e = (e + 1) % n;
+    const len = (e - s + n) % n;
+    if (!best || len > best[2]) best = [s, e, len];
+  }
+  if (!best) return body;
+  const [s, e] = best;
+  const fwd = body[s][0] < body[e][0];
+  const out = [];
+  for (let i = (e + 1) % n; i !== s; i = (i + 1) % n) out.push(body[i]);
+  return [...out, ...(fwd ? teeth : teeth.slice().reverse())];
+}
+// むこうがわの 列の とさか（からだより 先に 描き、つけねは からだに かくれる）。てまえの 歯の 谷から すこし のぞく
+function farCrest(ctx, body, { pts, keels }, dx, dy, fill, edge, ew) {
+  const sh = (p) => [p[0] + dx, p[1] + dy, ...p.slice(2)];
+  const xs = pts.map((p) => p[0]);
+  const back = [];
+  for (let x = Math.max(...xs); x > Math.min(...xs); x -= 3) back.push([x + dx, topAt(body, x) + 3]);
+  back.push([Math.min(...xs) + dx, topAt(body, Math.min(...xs)) + 3]);
+  shape(ctx, [...pts.map(sh), ...back], fill, edge, ew);
+  for (const kl of keels) stroke(ctx, kl.map(sh), 'rgba(200,200,170,0.16)', 0.45);
+}
+
+// とさかの 形は きまって いるので 1回だけ 計算して とっておく（りんかくの 点が 多く、毎回 しらべると おそい）
+const crestStore = new Map();
+function crestMemo(key, make) {
+  if (!crestStore.has(key)) crestStore.set(key, make());
+  return crestStore.get(key);
 }
 
 // ---------- アメリカアリゲーター（真横・左むき・あしを よこに はりだして ひくく 立つ） ----------
@@ -1291,9 +1463,8 @@ const GATOR = (() => {
   const back = [[-64, -5.4], [-52, -7.6], [-38, -9.6], [-22, -10], [-8, -8.6]];
   const tail = [[-8, 0], [12, 2.6], [34, 6], [56, 9.6], [78, 12], [97, 13]];
   const tailW = [19, 15.6, 12.6, 10, 7.8, 5.8, 4, 2.6, 1.2, 0.4];
-  const tailTop = tail.map(([x, y], i) => [x, y - [9.4, 7.6, 6.2, 4.8, 3.2, 1.6][i]]);
   return {
-    G, nearF, farF, nearH, farH, back, tail, tailW, tailTop,
+    G, nearF, farF, nearH, farH, back, tail, tailW,
     body: [
       { e: [-73, -3.6, 9.4, 6.6, -0.06] }, // あたまの うしろ
       // はなづら（みじかく 太く、先まで あつみが ある。上の 線は 先へ あまり 下がらない。イリエワニの ような くさび形に しない）
@@ -1328,13 +1499,19 @@ const americanAlligator = {
     webFoot(ctx, [-49, 16.8], 194, 4.6, 5, 70, farC, edge, { w: 1.2, clawLen: 1.6, nail });
     webFoot(ctx, [-3, 17], 200, 5.6, 4, 60, farC, edge, { web: '#16170f', w: 1.3, clawLen: 1.6, nail });
     farFill(ctx, A.far, farC, edge, 2.4);
-    // むこうがわの しっぽの とさか（てまえの 列の うしろに すこし ずれて 見える）
-    tailCrest(ctx, A.tailTop, 0.03, 0.5, 4.2, 3.6, [2.8, 1.8], '#1e1f1a', edge, 4471, 1.6, -1.2);
+    // しっぽの とさか（はじめは 2れつ、とちゅうから 1れつ）: てまえの 列は からだの りんかくに ふくめ、
+    // むこうがわの 列は てまえの 列の うしろに すこし ずれて 見える
+    const C = crestMemo('gator', () => {
+      const b0 = blob(A.body, { k: 4, step: 0.7 });
+      const near = crestTeeth(b0, -7, 94, 4.2, [3.1, 1.8], 4478);
+      return { body: withCrest(b0, near.pts), near, b0, far: crestTeeth(b0, -5, 44, 4.2, [2.8, 1.9], 4471) };
+    });
+    farCrest(ctx, C.b0, C.far, 1.6, -1.2, '#1e1f1a', edge, 0.45);
     // てまえの ゆび（まえ 5本・うしろ 4本で みずかき）
     webFoot(ctx, [-59.6, 20], 196, 5.6, 5, 80, black, edge, { w: 1.4, clawLen: 1.8, nail, flat: 0.5 });
     webFoot(ctx, [-14.6, 20.2], 198, 7, 4, 66, black, edge, { web: '#3a3c30', w: 1.6, clawLen: 1.8, nail, flat: 0.5 });
     // からだ
-    const body = blob(A.body, { k: 4, step: 0.7 });
+    const body = C.body;
     shape(ctx, body, vgrad(ctx, -12, 20, ['#30322a', black, '#3a3c30', '#4a4a3c']), null);
     within(ctx, body, () => {
       // おなか・あごの 下の クリーム色（よこから 見える ところだけ。ふちは ぼかす）
@@ -1416,6 +1593,8 @@ const americanAlligator = {
     });
     pebbles(ctx, body, 4474, { dens: 80, r: 0.45, light: 'rgba(200,200,170,0.14)', dark: 'rgba(0,0,0,0.3)' });
     volume(ctx, body, { dark: 0.16, wide: 3, light: 0.08 });
+    // とさかの 歯ごとの すじ（前の 面の 光）
+    for (const kl of C.near.keels) stroke(ctx, kl, 'rgba(200,200,170,0.2)', 0.5);
     shape(ctx, body, null, edge, 0.6);
     // くびの うしろの 大きな うろこ（4まい）と せなかの よろいの 板（3れつ。ずらして ならべる）
     // くびの うしろの うろこは 前後に ながい だえんで、まんなかに すじ（キール）。黒い わで かこまず、上の すじに 光、下に かげ
@@ -1431,8 +1610,6 @@ const americanAlligator = {
     scuteRow(ctx, A.back, 0.5, 0.96, 0.085, 6.4, 1.3, 1, '#30322a', 'rgba(8,8,6,0.35)', 4477, 'rgba(200,196,170,0.32)', 0.4);
     scuteRow(ctx, A.back, 0.38, 1, 0.07, 3.6, 1.5, 1.2, '#32342b', 'rgba(8,8,6,0.35)', 4476, 'rgba(200,196,170,0.32)', 0.4);
     scuteRow(ctx, A.back, 0.3, 1, 0.065, 0.6, 1.6, 1.3, '#34362d', 'rgba(8,8,6,0.4)', 4475, 'rgba(200,196,170,0.32)', 0.4);
-    // しっぽの とさか（はじめは 2れつ、とちゅうから 1れつ）
-    tailCrest(ctx, A.tailTop, 0.01, 0.97, 4.2, 3.8, [3, 1.1], '#34362c', edge, 4478);
     // 口: 上の あごの ふちが 下の あごに かぶさる（なみうつ ふち）。上の 歯の 先が すこし だけ 見える。下の 歯は 見えない
     const lip = [[-95.6, 1.4], [-93, 2], [-89, 1.7], [-85, 2.2], [-80, 2.7], [-75, 2.9], [-70, 3.1], [-66.6, 3.4]];
     for (const [x, y, l] of [[-92.2, 2, 1.1], [-87.6, 1.8, 0.9], [-84.4, 2.3, 1.2], [-79, 2.8, 0.8], [-73.6, 3, 0.9]]) {
@@ -1462,9 +1639,8 @@ const GHARIAL = (() => {
   const back = [[-52, -6.4], [-40, -8.4], [-24, -9.4], [-8, -9.4], [6, -8]];
   const tail = [[4, 0.4], [22, 2.6], [42, 5], [62, 6.4], [80, 6.6], [97, 5.6]];
   const tailW = [17, 14, 11.4, 9, 7, 5.2, 3.6, 2.4, 1.2, 0.4];
-  const tailTop = tail.map(([x, y], i) => [x, y - [8.4, 6.8, 5.6, 4.4, 3, 1.6][i]]);
   return {
-    G, nearF, farF, nearH, farH, back, tail, tailW, tailTop,
+    G, nearF, farF, nearH, farH, back, tail, tailW,
     body: [
       { e: [-58, -3.4, 8.4, 6.4, -0.04] }, // あたまの うしろ（はばが ひろい）
       { e: [-60.6, -8.6, 3.2, 2.4, 0], k: 2 }, // 目の もりあがり
@@ -1498,11 +1674,17 @@ const gharial = {
     webFoot(ctx, [-33.4, 8.6], 192, 3.8, 5, 70, farC, edge, { w: 1, clawLen: 1.2, nail });
     webFoot(ctx, [27, 8.2], 352, 5, 4, 60, farC, edge, { web: '#4a4c34', w: 1.1, clawLen: 1.2, nail });
     farFill(ctx, A.far, farC, edge, 2.2);
-    tailCrest(ctx, A.tailTop, 0.03, 0.46, 4, 3.2, [2.6, 1.8], '#4a4c36', edge, 4481, 1.4, -1.2);
+    // しっぽの とさか（アリゲーターと 同じ 作り。てまえの 列は からだの りんかくに ふくめる）
+    const C = crestMemo('gharial', () => {
+      const b0 = blob(A.body, { k: 4, step: 0.6 });
+      const near = crestTeeth(b0, 5, 94, 4, [2.8, 1.6], 4487);
+      return { body: withCrest(b0, near.pts), near, b0, far: crestTeeth(b0, 6, 42, 4, [2.6, 1.9], 4481) };
+    });
+    farCrest(ctx, C.b0, C.far, 1.4, -1.2, '#4a4c36', edge, 0.45);
     // てまえの ゆび（まえ 5本・うしろ 4本で みずかき）
 
     // からだ
-    const body = blob(A.body, { k: 4, step: 0.6 });
+    const body = C.body;
     shape(ctx, body, vgrad(ctx, -12, 18, ['#6a6c4c', skin, '#8a8a68', '#a4a282']), null);
     within(ctx, body, () => {
       // おなか・あごの 下の うすい クリーム色
@@ -1546,6 +1728,7 @@ const gharial = {
     });
     pebbles(ctx, body, 4484, { dens: 70, r: 0.45, light: 'rgba(240,240,210,0.16)', dark: 'rgba(30,30,18,0.22)' });
     volume(ctx, body, { dark: 0.16, wide: 3, light: 0.1 });
+    for (const kl of C.near.keels) stroke(ctx, kl, 'rgba(230,230,200,0.24)', 0.5);
     shape(ctx, body, null, edge, 0.55);
     // てまえの あし（からだの よこに かさなる。つけねは からだと 同じ 色で ぼかして とけこませる）と ゆび
     webFoot(ctx, [-42, 10.8], 190, 4.8, 5, 80, skin, edge, { w: 1.2, clawLen: 1.4, nail, flat: 0.45 });
@@ -1570,10 +1753,9 @@ const gharial = {
       }
       if (run.length > 1) stroke(ctx, run, 'rgba(30,30,18,0.7)', 0.5);
     }
-    // せなかの うろこの 板（2れつ）と しっぽの とさか
+    // せなかの うろこの 板（2れつ）
     scuteRow(ctx, A.back, 0.36, 1, 0.07, 0.6, 1.4, 1.1, '#727454', 'rgba(30,30,18,0.55)', 4485, 'rgba(230,230,200,0.3)');
     scuteRow(ctx, A.back, 0.42, 0.98, 0.08, 3.4, 1.3, 1, '#70724f', 'rgba(30,30,18,0.5)', 4486, 'rgba(230,230,200,0.28)');
-    tailCrest(ctx, A.tailTop, 0.01, 0.97, 4, 3.4, [2.8, 1], '#6a6c4c', edge, 4487);
     // ほそい 歯（上の 歯は 下へ、下の 歯は 上へ。かみあって くちの ふちから 外へ 出る。ならびは すこし ふぞろい）
     const r = seeded(4488);
     const toothC = '#f2eedc';

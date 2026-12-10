@@ -225,6 +225,33 @@ function bodyLine(parts, opt) {
   return o;
 }
 
+// りんかくの 点の 間かくを ならす。blob の 点は まっすぐな ところで 間が ながく なるので、とても みじかい 辺の となりに ながい 辺が くると、
+// なめらかな 線（trace）が その かどで 外へ はみ出して、りんかくに 小さな きず（ぎざ）が 出る（コモドオオトカゲの かかとの うしろ）。
+// box = [x0, y0, x1, y1] の 中の 辺の うち、となりの 辺より ratio ばい いじょう ながい ものを、みじかい ほうの 2ばいまでの 長さに 等分する
+// （足す 点は 辺の 上なので 形は かわらない）。box の 外は さわらない（ほかの ところの なめらかな 線を かえない ため）
+function evenJoins(o, box, ratio = 2.5) {
+  const n = o.length;
+  const len = (i) => {
+    const a = o[(i + n) % n];
+    const b = o[(i + 1) % n];
+    return Math.hypot(b[0] - a[0], b[1] - a[1]);
+  };
+  const inBox = ([x, y]) => x >= box[0] && y >= box[1] && x <= box[2] && y <= box[3];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const p = o[i];
+    const q = o[(i + 1) % n];
+    out.push(p);
+    if (!inBox(p) || !inBox(q)) continue;
+    const L = len(i);
+    const short = Math.min(len(i - 1), len(i + 1));
+    if (L <= ratio * short) continue;
+    const m = Math.ceil(L / (2 * short));
+    for (let j = 1; j < m; j++) out.push([p[0] + ((q[0] - p[0]) * j) / m, p[1] + ((q[1] - p[1]) * j) / m]);
+  }
+  return out;
+}
+
 // むこうがわの あし（blob の all: true の 形）を こい 色で ぬる
 function farFill(ctx, parts, fill, edge, k = 2.2, step = 0.5) {
   for (const s of blob(parts, { k, step, all: true })) shape(ctx, s, fill, edge, 0.45);
@@ -358,7 +385,10 @@ const LEO = (() => {
       { e: [-71, -0.6, 12, 6.2, -0.04], k: 5 }, // あご・ほお（はばが ひろい）
       { c: [-62, -3.4, 7.4, -52, -2, 8], k: 5 }, // くび（みじかく 太い）
       { e: [-24, -0.6, 30, 8.4, 0.04] }, // どう
-      ...tailParts(tail, tailW, { n: 26, k0: 5, k1: 0.6 }),
+      // しっぽの 芯は こしの 中（どうの うしろの はし）から はじめ、すこし ほそい つけねで どうに うめこむ
+      // （v0.26.0 見なおし: しっぽの はじめの まるい はしが どうの せなかの 線より 上に 出て、こしの 上に 小さな くぼみと だんが できて いた）。
+      // しっぽの ふしの すじ（draw の 中）は もとの tail の まま
+      ...tailParts([[-5.2, 0.2], ...tail], [13.4, ...tailW], { n: 29, k0: 3, k1: 0.6 }),
       ...chain(nearF, 2.6),
       ...chain(nearH, 2.8),
     ],
@@ -907,12 +937,14 @@ const veiledChameleon = {
       };
       const rv = seeded(1606);
       for (let x = -40; x < 8; x += 1.8 + rv() * 1.6) {
-        const guess = x < -30 ? -4.4 + (x + 40) * 0.2 : 3.4 + Math.abs(x + 6) * -0.04;
+        const guess = 3.4 + Math.abs(x + 6) * -0.04;
         const len = 0.8 + rv() * 0.8;
         const hw = 0.5 + rv() * 0.35;
         const lean = (rv() - 0.3) * 0.6;
-        // まえあしの つけねの あたりと、ところどころは ぬかす
-        if ((x > -31 && x < -20) || rv() < 0.14) continue;
+        // まえあしの つけねの あたりと、ところどころは ぬかす。のどの 下（まえあしより 前）にも おかない
+        // （v0.26.0 見なおし: のどの 下は りんかくが むねへ もちあがる ところで 1本しか のこらず、あごの 下に はなれた とげが 1本 ぶらさがって 見えた）。
+        // 乱数を つかう じゅんばんは まえと 同じに して、おなかの とげの ならびは かえない
+        if ((x > -31 && x < -20) || rv() < 0.14 || x < -20) continue;
         const y = edgeY(x, guess);
         // （うしろあしの つけねでは おなかの ふちが あしの 中に きえるので、はなれた ふち＝あしの ふちには おかない）
         if (Math.abs(y - guess) > 2.5) continue;
@@ -1156,7 +1188,9 @@ const KOMODO = (() => {
   //   あしを ほそく、ひじ・ひざを おなかより 下に おろして まがりが 見える ように し、まえあしと うしろあしの 足を 前後に ひらいた）
   const nearF = [[-52, 14, 6.2], [-38, 27.4, 4], [-51, 33.4, 3.2]];
   const farF = [[-44, 12, 5.8], [-31, 25.5, 4], [-36, 33.2, 3.1]];
-  const nearH = [[4, 14, 8], [-9, 27, 4.8], [7, 33.4, 3.3]];
+  // （てまえの うしろあしの すねは ひざから うしろ・下へ はっきり おろす。v0.26.0 見なおし: すねが じめんと ほぼ 平行で、
+  //   かかとと いっしょに よこに ねた かたまりに なり、すわりこんだ ももに 見えたので）
+  const nearH = [[4, 14, 8], [-7, 25, 4.8], [2, 33.2, 3.3]];
   const farH = [[8, 12, 7], [-4, 25.5, 4.4], [-12, 33.2, 3.2]];
   // 手のひら・足のうら（じめんに ひらたく つく。手くびから 前へ）
   const sole = (J, len, ry) => ({ e: [J[2][0] - len * 0.45, G - ry, len * 0.62, ry, 0], k: 2 });
@@ -1212,7 +1246,8 @@ const komodoDragon = {
       stroke(ctx, [[-102.8, 11.6], tip], '#f0c83a', 1.4);
     }
     // からだ
-    const body = bodyLine(K.body, { k: 5, step: 0.6 });
+    // （てまえの うしろあしの すねの うしろの ふちと かかとの つなぎめだけ 点の 間かくを ならす）
+    const body = evenJoins(bodyLine(K.body, { k: 5, step: 0.6 }), [0, 26, 10, 36]);
     shape(ctx, body, vgrad(ctx, -4, 32, ['#8a7e6a', skin, '#6e6252', '#7a6e5c']), null);
     within(ctx, body, () => {
       // もようは ない。光と かげだけ（せなかは すこし あかるく、おなかと あしの うちがわは かげ）

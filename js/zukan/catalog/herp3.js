@@ -56,8 +56,18 @@ function untangle(P, span = 30) {
     return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + rx * t, a[1] + ry * t] : null;
   };
   for (let i = 0; i < n - 3; i++) {
+    const a = P[i];
+    const b = P[i + 1];
+    const ax0 = Math.min(a[0], b[0]);
+    const ax1 = Math.max(a[0], b[0]);
+    const ay0 = Math.min(a[1], b[1]);
+    const ay1 = Math.max(a[1], b[1]);
     for (let j = Math.min(n - 2, i + span); j >= i + 2; j--) {
-      const X = cut(P[i], P[i + 1], P[j], P[j + 1]);
+      // はなれた 線は すぐ とばす（ほとんどが そう。交わりを ちゃんと もとめるのは かさなる ときだけ）
+      const c = P[j];
+      const d = P[j + 1];
+      if ((c[0] < ax0 && d[0] < ax0) || (c[0] > ax1 && d[0] > ax1) || (c[1] < ay0 && d[1] < ay0) || (c[1] > ay1 && d[1] > ay1)) continue;
+      const X = cut(a, b, c, d);
       if (X) {
         for (let k = i + 1; k <= j; k++) P[k] = X;
         i = j;
@@ -88,8 +98,8 @@ function snakeBody({ ctrl, n = 160, wTab, hTab, pitch = 0.72, yaw = 0.1, roll = 
     const p3 = ctrl[Math.min(ctrl.length - 1, i + 2)];
     for (let k = 0; k < 16; k++) {
       const t = k / 16;
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
-      dense.push([0, 1, 2].map((q) => f(p0[q], p1[q], p2[q], p3[q])));
+      const f = (q) => 0.5 * (2 * p1[q] + (-p0[q] + p2[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t * t + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * t * t * t);
+      dense.push([f(0), f(1), f(2)]);
     }
   }
   dense.push(ctrl[ctrl.length - 1]);
@@ -249,6 +259,16 @@ function spot(ctx, M, u0, th0, du, dth, color, seed, { jit = 0.18, k = 14, rot =
   let hidden = 0;
   const ph = rnd() * TAU;
   const w1 = 0.5 + rnd();
+  // まるごと うらがわに ある もようは 点を もとめずに やめる（どうせ 描かない。乱数は 上で 同じだけ 使って おくので、
+  // あとの もようの 形は かわらない）。eu・et = もようが とどく 芯の はんい・角度の はんい
+  const eu = (1 + jit) * (Math.abs(du * Math.cos(rot)) + Math.abs(dth * Math.sin(rot)));
+  const et = (1 + jit) * (Math.abs(du * Math.sin(rot)) + Math.abs(dth * Math.cos(rot))) + 0.05;
+  let back = true;
+  for (let i = Math.max(0, Math.floor(u0 - eu)), i1 = Math.min(M.N - 1, Math.ceil(u0 + eu)); i <= i1 && back; i++) {
+    const d = (((th0 - M.th1[i]) % TAU) + TAU) % TAU;
+    back = d > PI + et && d < TAU - et;
+  }
+  if (back) return null;
   for (let j = 0; j < k; j++) {
     const a = (j / k) * TAU;
     const r = 1 + jit * (Math.sin(a * 2 + ph) * 0.6 + Math.sin(a * 3 * w1 + ph * 2) * 0.4);
@@ -320,12 +340,14 @@ function runs(M, thAt, a, b, m = 0.04) {
 // 手前を とおる からだを、べつの 紙（見えない キャンバス）に 描いてから 1まいで かさねる。
 // 同じ キャンバスに うすい 色を 何まいも かさねて 描くと、切った はしの ぼかしが 重なって 細い 線（つなぎめ）が 見えた ため。
 // box = 描く はんい（絵の 座標）。紙が 作れない ところ（Node の テスト）では そのまま 描く
+// 紙は ふつうの canvas を さきに 使う（OffscreenCanvas だと 上に かさねる たびに 紙 ぜんたいの うつしが できて、
+// ガラガラヘビで 1まい 2〜3ミリ秒 おそかった。描ける 絵は 同じ）
 let spare = null; // 見えない キャンバスは 1まいを 使いまわす（毎回 作ると おそかった）
 function layer(ctx, box, fn) {
   const can = ctx.canvas;
-  const make = typeof OffscreenCanvas !== 'undefined'
-    ? (w, h) => new OffscreenCanvas(w, h)
-    : typeof document !== 'undefined' ? (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) : null;
+  const make = typeof document !== 'undefined'
+    ? (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })
+    : typeof OffscreenCanvas !== 'undefined' ? (w, h) => new OffscreenCanvas(w, h) : null;
   if (!can || !make || typeof ctx.getTransform !== 'function') {
     fn(ctx);
     return;
@@ -473,7 +495,14 @@ function drawBody(ctx, M, {
           A.push(M.S(i, at(i, x0)));
           Bq.push(M.S(i, at(i, x1)));
         }
-        shape(c, [...A, ...Bq.reverse()], color, null);
+        // 点が 輪切りごとに こまかく ならぶので、曲線で つながず 直線で つなぐ（見た目は 同じで、ぬる 手間が へる）
+        c.beginPath();
+        c.moveTo(A[0][0], A[0][1]);
+        for (let q = 1; q < A.length; q++) c.lineTo(A[q][0], A[q][1]);
+        for (let q = Bq.length - 1; q >= 0; q--) c.lineTo(Bq[q][0], Bq[q][1]);
+        c.closePath();
+        c.fillStyle = color;
+        c.fill();
       };
       for (const d of [0.25, 0.45, 0.65]) {
         band(() => 0, (i) => lit[i] - d, `rgba(20,14,6,${dark * 0.26})`);
@@ -1116,9 +1145,11 @@ const westernDiamondbackRattlesnake = {
     const cx = 12;
     const cz = -2;
     // 芯: あたま → ゆるく まがった くび（とぐろの まんなかの うしろへ おりる）→ うずまき（うちがわの うしろから 右・まえ・左・うしろと
-    // まわって そとがわへ 1しゅう ちょっと）→ そとがわの 右うしろで しっぽを 立てる
+    // まわって そとがわへ 1しゅう ちょっと）→ そとがわの 右うしろで しっぽを 立てる。
+    // くびが 下へ まがる ところは 早めから ゆっくり まげる（せまく まげると のどの 下が L字の かどに なり、かげで 見ると
+    // がちょうの くびに 見えた。まがりの 半径を くびの はばより 大きく して、のどの 下を まるい カーブに した）
     const ctrl = [
-      [-42, 34, -7], [-33, 35.5, -7], [-25, 35.5, -7.5], [-17.5, 34.2, -8.5], [-13, 31, -9.5], [-11, 26, -10.5], [-9.5, 20, -11.5], [-7, 14, -12.5], [-3, 8, -13.5], [2, 2.5, -14.6],
+      [-42, 34, -7], [-33, 35.5, -7], [-25.5, 35.3, -7.5], [-19.5, 33.6, -8.4], [-15, 30.2, -9.4], [-12, 25.8, -10.4], [-10, 20.5, -11.4], [-7.5, 14.5, -12.4], [-3, 8, -13.5], [2, 2.5, -14.6],
       ...spiral(cx, cz, 270, 690, 13, 28.2, 24),
       [40, 6, -19], [42, 14, -21], [42.5, 22, -22], [42.5, 29, -22.5],
     ];
@@ -1138,8 +1169,8 @@ const westernDiamondbackRattlesnake = {
       roll: (t) => -0.6 * (1 - Math.min(1, Math.max(0, (t - 0.07) / 0.03))),
     });
     const N = M.N;
-    // のどの 下（くびが 下へ まがる ところの うちがわ）の りんかくを ならす。まがりの 半径が くびの はばより 小さいので、
-    // ふちが おれて とがった かどに なり、かげで 見ると がちょうの くびの ように 見えた
+    // のどの 下（くびが 下へ まがる ところの うちがわ）の りんかくを すこし ならす（芯の まがりを ひろげた うえで、
+    // うちがわの ふちに のこる 小さな ゆがみを けす）
     for (let pass = 0; pass < 7; pass++) {
       const P = M.lower.map((p) => p.slice());
       for (let i = 15; i <= 34; i++) for (const q of [0, 1]) M.lower[i][q] = (P[i - 1][q] + 2 * P[i][q] + P[i + 1][q]) / 4;

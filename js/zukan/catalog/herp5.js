@@ -27,12 +27,14 @@ function tube(ctx, pts, w, fill, edge, ew = 0.3) {
 // ゆび: base（手・足の さき）から tips へ。ゆびは すこし まげる（まっすぐな 棒を ならべると くしの ように 見える ため）。
 // pad = さきの きゅうばんの 半径（0 なら まるい さきだけ）
 // blunt = さきを まるい 玉に せず、ほそく なって まるく おわる（きゅうばんの ない カエル。玉を つけると きゅうばんや 切った 丸太に 見える）
-function digits(ctx, base, tips, { w = 1.2, fill, edge, pad = 0, padFill = fill, bend = 0.12, blunt = false }) {
+// taper = さきの 太さ（つけねに たいする わりあい）。bases = ゆびごとの つけね（足のうらに ならべる とき。なければ base 1点）
+function digits(ctx, base, tips, { w = 1.2, fill, edge, pad = 0, padFill = fill, bend = 0.12, blunt = false, taper = 0.53, bases = null }) {
   if (blunt) {
-    const F = tips.map((t) => {
-      const dx = t[0] - base[0];
-      const dy = t[1] - base[1];
-      return bandOf([base, [base[0] + dx * 0.5 - dy * bend, base[1] + dy * 0.5 + dx * bend * 0.4], t], [w, w * 0.76, w * 0.53], 14);
+    const F = tips.map((t, i) => {
+      const b = bases ? bases[i] : base;
+      const dx = t[0] - b[0];
+      const dy = t[1] - b[1];
+      return bandOf([b, [b[0] + dx * 0.5 - dy * bend, b[1] + dy * 0.5 + dx * bend * 0.4], t], [w, w * (0.5 + taper * 0.49), w * taper], 14);
     });
     for (const f of F) shape(ctx, f, edge, edge, 0.6);
     for (const f of F) shape(ctx, f, fill, null);
@@ -272,8 +274,11 @@ const japaneseToad = {
     const rnd = seeded(5201);
     shadowAt(ctx, -6, 44.4, 48, 2.6);
     // むこうの まえあしと ゆび（ゆびは みじかく ふとく、きゅうばんは ない）
-    digits(ctx, [-22, 42.2], [[-28, 43.4], [-25.6, 44], [-22.4, 44], [-19.4, 43.4]], { w: 1.6, fill: '#6e5232', edge, bend: 0.05 });
+    digits(ctx, [-22, 42.2], [[-28, 43.4], [-25.6, 44], [-22.4, 44], [-19.4, 43.4]], { w: 1.6, fill: '#6e5232', edge, bend: 0.05, blunt: true, taper: 0.62 });
     for (const f of blob(TOAD.far, { all: true })) shape(ctx, f, vgrad(ctx, 14, 44, ['#7a5c38', '#64482a']), edge, 0.45);
+    // てまえの まえあしの ゆび（4本。みじかく ふとく、さきは ほそく なって まるく おわる。きゅうばんは ない）。
+    // からだより 先に 描いて、ゆびの つけねを うでの さきの りんかくの 下に かくす。つけねは 1点に あつめず 手のひらに ならべる
+    digits(ctx, null, [[-39.2, 41.4], [-41.6, 43.1], [-40.4, 45.2], [-36.6, 46.1]], { w: 1.8, fill: '#8a663e', edge, bend: 0.05, blunt: true, taper: 0.62, bases: [[-33.4, 41.4], [-33.8, 42.4], [-33.6, 43.4], [-33, 44.2]] });
     // からだ
     const body = blob(TOAD.body);
     shape(ctx, body, lgrad(ctx, -30, -20, 20, 40, ['#b0895a', '#9a7448', '#86623c', '#6e5030']), null);
@@ -333,14 +338,16 @@ const japaneseToad = {
     });
     volume(ctx, body, { dark: 0.18, wide: 3.6, light: 0.08 });
     shape(ctx, body, null, edge, 0.6);
-    // まえあしの ゆび（4本。みじかく ふとい）
-    digits(ctx, [-32.6, 42.2], [[-40, 43], [-37.6, 44], [-34, 44.4], [-30.4, 43.8]], { w: 1.8, fill: '#8a663e', edge, bend: 0.05 });
     // こまく（耳腺の まえの 下に 小さく。目立たない）
     disc(ctx, -27, -2.6, 2.2, 'rgba(120,88,52,0.9)', 'rgba(60,40,20,0.55)', 0.4);
     // 目（上に もりあがる。こうさいは あかっぽい きんいろ、ひとみは よこに 長い）
     mEye(ctx, -36.6, -13.6, 3.8, { iris: '#c08a3a', pupil: 'bar', pr: 0.55, ring: 'rgba(30,20,10,0.9)' });
     stroke(ctx, [[-41.6, -15], [-39, -18.6], [-34.2, -18.8], [-31.4, -15.6]], 'rgba(40,28,14,0.8)', 0.6);
     disc(ctx, -55.6, -5.6, 0.7, '#2a1c0e'); // はなの あな
+    // 足の ゆび（5本。4本目が いちばん 長い。むこうへ のびる 1〜3本目は 上、てまえの 5本目は 下。
+    // さきは ほそく なって まるく おわる。みずかきは つけねに すこしだけ）。
+    // 足より 先に 描いて、つけね（足のうら）を 足の さきの りんかくの 下に かくす
+    digits(ctx, null, [[0.8, 40.6], [-2.4, 41.9], [-4.6, 43.6], [-5.2, 45.4], [-0.4, 46.2]], { w: 1.75, fill: '#8a663e', edge, bend: 0.04, blunt: true, taper: 0.6, bases: [[7.6, 41], [7.4, 41.9], [7.2, 42.8], [7.2, 43.7], [7.6, 44.5]] });
     // うしろあし（みじかく ふとい。からだを もちあげて 立つ）
     const lg = blob(TOAD.leg);
     shape(ctx, lg, lgrad(ctx, 30, 14, 10, 44, ['#a88052', '#8e6a42', '#6e5030']), null);
@@ -356,10 +363,6 @@ const japaneseToad = {
     });
     volume(ctx, lg, { dark: 0.16, wide: 2.6, light: 0.06 });
     shape(ctx, lg, null, edge, 0.55);
-    // 足の ゆび（5本。みじかく、みずかきは 小さい）
-    const foot = [9, 42.6];
-    shape(ctx, [foot, [2, 42], [-1.4, 43.2], [1, 44.6], [6, 44.6], [10, 44]], 'rgba(140,104,64,0.6)', 'rgba(60,40,20,0.5)', 0.3);
-    digits(ctx, foot, [[-0.6, 42.2], [-2.4, 43.8], [0.6, 44.6], [3.8, 44.6], [6.4, 43.8]], { w: 1.5, fill: '#8a663e', edge, bend: 0.04 });
   },
 };
 
