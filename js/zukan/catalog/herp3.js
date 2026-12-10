@@ -574,7 +574,7 @@ const mamushi = {
     const M = snakeBody({
       ctrl: [
         [-92, 6.5, 2], [-83, 7.4, 2], [-74, 6, 3], [-66, 2.2, 6], [-58, 0, 10], [-46, 0, 15], [-32, 0, 13], [-19, 0, 4], [-8, 0, -8],
-        [5, 0, -17], [20, 0, -19], [34, 0, -11], [45, 0, 1], [56, 0, 10], [68, 0, 13], [79, 0, 9], [86, 0, 2], [89, 0, -4],
+        [5, 0, -17], [20, 0, -19], [34, 0, -11], [45, 0, 1], [56, 0, 10], [68, 0, 13], [79, 0, 10], [86, 0, 5.5], [91, 0, 3],
       ],
       wTab: [[0, 2.8], [0.012, 4.9], [0.026, 7.1], [0.04, 9.2], [0.054, 11.2], [0.068, 12.6], [0.079, 11.6], [0.09, 7.6], [0.102, 5], [0.15, 8.2], [0.24, 10.2], [0.62, 10.4], [0.76, 9.2], [0.84, 7], [0.9, 4.2], [0.96, 2], [1, 0.7]],
       hTab: [[0, 2], [0.012, 2.7], [0.026, 3.4], [0.04, 4.1], [0.054, 4.8], [0.068, 5.3], [0.08, 5.1], [0.09, 4.3], [0.102, 4.1], [0.15, 6.8], [0.24, 8.6], [0.62, 8.8], [0.76, 7.9], [0.84, 6.1], [0.9, 3.8], [1, 0.6]],
@@ -649,6 +649,22 @@ const mamushi = {
             return out;
           };
           rim.push([...side(-1), ...side(1).reverse()]);
+          // くらの 中にも 銭形の 中と 同じ 色の 帯を とおす（2つの 銭形が とけて 1つの 輪に なった 形。こい 色だけだと
+          // 2つの 輪を 棒で つないだ「てつあれい」に 見えた）。ふちは すこし ゆらす
+          const q2 = seeded(7400 + n);
+          const ph = q2() * TAU;
+          const strip = (sgn) => {
+            const out = [];
+            for (let j = 0; j <= 8; j++) {
+              const f = j / 8;
+              const pinch = 1 - 0.2 * Math.sin(f * PI);
+              const wob = 1 + 0.3 * (Math.sin(f * 7 + ph + sgn) * 0.6 + (q2() - 0.5) * 0.5);
+              const du = (A[2] + (B[2] - A[2]) * f) * Math.max(0.2, 0.86 * pinch - 0.3) * wob;
+              out.push(M.Sf(A[0] + (B[0] - A[0]) * f + sgn * du, A[1] + (B[1] - A[1]) * f));
+            }
+            return out;
+          };
+          inner.push([...strip(-1), ...strip(1).reverse()]);
         });
         fillAll(c, rim, '#3e2414');
         fillAll(c, inner, '#8e5a36');
@@ -822,43 +838,92 @@ const yamakagashi = {
     const red = '#cc3c22';
     const black = '#17130d';
     const rnd = seeded(931);
-    // わきの くろい もよう（たての 帯の ような 形）と その あいだの あか
-    // bar = [u, 左右, du, dth, せなかへ のびる か]
+    // わきの くろい まだら: 大きさ・かたむき・間かくを ふぞろいに し、いくつかは おなかの ほうで ほそく なる（1）か
+    // 2つに わかれる（2）。（同じ 形の たての まるい 板が 同じ 間かくで ならぶと、ピアノの けんばんや バーコードに 見えた）
+    // bar = [u, 左右, du, dth, せなかへ のびる か, かたむき, 形]
     const bars = [];
     for (let u = 20, k = 0; u < N * 0.86; k++) {
       const du = 1.4 + rnd() * 1;
-      for (const sg of [1, -1]) bars.push([u + (sg > 0 ? 0 : 1.5) + (rnd() - 0.5) * 1.2, sg, du * (0.9 + rnd() * 0.2), 0.75 + rnd() * 0.25, k % 3 === 1 || (k % 3 === 2 && rnd() < 0.4)]);
-      u += du * 2 + 2.6 + rnd() * 2;
+      for (const sg of [1, -1]) {
+        bars.push([
+          u + (sg > 0 ? 0 : 1.5) + (rnd() - 0.5) * 1.2, sg, du * (0.72 + rnd() * 0.38), 0.8 + rnd() * 0.22,
+          k % 3 === 1 || (k % 3 === 2 && rnd() < 0.4), (rnd() - 0.5) * 0.5, k === 2 || k === 9 ? 1 : k === 6 ? 2 : 0,
+        ]);
+      }
+      // 間かくは ±35% ふぞろいに（ただし あかが 見える すきまは のこす）
+      u += Math.max(du * 2 + 2.4, (du * 2 + 2.8) * (0.7 + rnd() * 0.6));
     }
-    const redTo = N * 0.66; // あかは からだの まえ 3ぶんの2 まで（うしろは だんだん うすく）
+    const redTo = N * 0.66; // あかは からだの まえ 3ぶんの2 まで（うしろは だんだん 小さく）
+    // あかは 2つの くろい まだらの あいだに 1つずつ（まだらの まんなか どうし を むすぶ 面。はしは まだらの 下に かくれる ように
+    // ほそめる）。上の ふちの 高さと かたむきを 1つずつ かえ、ふちも すこし ゆらす（1本の 長い テープに 見えない ように）。
+    // 先頭は くびの くろい おびから
+    const reds = [];
+    for (const sg of [1, -1]) {
+      const us = [[15, 1.6], ...bars.filter((q) => q[1] === sg).map((q) => [q[0], q[2]])];
+      for (let j = 0; j + 1 < us.length; j++) {
+        const s = Math.max(0, Math.min(1, (redTo + 18 - (us[j][0] + us[j + 1][0]) / 2) / 18));
+        if (s < 0.35) break;
+        const t0 = 0.7 + rnd() * 0.32;
+        const b0 = 1.84 + rnd() * 0.16;
+        reds.push([us[j], us[j + 1], sg, t0, Math.max(0.66, Math.min(1.08, t0 + (rnd() - 0.5) * 0.32)), b0, Math.max(1.8, Math.min(2.04, b0 + (rnd() - 0.5) * 0.16)), s, rnd() * TAU]);
+      }
+    }
     drawBody(ctx, M, {
       base: '#6e6a40', edge: '#1e1c10', belly: '#d8d0a4', bellyW: 0.78, scute: 'rgba(60,56,30,0.5)', net: 'rgba(24,22,8,0.2)', keel: 'rgba(20,18,6,0.3)', gloss: 0, dark: 0.3, headEnd: 9,
       paint: (c, a, b) => {
-        // わきの あか（ふちが ゆるく なみうつ 帯）
-        const a1 = Math.max(13, a);
-        const b1 = Math.min(Math.round(redTo + 18), b);
-        if (b1 > a1) {
-          for (const sg of [1, -1]) {
-            const top = [];
-            const bot = [];
-            for (let i = a1; i <= b1; i++) {
-              const w = Math.min(1, (i - 13) / 4) * Math.max(0, Math.min(1, (redTo + 18 - i) / 18));
-              const mid = 1.42 + 0.06 * Math.sin(i * 0.7);
-              top.push(M.S(i, M.vis(i, sg * (mid - (0.55 + 0.05 * Math.sin(i * 1.3)) * w))));
-              bot.push(M.S(i, M.vis(i, sg * (mid + 0.5 * w))));
-            }
-            shape(c, [...top, ...bot.reverse()], red, null);
+        // わきの あか（まだらの あいだごとに べつの 面）
+        const rp = [];
+        for (const [[ua, da], [ub, db], sg, t0, t1, b0, b1, s, ph] of reds) {
+          if (ub < a - 3 || ua > b + 3) continue;
+          const top = [];
+          const bot = [];
+          const n = Math.max(8, Math.round((ub - ua) * 2));
+          for (let j = 0; j <= n; j++) {
+            const f = j / n;
+            const u = ua + (ub - ua) * f;
+            // くろの ふちの すぐ そとで 上下を まるく ちぢめる（かどに 地色が のぞいて、1つずつ わかれた あかに 見える）
+            const g = Math.max(0, Math.min(1, Math.min(u - ua - da * 0.7, ub - db * 0.7 - u) / 1.2));
+            const e = (0.45 + 0.55 * Math.sqrt(g)) * s;
+            const mid = 1.42;
+            const tt = t0 + (t1 - t0) * f + 0.06 * Math.sin(f * 9 + ph) + 0.035 * Math.sin(f * 23 + ph * 2);
+            const bb = b0 + (b1 - b0) * f + 0.05 * Math.sin(f * 7 + ph * 3);
+            top.push(M.Sf(u, sg * (mid - (mid - tt) * e)));
+            bot.push(M.Sf(u, sg * (mid + (bb - mid) * e)));
           }
+          rp.push([...top, ...bot.reverse()]);
         }
+        fillAll(c, rp, red);
         // わきの くろい もよう（あかを くぎる）と せなかの 小さな くろい もよう（左右に ずれて ならぶ）
         const side = [];
         const top = [];
-        bars.forEach(([u, sg, du, dth, up], n) => {
+        // かたむいた まだら（たてに ずらす: 上と 下で 芯の 位置を ずらす。spot の rot は だえんでは 形が かわらなかった）。
+        // sh = 上下の はしでの ずれ（芯の 何番め）、taper = おなかがわを ほそく する 量
+        const blot = (u0, sg, th0, du, dth, sh, q, jit, taper = 0) => {
+          const ph = q() * TAU;
+          const w1 = 0.5 + q();
+          const pts = [];
+          for (let j = 0; j < 16; j++) {
+            const t = (j / 16) * TAU;
+            const r = 1 + jit * (Math.sin(t * 2 + ph) * 0.6 + Math.sin(t * 3 * w1 + ph * 2) * 0.4);
+            const y = Math.sin(t) * r;
+            const x = Math.cos(t) * r * (1 - taper * Math.max(0, y));
+            pts.push(M.Sf(u0 + du * x + sh * y, sg * (th0 + dth * y)));
+          }
+          side.push(pts);
+        };
+        bars.forEach(([u, sg, du, dth, up, rot, form], n) => {
           if (u < a - 5 || u > b + 5) return;
           const q = seeded(9320 + n * 5);
           // むこうがわの わきの もようは 見えない（はばの 大きい 形を ふちに よせると、反対の ふちまで のびた 細い 線に なった）
           if (M.seen(Math.round(u), sg * 1.45, 0.3)) {
-            spot(side, M, u, sg * 1.45, du, dth, '', q, { jit: 0.22, k: 16, rot: (q() - 0.3) * 0.25 * sg });
+            const sh = rot * 4.2;
+            if (form === 0) blot(u, sg, 1.45, du, dth, sh, q, 0.3);
+            else if (form === 1) blot(u, sg, 1.5, du * 1.1, dth * 1.05, sh, q, 0.24, 0.65); // おなかの ほうで ほそく とがる
+            else {
+              // 上は まだら、おなかの ほうで 2つに わかれる
+              blot(u, sg, 1.3, du, dth * 0.78, sh, q, 0.26);
+              for (const o of [-1, 1]) blot(u + o * du * 0.6 + sh * 0.6, sg, 1.95, du * 0.36, dth * 0.42, o * 0.4, q, 0.2);
+            }
             // ときどき せなかの ほうへ のびる
             if (up) spot(side, M, u + (q() - 0.5) * 0.6, sg * 0.72, du * 0.85, 0.36, '', q, { jit: 0.25, k: 12 });
           }
@@ -947,6 +1012,27 @@ const burmesePython = {
         dors.push([c + du * 0.25, sg * (Math.abs(th) + 0.62), du * 0.45, 0.42, 0]);
       }
       u = c + du + gap;
+    }
+    // U字の いちばん きつい まがりの うちがわは 表面が おりたたまれて（りんかくが 1点に まとまる）、そこに かかる まだらの はしが
+    // ほそい かけらに なって 1点に あつまった。そこの せなかの まだらは そとがわへ よせて 小さく し、うちがわの わきの まだらは 描かない
+    let iBend = 0;
+    for (let i = 60, run = 0; i < 120; i++) {
+      run = M.upper[i] === M.upper[i - 1] ? run + 1 : 0;
+      if (run > 2) iBend = i - run / 2;
+    }
+    const near = (u) => (iBend ? Math.max(0, 1 - Math.abs(u - iBend) / 7) : 0);
+    for (const d of dors) {
+      const w = near(d[0]);
+      if (!w) continue;
+      const lo = M.th1[Math.round(d[0])] + 0.6 + d[3];
+      if (d[1] < lo) d[1] += (lo - d[1]) * Math.min(1, w * 1.5);
+      d[2] *= 1 - 0.35 * w;
+    }
+    for (let j = lats.length - 1; j >= 0; j--) if (iBend && lats[j][1] < 0 && Math.abs(lats[j][0] - iBend) < 12) lats.splice(j, 1);
+    // うちがわの ふちに ほとんど かくれた せなかの つなぎも（ふちに そった ほそい かけらに なる）
+    for (let j = dors.length - 1; j >= 0; j--) {
+      const d = dors[j];
+      if (iBend && Math.abs(d[0] - iBend) < 12 && d[1] < M.th1[Math.round(d[0])] + 0.35) dors.splice(j, 1);
     }
     drawBody(ctx, M, {
       base: '#c8a468', edge: '#3a2814', belly: '#ece0bc', bellyW: 0.75, scute: 'rgba(120,96,60,0.4)', net: 'rgba(70,50,24,0.12)', netPitch: 0.24, gloss: 0.12, dark: 0.3, headEnd: 11,
@@ -1052,6 +1138,12 @@ const westernDiamondbackRattlesnake = {
       roll: (t) => -0.6 * (1 - Math.min(1, Math.max(0, (t - 0.07) / 0.03))),
     });
     const N = M.N;
+    // のどの 下（くびが 下へ まがる ところの うちがわ）の りんかくを ならす。まがりの 半径が くびの はばより 小さいので、
+    // ふちが おれて とがった かどに なり、かげで 見ると がちょうの くびの ように 見えた
+    for (let pass = 0; pass < 7; pass++) {
+      const P = M.lower.map((p) => p.slice());
+      for (let i = 15; i <= 34; i++) for (const q of [0, 1]) M.lower[i][q] = (P[i - 1][q] + 2 * P[i][q] + P[i + 1][q]) / 4;
+    }
     // とぐろの あなの 中も かげに する（からだの かげの 帯だけだと、くびが おりる ところで 帯が 切れて 白い すきまが 出た）
     const hole = [];
     for (let k = 0; k < 16; k++) hole.push(M.proj([cx + 0.8 + 17 * Math.cos((k / 16) * TAU), 0, cz + 0.6 + 16 * Math.sin((k / 16) * TAU)]));
@@ -1060,17 +1152,37 @@ const westernDiamondbackRattlesnake = {
     const ringFrom = Math.round(N * 0.9);
     // せなかの ひしがた（となりと 先で ふれあう。大きさを すこし ずつ かえる）
     const dia = [];
+    // しっぽが 立ちあがる まがりの 手前で やめる（まがりで 2つが かさなり、しまにも くいこんで 黒い かたまりに なった）
     for (let u = 13; u < ringFrom - 4; ) {
       const W2 = M.W[Math.round(u)];
       const L = 4.4 * (W2 / 6.8) + rnd() * 0.5;
-      dia.push([u + L, L, 0.78 + rnd() * 0.07]);
+      const d = 0.78 + rnd() * 0.07;
+      if (u + L * 2 > ringFrom - 3) break;
+      dia.push([u + L, L, d]);
       u += L * 2 - 0.3;
+    }
+    // ならびを すこし ちぢめて、最後の 1つが まがりの 手前（ringFrom - 9）で おわる ように する
+    // （最後を けすと しっぽの 根もとに もようの ない ところが ひろく あいた）
+    const dEnd = dia[dia.length - 1][0] + dia[dia.length - 1][1];
+    const kz = Math.min(1, (ringFrom - 9 - 13) / (dEnd - 13));
+    for (const q of dia) {
+      q[0] = 13 + (q[0] - 13) * kz;
+      q[1] *= kz;
     }
     // ひしがたの まんなかの 角度: せなかの まんなか（0）に 置きたいが、ななめ上から 見ると むこうの はんぶんが ふちに かくれて
     // 「手前の はんぶんだけの ぎざぎざ」に 見えた。4つの かどが ぜんぶ 見える ところ（ふちから 0.3 はなす）まで 手前へ ずらす
+    // ただし たてに おりる くび（i = 20〜50 くらい）は 見えて いる 面が まわって せなかが 右の ふちに よるので、
+    // そこでは 見えて いる はばの まんなか（ふちから 1.4）へ ずらし、すこし 小さく する（ふちに かかって 半分だけの
+    // さんかくが ならび、のこぎりの 歯に 見えた）。neck = その まざりぐあい（0〜1）
+    const ramp = (x, x0, x1) => Math.max(0, Math.min(1, (x - x0) / (x1 - x0)));
+    const neck = (u) => {
+      const r = ramp(u, 15, 23) * (1 - ramp(u, 47, 56));
+      return r * r * (3 - 2 * r);
+    };
     const thc = (u) => {
       const i = Math.max(0, Math.min(N - 1, Math.round(u)));
-      return Math.max(M.th1[i] + 0.3 + 0.82, Math.min(0, M.th1[i] + PI - 0.3 - 0.82));
+      const t = Math.max(M.th1[i] + 0.3 + 0.82, Math.min(0, M.th1[i] + PI - 0.3 - 0.82));
+      return t + (M.th1[i] + 1.4 - t) * neck(u);
     };
     // ひしがた（4つの かどを ゆるく ゆらす。同じ seed なら ふち・中の 3まいとも 同じ ゆれ）
     const diamond = (list, u0, du, dth, seed) => {
@@ -1084,7 +1196,7 @@ const westernDiamondbackRattlesnake = {
           const t = j / 3;
           const wob = j === 0 ? 0 : (r() - 0.5) * 0.14;
           const u = u0 + du * (x0 + (x1 - x0) * t) * (1 + wob);
-          pts.push(M.Sf(u, thc(u) + dth * (y0 + (y1 - y0) * t) * (1 + wob)));
+          pts.push(M.Sf(u, thc(u) + dth * (1 - 0.13 * neck(u0)) * (y0 + (y1 - y0) * t) * (1 + wob)));
         }
       }
       list.push(pts);
@@ -1093,7 +1205,7 @@ const westernDiamondbackRattlesnake = {
     const rs = seeded(1152);
     for (let j = 0; j < N * 1.2; j++) specks.push([rs() * (N - 1), (rs() < 0.5 ? -1 : 1) * (1.2 + rs() * 0.8)]);
     drawBody(ctx, M, {
-      front: [[0, 88]], // あたま・くび・うずの うちがわの うしろ〜右（そとがわの うしろと しっぽの 根もとより 手前）
+      front: [[0, 85]], // あたま・くび・うずの うちがわの うしろ〜右（そとがわの うしろと しっぽの 根もとより 手前）
       base: '#9c8c70', edge: '#2e261a', belly: '#e0d6bc', bellyW: 0.8, scute: 'rgba(110,96,70,0.45)', net: 'rgba(40,32,20,0.17)', netPitch: 0.42, keel: 'rgba(40,32,20,0.18)', gloss: 0.08, dark: 0.32, headEnd: 12,
       paint: (c, a, b) => {
         // わきの こまかい ごま もよう

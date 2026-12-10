@@ -345,9 +345,11 @@ const LEO = (() => {
   const farH = [[8, 2.4, 4.2], [-0.8, 10.6, 2.8], [5.4, 18.2, 2]];
   // しっぽ（えいようを ためた 太い しっぽ: つけねから どうと 同じ 太さで、まんなかが すこし ふくらみ、先は みじかく すぼまる）。
   // 長さは あたまから おしりまでの 6〜7わり。じめんの すぐ 上に ひくく のびる
-  // （v0.26.0 見なおし: まえは 先へ ながく ほそく なり、ふつうの トカゲの しっぽに 見えたので、太く みじかく した）
-  const tail = [[2, 1.6], [14, 4.4], [27, 8], [40, 11.2], [52, 13.6], [61, 15.4]];
-  const tailW = [16.4, 18.4, 19.6, 20, 19.8, 19, 17.4, 14.4, 9.6, 3];
+  // （v0.26.0 見なおし: まえは 先へ ながく ほそく なり、ふつうの トカゲの しっぽに 見えたので、太く みじかく した。
+  //   ふくらませすぎて どうの 1.5ばいの ふうせんに 見えたので、いちばん 太い ところを どうと 同じ くらいに もどし、
+  //   下の ふちは おなかの 線の まま まっすぐ つづけて（下へ ふくらまない）、先は まるく とじる）
+  const tail = [[2, 0.8], [14, 2.8], [27, 5.8], [40, 9.4], [51, 12.8], [60, 15.8]];
+  const tailW = [15.6, 16.4, 17, 17.4, 17.2, 16.6, 15.2, 12.8, 9.4, 5];
   return {
     G, nearF, nearH, farF, farH, tail, tailW,
     body: [
@@ -356,7 +358,7 @@ const LEO = (() => {
       { e: [-71, -0.6, 12, 6.2, -0.04], k: 5 }, // あご・ほお（はばが ひろい）
       { c: [-62, -3.4, 7.4, -52, -2, 8], k: 5 }, // くび（みじかく 太い）
       { e: [-24, -0.6, 30, 8.4, 0.04] }, // どう
-      ...tailParts(tail, tailW, { k0: 5 }),
+      ...tailParts(tail, tailW, { n: 26, k0: 5, k1: 0.6 }),
       ...chain(nearF, 2.6),
       ...chain(nearH, 2.8),
     ],
@@ -629,7 +631,8 @@ const japaneseGrassLizard = {
     volume(ctx, body, { dark: 0.12, wide: 2, light: 0.04 });
     shape(ctx, body, null, edge, 0.45);
     // 口・はなの あな・耳の あな・目（まぶたの ある 目。こげちゃの おびの 中）
-    within(ctx, body, () => stroke(ctx, [[-94, 0.2], [-88, 0.8], [-82, 0.6], [-76, 0]], 'rgba(40,26,12,0.75)', 0.45));
+    // （うしろの はしは 上げない: 上げると 小さく わらって 見える）
+    within(ctx, body, () => stroke(ctx, [[-94, 0.2], [-88, 0.8], [-82, 0.9], [-76, 0.9]], 'rgba(40,26,12,0.75)', 0.45));
     disc(ctx, -91.6, -2.2, 0.4, '#2a1a0c');
     shape(ctx, ell(-72.2, -1.2, 0.8, 1.1, 10), '#2a1a0c', null);
     mEye(ctx, -82.2, -3.6, 1.7, { iris: '#a0702c', pupil: 'round', pr: 0.5, ring: 'rgba(30,20,10,0.9)' });
@@ -692,25 +695,40 @@ const greenIguana = {
     foot(ctx, [I.nearF[2][0], I.nearF[2][1]], [[104, 5.2], [130, 6.4], [156, 7], [182, 6.4], [206, 4.6]], 1.5, green, edge, toeOpt);
     foot(ctx, [I.nearH[2][0], I.nearH[2][1]], [[16, 6], [40, 8], [64, 10], [92, 8.4], [122, 5]], 1.55, green, edge, toeOpt);
     // たてがみの とげ（からだより 先に 描き、つけねを からだの 中に しずめる）。とげと とげの あいだを すこし あけて、くしに 見えない ように
+    const T = snake(I.tail, I.tailW, 50);
+    // とげを たてる 線: くび・せなかは I.back、こしから うしろは しっぽの ほんとうの 上の ふち（I.back は しっぽでは 2〜4 上に ういて いて、
+    // そこに たてると とげの まるい つけねが しっぽの 上に のり、くいの ならびに 見えた）。x = -30〜-18 で なめらかに うつす
+    const crestY = (x) => {
+      const b = along(I.back, x);
+      if (x < -30) return b;
+      return b + (along(T.up, x) - 0.5 - b) * Math.min(1, (x + 30) / 12);
+    };
     const rnd = seeded(1501);
     const spikes = [];
     for (let x = -75; x < 86; ) {
       const t = (x + 75) / 161;
-      // くびの うしろ（x = -64 ちかく）が いちばん 高く、しっぽへ ひくく。高さは 1本ずつ ふぞろい
-      const env = x < -64 ? 3 + (x + 75) * 0.56 : 9.4 * (1 - t) ** 1.35 + 0.5;
-      const h = env * (0.72 + rnd() * 0.42);
-      if (h > 0.8) spikes.push([x, along(I.back, x), h]);
+      // くびの うしろ（x = -64 ちかく）が いちばん 高く、しっぽへ ひくく。高さは 1本ずつ ふぞろい。
+      // しっぽの うしろ 3ぶんの1（x > 55 くらい）には ない（ほんものも しっぽの 先は なめらか）
+      const env = (x < -64 ? 3 + (x + 75) * 0.56 : 9.4 * (1 - t) ** 1.35 + 0.5) + 1.6 * Math.min(1, Math.max(0, (x + 30) / 12));
+      const fade = x > 16 ? Math.max(0, (60 - x) / 44) ** 0.8 : 1;
+      const h = env * fade * (0.72 + rnd() * 0.42);
+      if (h > (x > 16 ? 1.05 : 0.8)) spikes.push([x, crestY(x), h]);
       x += 2.4 + t * 1.2 + rnd() * 0.8;
     }
     for (const [x, y, h] of spikes) {
       const lean = 0.3 * h;
+      if (x > -20) {
+        // こしから しっぽ: つけねの ひろい とがった 三角（つけねの かどを まるめない）
+        const hw = Math.max(0.36 * h, 0.6);
+        shape(ctx, [[x - hw, y + 3, 1], [x - hw * 0.5 + lean * 0.35, y - h * 0.4], [x + lean, y - h, 1], [x + hw * 0.55 + lean * 0.4, y - h * 0.35], [x + hw * 1.1, y + 3, 1]], lgrad(ctx, x, y, x, y - h, ['#5e9e40', '#c4dc7a']), edge, 0.3);
+        continue;
+      }
       const w = Math.min(1, 0.55 + h * 0.06);
       shape(ctx, [[x - w, y + 2.6], [x - w * 0.5, y - h * 0.45], [x + lean, y - h, 1], [x + w * 0.7, y - h * 0.4], [x + w * 1.1, y + 2.6]], lgrad(ctx, x, y, x, y - h, ['#5e9e40', '#c4dc7a']), edge, 0.3);
     }
     // からだ
     const body = bodyLine(I.body, { k: 4, step: 0.6 });
     shape(ctx, body, vgrad(ctx, -18, 26, ['#4e9230', green, '#74b450', '#bcd890']), null);
-    const T = snake(I.tail, I.tailW, 50);
     within(ctx, body, () => {
       // おなかの うすい みどり
       within(ctx, ell(-46, 0.6, 22, 9, 24, 0.04), () => {
@@ -870,6 +888,50 @@ const veiledChameleon = {
     shape(ctx, ell(74.6, top + bar / 2, 1.1, bar / 2 - 0.2, 14), '#c8a678', '#3a2616', 0.4);
     // からだ（かぶと・どう・しっぽ・手前の あし）
     const body = bodyLine(C.body, { k: 4, step: 0.6 });
+    // のど・おなかの とげの ならび（オスの 白っぽい とげ）。からだより 先に 描き、つけねを りんかくの 中に しずめて 先だけ 外へ 出す
+    // （りんかくが そのまま やわらかい ぎざぎざに なる）。口の かどより うしろから はじめ、間・長さを ふぞろいに、ところどころ ぬかす。
+    // v0.26.0 見なおし: まえは 白い 同じ 三角を 口の すぐ 下から 同じ 間で からだの 中に ならべて いて、口の 下の 歯や ファスナーに 見えたので
+    {
+      // たての 線 x と りんかくの 交わる 点のうち、y が guess に いちばん ちかい もの
+      const edgeY = (x, guess) => {
+        let best = guess;
+        let bd = 1e9;
+        for (let i = 0; i < body.length; i++) {
+          const [ax, ay] = body[i];
+          const [bx, by] = body[(i + 1) % body.length];
+          if ((ax - x) * (bx - x) > 0 || ax === bx) continue;
+          const y = ay + ((by - ay) * (x - ax)) / (bx - ax);
+          if (Math.abs(y - guess) < bd) { bd = Math.abs(y - guess); best = y; }
+        }
+        return best;
+      };
+      const rv = seeded(1606);
+      for (let x = -40; x < 8; x += 1.8 + rv() * 1.6) {
+        const guess = x < -30 ? -4.4 + (x + 40) * 0.2 : 3.4 + Math.abs(x + 6) * -0.04;
+        const len = 0.8 + rv() * 0.8;
+        const hw = 0.5 + rv() * 0.35;
+        const lean = (rv() - 0.3) * 0.6;
+        // まえあしの つけねの あたりと、ところどころは ぬかす
+        if ((x > -31 && x < -20) || rv() < 0.14) continue;
+        const y = edgeY(x, guess);
+        // （うしろあしの つけねでは おなかの ふちが あしの 中に きえるので、はなれた ふち＝あしの ふちには おかない）
+        if (Math.abs(y - guess) > 2.5) continue;
+        // りんかくの むき（すこし ずらした 2点から）→ 外むきの 法線
+        const y0 = edgeY(x - 0.8, y);
+        const y1 = edgeY(x + 0.8, y);
+        const tx = 1.6;
+        const ty = y1 - y0;
+        const l = Math.hypot(tx, ty);
+        const nx = -ty / l;
+        const ny = tx / l;
+        const ux = tx / l;
+        const uy = ty / l;
+        const p0 = [x - ux * hw - nx * 1.5, y - uy * hw - ny * 1.5];
+        const p1 = [x + ux * hw - nx * 1.5, y + uy * hw - ny * 1.5];
+        const tip = [x + nx * len + ux * lean, y + ny * len + uy * lean, 1];
+        shape(ctx, [p0, tip, p1], 'rgba(226,236,196,0.85)', 'rgba(26,52,18,0.8)', 0.3);
+      }
+    }
     // せなかの とげ（からだより 先に。つけねを しずめる）
     const rs = seeded(1602);
     for (let x = -28; x < 26; x += 2.4 + rs() * 0.8) {
@@ -909,12 +971,6 @@ const veiledChameleon = {
       spots(ctx, body, 40, [0.5, 1.2], 'rgba(110,70,30,0.5)', 1604, (x, y) => x > -30 && x < 30 && y < 4);
       // しっぽの うすい しま
       tailBands(ctx, C.tail, 0.22, 0.8, [4, 6], [2.4, 3.6], 3, 'rgba(220,200,70,0.45)', 1605, { broken: 0 });
-      // のど・おなかの 白い とげの ならび（ふちの ぎざぎざ）
-      const rv = seeded(1606);
-      for (let x = -48; x < 16; x += 2.6) {
-        const y = x < -32 ? -5.2 + (x + 48) * 0.06 : 3.4 + Math.abs(x + 8) * -0.03;
-        shape(ctx, [[x - 0.8, y - 1.6], [x, y + 0.4 + rv() * 0.6, 1], [x + 0.8, y - 1.6]], 'rgba(240,244,220,0.75)', null);
-      }
     });
     pebbles(ctx, body, 1607, { dens: 120, r: 0.5, light: 'rgba(230,255,210,0.24)', dark: 'rgba(10,40,10,0.2)' });
     volume(ctx, body, { dark: 0.16, wide: 3, light: 0.1 });
@@ -1095,11 +1151,13 @@ const KOMODO = (() => {
   const G = 36;
   // あるく すがた（たいかくの あしが いっしょに 前へ）: てまえの まえあしと むこうの うしろあしが 前、むこうの まえあしと てまえの うしろあしが うしろ。
   // [かた・こし, ひじ・ひざ, 手くび・足くび]（[x, y, 太さの 半径]）。上うでは かたから うしろ・下へ 出て、ひじが うしろへ とがり、まえうでは 前・下へ おりる。
-  // うしろあしは ももが 前・下へ 出て、ひざが 前へ とがり、すねは うしろ・下へ おりる
-  const nearF = [[-47, 15, 7.2], [-34, 24.2, 5.6], [-41.6, 33, 4.1]];
-  const farF = [[-40, 12, 6.4], [-25.6, 22.4, 4.8], [-28.6, 32.6, 3.6]];
-  const nearH = [[0, 14, 9], [-7, 24.4, 6], [-1.2, 33, 3.6]];
-  const farH = [[6, 12, 7.8], [-8, 22.4, 5.4], [-13, 32.6, 3.7]];
+  // うしろあしは ももが 前・下へ 出て、ひざが 前へ とがり、すねは うしろ・下へ おりる。
+  // （v0.26.0 見なおし: あしが はばと 長さの かわらない ななめの はしらに 見え、4本の 足が からだの 前はんぶんに ならんで いたので、
+  //   あしを ほそく、ひじ・ひざを おなかより 下に おろして まがりが 見える ように し、まえあしと うしろあしの 足を 前後に ひらいた）
+  const nearF = [[-52, 14, 6.2], [-38, 27.4, 4], [-51, 33.4, 3.2]];
+  const farF = [[-44, 12, 5.8], [-31, 25.5, 4], [-36, 33.2, 3.1]];
+  const nearH = [[4, 14, 8], [-9, 27, 4.8], [7, 33.4, 3.3]];
+  const farH = [[8, 12, 7], [-4, 25.5, 4.4], [-12, 33.2, 3.2]];
   // 手のひら・足のうら（じめんに ひらたく つく。手くびから 前へ）
   const sole = (J, len, ry) => ({ e: [J[2][0] - len * 0.45, G - ry, len * 0.62, ry, 0], k: 2 });
   // くび → どう → しっぽを 1本の 芯で つなぐ（部品の つなぎめで せなかに こぶが 出ない）。せなかと おなかは ほぼ まっすぐ、
@@ -1116,10 +1174,10 @@ const KOMODO = (() => {
       { e: [-82, 9.6, 11, 3.4, 0.03], k: 3 }, // した あご
       ...tailParts(spine, spineW, { n: 32, k0: 3, k1: 0.4 }), // くび（あたまの つけねと 同じ くらい 太い）・どう・しっぽ
       { e: [-63, 13.4, 8, 3.6, 0.2], k: 4 }, // のどの たるんだ ひふ（すこしだけ）
-      ...chain(nearF, 2.2), sole(nearF, 8.6, 2),
-      ...chain(nearH, 2.4), sole(nearH, 9.6, 2.1),
+      ...chain(nearF, 1.9), sole(nearF, 8.6, 2),
+      ...chain(nearH, 2), sole(nearH, 9.6, 2.1),
     ],
-    far: [...chain(farF, 2.4), sole(farF, 7.8, 1.9), ...chain(farH, 2.6), sole(farH, 8.4, 1.9)],
+    far: [...chain(farF, 1.9), sole(farF, 7.8, 1.9), ...chain(farH, 2), sole(farH, 8.4, 1.9)],
     // ゆびの つけね（足のうらの 前の はし）
     toeAt: (J, len) => [J[2][0] - len * 0.95, G - 1.6],
   };
@@ -1144,11 +1202,14 @@ const komodoDragon = {
     bigToes(ctx, K.toeAt(K.nearF, 8.6), toes(7), 2.2, skin, edge, nail, 3);
     bigToes(ctx, K.toeAt(K.nearH, 9.6), toes(7.6), 2.3, skin, edge, nail, 3.2);
     // した（口から 出す。ながく、先が 2つに わかれた きいろい した。すこし 下へ たれる）。つけねは 口の 中に しずめる
-    const tongue = snake([[-94, 8.8], [-99, 9.8], [-103, 11.6]], [1.9, 1.6, 1.3], 20);
+    // （小さな 絵でも 見える ように、した も 先の ふたまたも すこし 太く）
+    const tongue = snake([[-94, 8.8], [-99, 9.8], [-103, 11.6]], [2.5, 2.2, 1.8], 20);
+    for (const tip of [[-107.2, 10], [-106.4, 15]]) {
+      stroke(ctx, [[-102.4, 11.6], tip], '#8a6a1a', 2.1);
+    }
     shape(ctx, tongue.outline, '#f0c83a', '#8a6a1a', 0.45);
-    for (const tip of [[-107, 10.2], [-106.2, 14.8]]) {
-      stroke(ctx, [[-102.6, 11.6], tip], '#8a6a1a', 1.5);
-      stroke(ctx, [[-102.6, 11.6], tip], '#f0c83a', 0.95);
+    for (const tip of [[-107.2, 10], [-106.4, 15]]) {
+      stroke(ctx, [[-102.8, 11.6], tip], '#f0c83a', 1.4);
     }
     // からだ
     const body = bodyLine(K.body, { k: 5, step: 0.6 });
@@ -1175,7 +1236,7 @@ const komodoDragon = {
         stroke(ctx, [[x - 3.2, y + 0.4], [x - 1.2, y + 1.8], [x + 0.2, y + 3.4]], 'rgba(40,32,22,0.28)', 0.5);
       }
       // かた・ももの ふくらみの 光
-      for (const [x, y, r] of [[-44, 12, 8], [2, 11, 9]]) {
+      for (const [x, y, r] of [[-50, 12, 8], [5, 11, 9]]) {
         ctx.fillStyle = rgrad(ctx, x, y, r, ['rgba(255,246,226,0.12)', 'rgba(255,246,226,0)']);
         ctx.fillRect(x - r, y - r, r * 2, r * 2);
       }
