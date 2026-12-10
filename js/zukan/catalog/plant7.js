@@ -521,7 +521,7 @@ function marigoldHead(ctx, cx, cy, R, seed) {
 }
 // こまかく わかれた は（まんなかの じくの 左右に ほそい 片が ならぶ）
 function pinnateLeaf(ctx, root, ang, L, pairs, flip = 1, far = false) {
-  const fill = far ? ['#4a8438', '#3f7632'] : ['#78b050', '#58963e', '#407a32'];
+  const fill = far ? '#457e36' : '#62a044'; // 片が 多いので 1色で ぬる（片ごとに グラデーションを 作ると おそい）
   const tip = along(root, ang, L * 0.76);
   stroke(ctx, [root, along(root, ang + flip * 0.06, L * 0.4), tip], '#3a6a2c', 1.3);
   stroke(ctx, [root, along(root, ang + flip * 0.06, L * 0.4), tip], '#7aa650', 0.7);
