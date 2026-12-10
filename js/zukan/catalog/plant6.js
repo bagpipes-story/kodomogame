@@ -488,15 +488,16 @@ function dokuLeaf(ctx, x, y, a, len, w, flip = 1) {
 }
 // 花: 白い 4まい（花びらに 見える は。大きさは ふぞろい）が 十字に ひらき、まんなかから きいろい ほが 立つ
 function dokuFlower(ctx, x, y, s, rot, seed) {
-  const lens = [1.12, 0.9, 1.2, 0.84].map((v) => v * s);
-  const ws = [0.8, 0.7, 0.86, 0.64].map((v) => v * s);
+  // v0.27.1 見なおし: 白い 4まい（ほう）が 小さく、まんなかの ほの ほうが 大きく 見えた → 4まいを 大きく、ほを みじかく ほそく
+  const lens = [1.66, 1.36, 1.78, 1.26].map((v) => v * s);
+  const ws = [1.14, 1.0, 1.22, 0.92].map((v) => v * s);
   petals(ctx, x, y, 4, (i) => lens[(i + seed) % 4], (i) => ws[(i + seed) % 4], {
-    rot, squash: 0.62, tilt: 0, r0: s * 0.06,
+    rot, squash: 0.74, tilt: 0, r0: s * 0.06,
     fill: rgrad(ctx, x, y, s * 1.2, ['#f2f4e6', '#ffffff', '#ffffff', '#eef1ea']), edge: 'rgba(128,142,120,0.9)', edgeW: 0.45,
     opts: { pos: 0.56, base: 0.3 }, vein: 'rgba(170,186,160,0.6)',
   });
   // ほ（うすい きいろの つつ。小さな 花の つぶ）
-  const S = stalk(ctx, [[x, y + s * 0.1], [x + s * 0.03, y - s * 0.6], [x + s * 0.1, y - s * 1.36]], [s * 0.4, s * 0.44, s * 0.38, s * 0.2], ['#f6eea6', '#d8c658'], 'rgba(128,112,30,0.85)', 0.4, 20);
+  const S = stalk(ctx, [[x, y + s * 0.1], [x + s * 0.03, y - s * 0.5], [x + s * 0.08, y - s * 1.08]], [s * 0.32, s * 0.36, s * 0.3, s * 0.16], ['#f6eea6', '#d8c658'], 'rgba(128,112,30,0.85)', 0.4, 20);
   const beads = [];
   for (let i = 2; i < 19; i++) for (const f of [0.26, 0.56, 0.82]) beads.push([S.up[i][0] + (S.down[i][0] - S.up[i][0]) * (f + (i % 2) * 0.1), S.up[i][1] + (S.down[i][1] - S.up[i][1]) * (f + (i % 2) * 0.1)]);
   dots(ctx, beads, s * 0.05, 'rgba(150,128,30,0.6)');

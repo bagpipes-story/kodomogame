@@ -754,7 +754,8 @@ const salvia = {
       // むこうの 花（上むき ぎみ・小さめ）→ 左右の 花。むきと 大きさを 1つずつ すこし かえる（はんこの ように そろえない）
       const mk = (sg, a, sc, op) => salviaFlower(ctx, sg * 0.6, y + (rq() - 0.5) * 1.6, sg > 0 ? -(a + (rq() - 0.5) * 0.3) : PI + a + (rq() - 0.5) * 0.3, sc * (0.9 + rq() * 0.2), op, sg);
       if (i > 0 && i < 7) for (const sg of [-1, 1]) mk(sg, 1.02, s * 0.72, open === 1 && i % 2 === 0);
-      for (const sg of [-1, 1]) mk(sg, 0.3 + (i % 2) * 0.12, s, open === 1 || (open === 0.5 && sg > 0));
+      // いちばん 下の だん（がく だけ）は 上むきに（まよこに ひらくと ちょうネクタイの 形に 見えた）
+      for (const sg of [-1, 1]) mk(sg, i === 0 ? 0.8 : 0.3 + (i % 2) * 0.12, i === 0 ? s * 0.86 : s, open === 1 || (open === 0.5 && sg > 0));
       // だんの つけねの 小さな 赤い は（ほう）
       shape(ctx, [[-2.4 * s, y + 1], [0, y - 2.6 * s, 1], [2.4 * s, y + 1], [0, y + 2.2 * s]], '#c82a1e', '#7a0e0e', 0.3);
     });
@@ -783,6 +784,6 @@ export const MARK_POINTS = {
   marigold: [[-18, -34], [-18, -14], [30, 40]],
   lilyOfValley: [[10, -32], [24, -42], [-20, 0]],
   hyacinth: [[0, -30], [-12, -40], [-28, 14]],
-  salvia: [[18, -18], [8, -2], [22, 34]],
+  salvia: [[18, -19], [7, -7], [20, 37]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
