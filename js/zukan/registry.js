@@ -53,7 +53,13 @@ const cache = new Map();
 export function loadZukanSet(set) {
   if (!hasZukanArt(set)) return Promise.resolve(null);
   if (!cache.has(set)) {
-    cache.set(set, LOADERS[set]().then(([catalog, words]) => makeSet(catalog, words.ZUKAN_TEXT)));
+    const loading = LOADERS[set]().then(([catalog, words]) => makeSet(catalog, words.ZUKAN_TEXT));
+    // 読みこめなかった ときは おぼえない（v0.26.0。おぼえると、つぎに ひらいた ときも 同じ しっぱいが すぐ 返り、
+    // 通信が もどっても アプリを ひらきなおす まで 読みこめない）
+    loading.catch(() => {
+      if (cache.get(set) === loading) cache.delete(set);
+    });
+    cache.set(set, loading);
   }
   return cache.get(set);
 }

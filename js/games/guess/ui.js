@@ -837,7 +837,8 @@ export function mount(root, config, { onExit, onBack }) {
       buildFilter();
     }).catch(() => {
       // 読みこめなかった（オフラインで まだ キャッシュに ない など）。スタートは できない ままなので、
-      // そう つたえて もどる ボタンで メニューに もどって もらう（v0.26.0。前は なにも 出ず とまって 見えた）
+      // そう つたえる（v0.26.0。前は なにも 出ず とまって 見えた）。もどる ボタンは つかえる。
+      // ブラウザが 読みこみの しっぱいを おぼえて いる ことが あるので、文言は「アプリを ひらきなおしてね」
       if (abort.signal.aborted) return;
       startSub.textContent = text.guessLoadFailed;
     });
