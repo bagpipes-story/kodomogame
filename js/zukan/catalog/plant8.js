@@ -384,6 +384,22 @@ function cedarSpray(q, axis, far, near, top, k = 1) {
   for (const g of [-0.34, 0.34, 0]) top.push(needle(e, ta + g, 5.6 * k, -g * 0.6, 0.9 * k));
 }
 
+// はりを まっすぐな 辺で まとめて ぬる（はりは 小さいので 曲線に しなくても 見た目は 同じ。500本ちかく あるので 曲線だと おそい）
+function flatPolys(ctx, polys, fill, edge, w) {
+  ctx.beginPath();
+  for (const p of polys) {
+    ctx.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+    ctx.closePath();
+  }
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = w;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
 function cedarCone(ctx, x, y, r, seed) {
   const q = seeded(seed);
   // まわりに つきでる とげ
@@ -439,11 +455,11 @@ const cedar = {
       [[36, 20], [28, 38], [14, 50], [2, 54]],
     ];
     for (const s of sprays) cedarSpray(q, s, far, near, top, s === main ? 1.08 : 1);
-    multi(ctx, far, '#2c6434', '#173c20', 0.3);
+    flatPolys(ctx, far, '#2c6434', '#173c20', 0.3);
     // ふとい えだ（ちゃいろ。右はし）
     stalk(ctx, [[78, 34], [62, 30], [44, 24], [30, 18]], [6, 5.4, 4.6, 3.6], ['#a07a52', '#6a4a30'], '#33210f', 0.5, 14);
-    multi(ctx, near, '#37803e', '#17401f', 0.35);
-    multi(ctx, top, '#4a9648', '#1f4c26', 0.35);
+    flatPolys(ctx, near, '#37803e', '#17401f', 0.35);
+    flatPolys(ctx, top, '#4a9648', '#1f4c26', 0.35);
     // はりの せの あかるい すじ（まるみ）
     lines(ctx, top.map((p) => [[(p[0][0] + p[4][0]) / 2, (p[0][1] + p[4][1]) / 2], [(p[1][0] + p[3][0]) / 2, (p[1][1] + p[3][1]) / 2]]), 'rgba(196,230,166,0.4)', 0.4);
     lines(ctx, near.map((p) => [[(p[0][0] + p[4][0]) / 2, (p[0][1] + p[4][1]) / 2], [(p[1][0] + p[3][0]) / 2, (p[1][1] + p[3][1]) / 2]]), 'rgba(170,214,150,0.3)', 0.35);

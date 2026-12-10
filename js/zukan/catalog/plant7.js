@@ -521,6 +521,7 @@ function marigoldHead(ctx, cx, cy, R, seed) {
   rings.forEach(([l, w, n, rot, sq, up], k) => {
     const y0 = cy - up * R;
     const lens = [];
+    const creases = [];
     const ring = ringOf(cx, y0, n, (i) => {
       lens[i] = R * l * (0.86 + q() * 0.24);
       return ruffledPetal(lens[i], R * w * (0.88 + q() * 0.26), seed * 17 + k * 5 + i);
@@ -530,9 +531,10 @@ function marigoldHead(ctx, cx, cy, R, seed) {
       const tx = cx + Math.cos(p.a) * L;
       const ty = y0 + Math.sin(p.a) * L * sq;
       shape(ctx, p.pts, lgrad(ctx, cx, y0, tx, ty, ['#a83c0a', '#d2560c', '#ea7410', '#f58a14', '#fba42a']), edge, 0.35);
-      // 花びらの まんなかの あさい しわ
-      stroke(ctx, [[cx + (tx - cx) * 0.35, y0 + (ty - y0) * 0.35], [cx + (tx - cx) * 0.8, y0 + (ty - y0) * 0.8]], 'rgba(190,96,12,0.35)', 0.35);
+      // 花びらの まんなかの あさい しわ（わごとに まとめて 1回で ひく）
+      creases.push([[cx + (tx - cx) * 0.35, y0 + (ty - y0) * 0.35], [cx + (tx - cx) * 0.8, y0 + (ty - y0) * 0.8]]);
     }
+    lines(ctx, creases, 'rgba(190,96,12,0.35)', 0.35);
   });
 }
 // こまかく わかれた は（まんなかの じくの 左右に ほそい 片が ならぶ）
