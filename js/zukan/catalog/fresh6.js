@@ -5,7 +5,7 @@
 //   アリゲーターガー＝アロワナの 長い からだ、アメンボ＝むしの ずかん（insect2.js）の アメンボ、テナガエビ・ミジンコ・ヤゴは この ファイルで 組んだ
 
 import {
-  PI, sym, shape, stroke, disc, oval, within, both, vgrad, hgrad, rgrad, limb, antenna, compoundEye, seeded, fill3d, sprinkle,
+  PI, sym, shape, stroke, disc, oval, within, both, vgrad, hgrad, lgrad, rgrad, limb, antenna, compoundEye, seeded, fill3d, sprinkle,
 } from '../draw.js';
 import {
   scales, fin, eye, snake, fish, eelBody,
@@ -424,7 +424,7 @@ const angelfish = {
 };
 
 // ---------- アリゲーターガー ----------
-// 2〜3m。とても 長い つつ形の からだ。口先は ワニの ように 長く はばが ひろい（口は とじ、歯の 先が すこし 見える）。
+// 2〜3m。とても 長い つつ形の からだ。口先は ワニの ように 長く はばが ひろい（v0.28.2: 口を ひらいて するどい 歯を 見せる）。
 // うろこは ひし形で かたく、ななめの 列に ならぶ。せびれと しりびれは おの すぐ 前。おびれは まるく、上が すこし 長い。うしろの からだと ひれに くろい まだら
 const alligatorGar = {
   group: 'gar', level: 2, similar: ['arapaima', 'snakehead'],
@@ -488,20 +488,40 @@ const alligatorGar = {
             for (let i = 0; i < 9; i++) blotch(c, x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), 1 + r() * 1.3, 0.9 + r(), 'rgba(24,26,14,0.7)', 950 + i);
           });
         }
-        // 上あごの 歯の 先（口の 線に そって 小さく）
+        // v0.28.2: 口を ひらいて、ガーの しるしの するどい 歯を 見せる（開発者の 指示）。したあごを 下へ ひらき、
+        // 口の 中（くらい 赤）と、上あご・したあごに ならぶ ながい とがった 歯を 描く。にらむ 顔には しない（目は そのまま）
+        const up = (x) => 2.2 + (x + 90.4) * 0.092; // 上あごの 下の ふち
+        const lo = (x) => 10.7 - (x + 89.6) * 0.098; // したあごの 上の ふち
+        // 口の 中
+        shape(c, [[-90.4, up(-90.4), 1], [-74, up(-74)], [-55, up(-55), 1], [-55.6, lo(-55.6), 1], [-72, lo(-72)], [-89.6, lo(-89.6), 1]], lgrad(c, -90, 0, -55, 0, ['#b4585c', '#8a343c', '#4e1a22']), null);
+        // したあご（ひらいた ぶん 下へ。のどで からだに つながる）
+        shape(c, [[-52, 7.6], [-56, lo(-56)], [-72, lo(-72)], [-89.4, lo(-89.4)], [-91, 11.4], [-89, 13.4], [-74, 13.2], [-60, 12], [-49, 10.2]], lgrad(c, 0, 7, 0, 14, ['#cfcaa4', '#a8a67e', '#7c7e58']), edge, 0.5);
+        // 上あごの ふち
+        stroke(c, [[-90.4, up(-90.4)], [-74, up(-74)], [-55, up(-55)]], edge, 0.5);
+        // 歯: 上は 下むき、下は 上むき。大きい 歯の あいだに 小さい 歯（ふぞろいに）
+        const q = seeded(431);
         c.beginPath();
-        for (let i = 0; i < 9; i++) {
-          const x = -88 + i * 3.7;
-          const y = 2.3 + (x + 90) * 0.07;
-          c.moveTo(x - 0.6, y - 0.2);
-          c.lineTo(x, y + 1.4);
-          c.lineTo(x + 0.6, y - 0.2);
+        for (let x = -89; x < -57; x += 1.9 + q() * 0.9) {
+          const big = q() < 0.45;
+          const h = big ? 3 + q() * 0.6 : 1.7 + q() * 0.5;
+          const y = up(x) - 0.1;
+          c.moveTo(x - 0.62, y);
+          c.lineTo(x + 0.15, y + h);
+          c.lineTo(x + 0.62, y);
           c.closePath();
         }
-        c.fillStyle = '#f4f2e6';
+        for (let x = -88.4; x < -58; x += 2 + q() * 1) {
+          const h = q() < 0.4 ? 2.7 + q() * 0.5 : 1.5 + q() * 0.5;
+          const y = lo(x) + 0.1;
+          c.moveTo(x - 0.6, y);
+          c.lineTo(x - 0.1, y - h);
+          c.lineTo(x + 0.6, y);
+          c.closePath();
+        }
+        c.fillStyle = '#fbf8ea';
         c.fill();
-        c.strokeStyle = 'rgba(40,40,30,0.55)';
-        c.lineWidth = 0.22;
+        c.strokeStyle = 'rgba(60,54,30,0.8)';
+        c.lineWidth = 0.25;
         c.stroke();
       },
     });
@@ -779,7 +799,7 @@ export const MARK_POINTS = {
   arapaima: [[-22, 0], [44, 2], [-80, -3], [48, -18]],
   guppy: [[30, 0], [54, -18], [-34, 4]],
   angelfish: [[7, -48], [6, 0], [-9, 54]],
-  alligatorGar: [[-74, 1], [6, 0], [55, -15]],
+  alligatorGar: [[-76, -2], [-72, 6], [6, 0], [55, -15]],
   riverPrawn: [[-54, 10], [8, -2], [-4, -31]],
   waterStrider: [[44, -25], [-4, 6], [9, -30]],
   waterFlea: [[24, 26], [20, -50], [-15, -34], [20, 4]],
