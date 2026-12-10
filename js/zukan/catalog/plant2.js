@@ -150,7 +150,7 @@ function cloverLeaf(ctx, x, y, rot, size, squash, seed) {
     shape(ctx, out, rgrad(ctx, x, y, size * 1.1, ['#86bd5a', '#62a444', '#4f8f3a']), '#2f5a26', 0.5);
     within(ctx, out, () => {
       // しろい V の もよう
-      stroke(ctx, T([[len * 0.26, -w * 0.4], [len * 0.46, -w * 0.17], [len * 0.58, 0], [len * 0.46, w * 0.17], [len * 0.26, w * 0.4]]), 'rgba(234,246,216,0.92)', size * 0.12);
+      stroke(ctx, T([[len * 0.26, -w * 0.4], [len * 0.46, -w * 0.17], [len * 0.58, 0], [len * 0.46, w * 0.17], [len * 0.26, w * 0.4]]), 'rgba(236,247,222,0.9)', size * 0.075);
       stroke(ctx, T([[0, 0], [len * 0.95, 0]]), 'rgba(40,90,30,0.4)', 0.4);
     });
   }
@@ -293,20 +293,20 @@ function sugina(ctx, x0, y0, H, ang, seed) {
 
 const horsetail = {
   group: 'horsetail', level: 1, similar: ['foxtail'],
-  box: [-47, -55, 56, 55],
+  box: [-47, -55, 59, 55],
   draw(ctx) {
     const G = 40;
     soilShadow(ctx, -44, 50, G + 1, 3);
     // ちかけい（つちの 中の くき）: ツクシと スギナは ここで つながって いる
     const rnd = seeded(33);
     const roots = [];
-    for (const nx of [-34, -14, 5, 30]) for (let k = 0; k < 3; k++) roots.push([[nx + (rnd() - 0.5) * 3, G + 8], [nx + (rnd() - 0.5) * 8, G + 11 + rnd() * 3]]);
+    for (const nx of [-34, -14, 3, 33]) for (let k = 0; k < 3; k++) roots.push([[nx + (rnd() - 0.5) * 3, G + 8], [nx + (rnd() - 0.5) * 8, G + 11 + rnd() * 3]]);
     lines(ctx, roots, 'rgba(90,64,44,0.85)', 0.45);
-    stalk(ctx, [[-45, G + 8], [-20, G + 6.5], [6, G + 8], [30, G + 6.5], [52, G + 8]], [1.8, 2.6, 2.6, 2.6, 1.8], ['#6a4c36', '#40291c'], '#2a1a10', 0.4, 30);
+    stalk(ctx, [[-45, G + 8], [-20, G + 6.5], [6, G + 8], [32, G + 6.5], [55, G + 8]], [1.8, 2.6, 2.6, 2.6, 1.8], ['#6a4c36', '#40291c'], '#2a1a10', 0.4, 30);
     tsukushi(ctx, -34, G + 7, 52, -0.05, { young: true, hl: 16, hw: 8, w: 4.4 });
     tsukushi(ctx, -14, G + 7, 90, 0.03);
-    tsukushi(ctx, 5, G + 7, 68, 0.07, { hl: 18, hw: 9 });
-    sugina(ctx, 30, G + 7, 98, 0.02, 4);
+    tsukushi(ctx, 3, G + 7, 68, 0.05, { hl: 18, hw: 9 });
+    sugina(ctx, 33, G + 7, 98, 0.02, 4);
   },
 };
 
@@ -351,31 +351,31 @@ function purseFlowers(ctx, x, y, n, r, seed) {
 
 const shepherdsPurse = {
   group: 'mustard', level: 3, similar: ['speedwell'],
-  box: [-36, -66, 40, 58],
+  box: [-40, -60, 48, 58],
   draw(ctx) {
-    const G = 42;
-    soilShadow(ctx, -30, 30, G + 4, 3.4);
+    const G = 40;
+    soilShadow(ctx, -34, 34, G + 5, 3.8);
     const rnd = seeded(18);
     // ねもとの は（ロゼット。ふかい きれこみ）
     const leaves = [];
-    for (let i = 0; i < 9; i++) leaves.push({ a: (i / 9) * TAU + 0.2 + (rnd() - 0.5) * 0.3, len: 26 + rnd() * 7, w: 9.5 + rnd() * 3, seed: 700 + i });
+    for (let i = 0; i < 9; i++) leaves.push({ a: (i / 9) * TAU + 0.2 + (rnd() - 0.5) * 0.3, len: 30 + rnd() * 8, w: 11.5 + rnd() * 3, seed: 700 + i });
     leaves.sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
     const drawLeaf = (L) => {
-      const pts = tiltPts(place(dandelionLeaf(L.len, L.w, L.seed), 0, G, L.a), 0, G, 0.4);
-      shape(ctx, pts, Math.sin(L.a) < 0 ? '#4f8a3a' : lgrad(ctx, 0, G - 10, 0, G + 12, ['#78b04e', '#5a9a40']), '#2f5a26', 0.45);
-      stroke(ctx, tiltPts(place([[2, 0], [L.len * 0.5, 0], [L.len * 0.95, 0]], 0, G, L.a), 0, G, 0.4), 'rgba(226,240,196,0.7)', 0.6);
+      const pts = tiltPts(place(dandelionLeaf(L.len, L.w, L.seed), 0, G, L.a), 0, G, 0.42);
+      shape(ctx, pts, Math.sin(L.a) < 0 ? '#4f8a3a' : lgrad(ctx, 0, G - 10, 0, G + 14, ['#78b04e', '#5a9a40']), '#2f5a26', 0.45);
+      stroke(ctx, tiltPts(place([[2, 0], [L.len * 0.5, 0], [L.len * 0.95, 0]], 0, G, L.a), 0, G, 0.42), 'rgba(226,240,196,0.7)', 0.6);
     };
     for (const L of leaves) if (Math.sin(L.a) < 0.15) drawLeaf(L);
     const stemFill = ['#a9c878', '#7fa652'];
-    const B = stalk(ctx, [[-1, 8], [9, -6], [19, -20], [25, -34]], [1.7, 1.5, 1.2, 0.8], stemFill, '#48703a', 0.4, 24);
-    const S = stalk(ctx, [[0, G], [-2, 12], [1, -28], [3, -54]], [2.6, 2.2, 1.7, 1.1], stemFill, '#48703a', 0.45, 40);
-    // くきの は（小さく ほそい）
-    leaf(ctx, -1.6, 24, -2.25, 15, 4.2, { veins: 0, pos: 0.35 });
-    leaf(ctx, -0.4, 9.5, -0.2, 12, 3.6, { veins: 0, pos: 0.35 });
-    podsAlong(ctx, B.c, 0.32, 0.9, 6, 10, 5, 1.1, 0.72, 8);
-    podsAlong(ctx, S.c, 0.38, 0.93, 12, 13.5, 5.5, 1.32, 0.76, 7);
-    purseFlowers(ctx, 25.5, -37, 5, 2.9, 10);
-    purseFlowers(ctx, 3, -57, 6, 3.5, 9);
+    const B = stalk(ctx, [[-1, 12], [10, -2], [21, -14], [27, -26]], [2, 1.8, 1.4, 1], stemFill, '#48703a', 0.4, 24);
+    const S = stalk(ctx, [[0, G], [-2, 14], [1, -22], [3, -45]], [3.2, 2.7, 2.1, 1.4], stemFill, '#48703a', 0.45, 40);
+    // くきの は（小さく ほそい。つけねが くきを だく）
+    leaf(ctx, -1.8, 27, -2.3, 17, 5, { veins: 0, pos: 0.35 });
+    leaf(ctx, -0.2, 13, -0.15, 13, 4, { veins: 0, pos: 0.35 });
+    podsAlong(ctx, B.c, 0.3, 0.88, 6, 12, 6, 1.45, 0.9, 8);
+    podsAlong(ctx, S.c, 0.36, 0.92, 12, 16, 7, 1.75, 1.0, 7);
+    purseFlowers(ctx, 27.5, -30, 5, 3.4, 10);
+    purseFlowers(ctx, 3, -49, 6, 4.2, 9);
     for (const L of leaves) if (Math.sin(L.a) >= 0.15) drawLeaf(L);
   },
 };
@@ -389,8 +389,9 @@ function speedwellLeaf(len, w) {
     for (let k = 0; k < 4; k++) {
       const tv = 0.1 + k * 0.215;
       const tb = tv + 0.115;
-      out.push([len * tv, sg * (w / 2) * prof(tv) * 0.8, 1]);
-      out.push([len * tb, sg * (w / 2) * prof(tb) * 1.03]);
+      out.push([len * tv, sg * (w / 2) * prof(tv) * 0.84, 1]);
+      out.push([len * (tv + 0.05), sg * (w / 2) * prof(tv + 0.05) * 1.02]);
+      out.push([len * tb, sg * (w / 2) * prof(tb) * 1.04]);
     }
     return out;
   };
@@ -421,7 +422,7 @@ function veronica(ctx, x, y, r, rot) {
   for (const sg of [-1, 1]) {
     const [tip] = place([[sg * r * 0.42, -r * 0.2]], x, y, rot);
     stroke(ctx, [[x, y], tip], 'rgba(252,252,255,0.95)', 0.7);
-    disc(ctx, tip[0], tip[1], r * 0.09, '#2c2f6e');
+    disc(ctx, tip[0], tip[1], r * 0.07, '#34387a');
   }
   stroke(ctx, [[x, y], place([[0, r * 0.26]], x, y, rot)[0]], 'rgba(252,252,255,0.95)', 0.6);
 }
@@ -440,8 +441,9 @@ const speedwell = {
       const out = T(speedwellLeaf(len, w));
       const c = T([[len * 0.5, 0]])[0];
       for (const p of out) {
+        if (p.length > 2) continue; // 毛は ぎざぎざの 山の ところだけ（谷に 出すと とげに 見える）
         const d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1;
-        hairs.push([p, [p[0] + ((p[0] - c[0]) / d) * 1.3, p[1] + ((p[1] - c[1]) / d) * 1.3]]);
+        hairs.push([p, [p[0] + ((p[0] - c[0]) / d) * 0.9, p[1] + ((p[1] - c[1]) / d) * 0.9]]);
       }
       shape(ctx, out, far ? '#5e9644' : rgrad(ctx, x, y, len, ['#88bd5e', '#5f9c42']), '#2f5a26', 0.45);
       within(ctx, out, () => {
@@ -457,7 +459,7 @@ const speedwell = {
     stalk(ctx, [[50, G - 4], [55, 8], [57, -3]], [1.1, 0.9, 0.8], stemFill, '#5d7040', 0.35, 12);
     stalk(ctx, [[-62, G - 2], [-40, G + 1], [-14, G - 1], [12, G + 2], [38, G - 1], [60, G - 7]], [1.6, 2, 2, 2, 1.8, 1.2], stemFill, '#5d7040', 0.4, 40);
     for (const N of nodes) swLeaf(N.x + 1, N.y, PI / 2 - N.a, N.len * 0.96, N.w, false);
-    lines(ctx, hairs, 'rgba(96,128,70,0.7)', 0.25);
+    lines(ctx, hairs, 'rgba(96,128,70,0.6)', 0.22);
     // つぼみ（みどりの がくから あおい 先が のぞく）
     shape(ctx, [[55.2, -4], [55.6, -9.5], [57.4, -12.4], [59.2, -9.5], [59.4, -4]], '#5f9cea', 'rgba(44,84,170,0.75)', 0.4);
     for (const a of [-2.0, -1.57, -1.14]) leaf(ctx, 57.2, -2.4, a, 7, 2.8, { veins: 0, vein: null, fill: '#6fa44a', edge: '#2f5a26', edgeW: 0.35 });
@@ -475,10 +477,10 @@ function higanFlower(ctx, C, phi, s, seed) {
   for (const b0 of [-1.25, -0.76, -0.27, 0.27, 0.76, 1.25]) {
     const b = b0 + (q() - 0.5) * 0.14;
     const sg = b < 0 ? -1 : 1;
-    const p1 = along(m, phi + b * 0.5, 9.5 * s);
-    const p2 = along(p1, phi + b + sg * 0.7, 8.5 * s);
-    const p3 = along(p2, phi + b + sg * 1.8, 6.5 * s);
-    const p4 = along(p3, phi + b + sg * 2.7, 3.6 * s);
+    const p1 = along(m, phi + b * 0.45, 12 * s);
+    const p2 = along(p1, phi + b * 0.9 + sg * 0.45, 9 * s);
+    const p3 = along(p2, phi + b + sg * 1.25, 7 * s);
+    const p4 = along(p3, phi + b + sg * 2.1, 4.5 * s);
     const S = stalk(ctx, [m, p1, p2, p3, p4], [1.3, 3.1, 2.5, 3, 1.9, 0.7], ['#f04040', '#c8161e'], '#8e1018', 0.35, 14);
     stroke(ctx, S.c.slice(1, 12), 'rgba(255,156,146,0.55)', 0.4);
   }
@@ -563,17 +565,17 @@ const foxtail = {
     const stemFill = ['#b9cf84', '#8fae5c'];
     const stem = (pts) => stalk(ctx, pts, [2, 1.8, 1.5, 1.2], stemFill, '#55783a', 0.4, 30);
     // ねもとの は
-    blade(ctx, -1, G, -2.55, 30, 4.4, 0.36);
-    blade(ctx, 2, G, -0.5, 32, 4.6, 0.32);
+    blade(ctx, -1, G, -2.6, 36, 3.6, 0.34);
+    blade(ctx, 2, G, -0.45, 38, 3.8, 0.3);
     // くきと は（3本）
-    blade(ctx, -17, -6, -0.95, 27, 4.2, 0.36);
+    blade(ctx, -17, -6, -0.9, 32, 3.4, 0.36);
     stem([[-2, G], [-9, 22], [-18, -10], [-22, -26]]);
-    blade(ctx, -9, 22, -2.45, 34, 4.8, 0.3);
-    blade(ctx, 6, -10, -2.3, 24, 4, 0.34);
+    blade(ctx, -9, 22, -2.5, 42, 3.8, 0.28);
+    blade(ctx, 6, -10, -2.35, 28, 3.2, 0.34);
     stem([[1, G], [3, 16], [7, -18], [8, -30]]);
-    blade(ctx, 3, 16, -0.75, 36, 4.8, 0.3);
+    blade(ctx, 3, 16, -0.7, 42, 3.8, 0.28);
     stem([[3, G], [15, 26], [28, 4], [33, -6]]);
-    blade(ctx, 15, 26, -0.35, 32, 4.6, 0.3);
+    blade(ctx, 15, 26, -0.3, 38, 3.6, 0.28);
     foxtailSpike(ctx, [[-22, -26], [-25, -40], [-31, -51], [-40, -56]], 1);
     foxtailSpike(ctx, [[8, -30], [10, -44], [15, -54], [23, -58]], 2);
     foxtailSpike(ctx, [[33, -6], [38, -19], [45, -27], [53, -29]], 3);
@@ -608,8 +610,21 @@ function plume(ctx, axis, L, seed) {
   lines(ctx, hairs, 'rgba(170,144,98,0.6)', 0.28);
 }
 
-// ススキの は: [まうえから の かたむき, 長さ]。たれぐあいは かたむきで きまる
-const SUSUKI_LEAVES = [[-0.85, 66], [-0.7, 78], [-0.55, 70], [-0.42, 88], [-0.3, 80], [-0.18, 92], [-0.06, 84], [0.05, 90], [0.16, 86], [0.28, 82], [0.4, 90], [0.52, 74], [0.66, 80], [0.8, 68]];
+// ススキの は: [まうえから の かたむき, 長さ]。ねもとは 立ち、先へ いくほど 外へ たおれて 弓なりに たれる
+const SUSUKI_LEAVES = [[-1, 76], [-0.82, 92], [-0.66, 80], [-0.5, 100], [-0.36, 88], [-0.22, 104], [-0.1, 92], [0.08, 100], [0.2, 94], [0.34, 86], [0.48, 102], [0.62, 84], [0.8, 92], [0.98, 74]];
+function susukiLeaf(i, G) {
+  const [d, len] = SUSUKI_LEAVES[i];
+  const sg = d < 0 ? -1 : 1;
+  const pts = [[(i - 6.5) * 0.8, G]];
+  const turn = 1.0 + Math.abs(d) * 0.9;
+  for (let k = 1; k <= 8; k++) {
+    const t = (k - 0.5) / 8;
+    const a = -PI / 2 + d * 0.55 + sg * turn * t ** 1.7;
+    const q = pts[pts.length - 1];
+    pts.push([q[0] + (Math.cos(a) * len) / 8, q[1] + (Math.sin(a) * len) / 8]);
+  }
+  return pts;
+}
 
 const pampasGrass = {
   group: 'fieldGrass', level: 2, similar: ['foxtail', 'rice'],
@@ -618,8 +633,8 @@ const pampasGrass = {
     const G = 54;
     soilShadow(ctx, -20, 24, G + 2, 3);
     const leafOf = (i) => {
-      const [d, len] = SUSUKI_LEAVES[i];
-      blade(ctx, (i - 6.5) * 0.8, G, -PI / 2 + d, len, 4.8, 0.12 + Math.abs(d) * 0.22, { fill: ['#88b45c', '#5c8e3e'], edge: '#35602a', mid: 'rgba(246,250,238,0.96)', midW: 1.05, n: 26 });
+      const S = stalk(ctx, susukiLeaf(i, G), [2.6, 3.8, 4, 3.8, 3.2, 2.2, 0.4], ['#88b45c', '#5c8e3e'], '#35602a', 0.4, 30);
+      stroke(ctx, S.c.slice(0, 28), 'rgba(246,250,238,0.96)', 0.95);
     };
     for (let i = 0; i < 14; i += 2) leafOf(i);
     const culm = (pts) => stalk(ctx, pts, [2.5, 2.1, 1.7], ['#d8d19a', '#b4aa70'], '#7c7444', 0.4, 20);
@@ -648,7 +663,7 @@ export const SPECIES = {
 export const MARK_POINTS = {
   dandelion: [[-17, -25], [-17, -6], [-38, 40], [27, -41]],
   whiteClover: [[-18, -34], [6, -13], [-27, 30]],
-  horsetail: [[-13, -34], [-14, 10], [41, -12]],
+  horsetail: [[-13, -34], [-14, 10], [45, -12]],
   shepherdsPurse: [[-14, -8], [3, -57], [-20, 46]],
   speedwell: [[-38, -23], [0, -19], [10, 34]],
   spiderLily: [[-16, -22], [-36, -32], [0, 20]],
