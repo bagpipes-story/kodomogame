@@ -1,6 +1,7 @@
 // catalog/fresh.js — たんすい（川・池）の ずかん画（v0.23.0。別冊05 §3）。30種＝バランスゲームと 同じ ID（ずかんの 記録を 消さない ため）。
 // むずかしい・おとなの なまえあてと その ずかんで 使う。かんたん・ふつうは いままでの つみきの 絵。
 // この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は fresh2.js〜fresh4.js。
+// v0.28.0 で 足した 20種（ずかん画 だけ。つみきには ない）は fresh5.js（にほんの かわ・いけの さかな 9）と fresh6.js（せかいの さかな 7・エビ・むし 4）。
 // きまり（ほかの なかまと 同じ）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイントを 先に 決めて その とおりに 描く
 // - さかなは 真横から（左むき）で ひれを 広げる。描き方は うみの さかな（sea.js の fish）と 同じ 部品を 使う
@@ -14,13 +15,17 @@ export const GROUPS = [
   'goby', 'sculpin', 'eel', 'lamprey', 'arowana',
   'salamander', 'newt', 'frog', 'turtle',
   'crab', 'clam', 'waterInsect',
+  // v0.28.0 で 足した 見出し
+  'smelt', 'sunfish', 'snakehead', 'characin', 'electricEel', 'livebearer', 'cichlid', 'gar', 'waterFlea',
 ];
 export const ORDERS = [
-  { key: 'trout', groups: ['salmon', 'ayu'] },
+  { key: 'trout', groups: ['salmon', 'ayu', 'smelt'] },
   { key: 'carp', groups: ['carp', 'loach', 'catfish', 'medaka'] },
-  { key: 'otherFish', groups: ['goby', 'sculpin', 'eel', 'lamprey', 'arowana'] },
+  { key: 'otherFish', groups: ['goby', 'sculpin', 'eel', 'lamprey', 'sunfish', 'snakehead'] },
+  // v0.28.0: せかいの さかな（アロワナの なかまも ここへ うつした）
+  { key: 'world', groups: ['arowana', 'characin', 'electricEel', 'livebearer', 'cichlid', 'gar'] },
   { key: 'amphibian', groups: ['salamander', 'newt', 'frog', 'turtle'] },
-  { key: 'small', groups: ['crab', 'clam', 'waterInsect'] },
+  { key: 'small', groups: ['crab', 'clam', 'waterInsect', 'waterFlea'] },
 ];
 
 export const SPECIES = {};

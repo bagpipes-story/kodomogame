@@ -23,8 +23,8 @@ const LOADERS = {
     import('./catalog/bird5.js'), import('./catalog/bird6.js'),
     import('./catalog/bird7.js'), import('./catalog/bird8.js'), import('./catalog/bird9.js'), import('./catalog/bird10.js'), import('../i18n/zukan/bird.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
-  // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）
-  fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('../i18n/zukan/fresh.js')])
+  // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）、fresh5・fresh6.js = v0.28.0 で 足した 20種
+  fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('./catalog/fresh5.js'), import('./catalog/fresh6.js'), import('../i18n/zukan/fresh.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
   // しんかい（v0.24.0）: deep.js = なかまと タブ、deep2〜deep4.js = 絵（30種）
   deep: () => Promise.all([import('./catalog/deep.js'), import('./catalog/deep2.js'), import('./catalog/deep3.js'), import('./catalog/deep4.js'), import('../i18n/zukan/deep.js')])

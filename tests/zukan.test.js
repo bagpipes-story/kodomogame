@@ -50,6 +50,8 @@ import * as freshCatalog1 from '../js/zukan/catalog/fresh.js';
 import * as freshCatalog2 from '../js/zukan/catalog/fresh2.js';
 import * as freshCatalog3 from '../js/zukan/catalog/fresh3.js';
 import * as freshCatalog4 from '../js/zukan/catalog/fresh4.js';
+import * as freshCatalog5 from '../js/zukan/catalog/fresh5.js';
+import * as freshCatalog6 from '../js/zukan/catalog/fresh6.js';
 import { ZUKAN_TEXT as freshText } from '../js/i18n/zukan/fresh.js';
 import * as deepCatalog1 from '../js/zukan/catalog/deep.js';
 import * as deepCatalog2 from '../js/zukan/catalog/deep2.js';
@@ -250,16 +252,16 @@ assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('greyHeron'), 'ペ�
 assert.ok(hasZukanArt('fresh'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['fresh', freshCatalog1], ['fresh2', freshCatalog2], ['fresh3', freshCatalog3], ['fresh4', freshCatalog4]]) {
+  for (const [file, cat] of [['fresh', freshCatalog1], ['fresh2', freshCatalog2], ['fresh3', freshCatalog3], ['fresh4', freshCatalog4], ['fresh5', freshCatalog5], ['fresh6', freshCatalog6]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4);
+const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4, freshCatalog5, freshCatalog6);
 const nFresh = checkSet('fresh', freshCatalog, freshText);
-assert.strictEqual(nFresh, 30);
+assert.strictEqual(nFresh, 50); // v0.28.0 で 50種（足した 20種は ずかん画 だけ）
 for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // しんかい（v0.24.0）: 30種（バランスゲームと 同じ ID）。deep.js は なかまと タブ、絵は deep2〜deep4.js
