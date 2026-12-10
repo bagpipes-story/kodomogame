@@ -345,33 +345,43 @@ const osmanthus = {
 // ---------- スギ ----------
 // は: はりの ような みじかい はが、えだを ぐるりと かこんで つく（なわの ような ふさ）。先は 内がわへ まがる。
 // み: まるくて、うろこの 先に とげ。おばな: えだの 先に だ円の 小さな つぶが かたまる（きいろっぽい ちゃいろ）
-function cedarSpray(q, axis, far, near, core, k = 1) {
+// v0.27.2: 前は はを 線で 描き、まんなかに うすい じくの 線が 見えて いて、シダや イチイの ひらたい はに 見えた（開発者の 指摘）。
+// スギの はは 太く みじかい かま形の はりで、えだを ぐるりと とりまき、先へ むかって ななめに つき、先が 内へ まがる。
+// じくは はに かくれて 見えない。1本ずつ ぬった 形（むこうがわ・手前がわ・まんなかの 3れつ）を 先から つけねへ かさねる
+function cedarSpray(q, axis, far, near, top, k = 1) {
   let total = 0;
   for (let i = 1; i < axis.length; i++) total += Math.hypot(axis[i][0] - axis[i - 1][0], axis[i][1] - axis[i - 1][1]);
-  const n = Math.max(6, Math.round(total / 2.5));
+  const n = Math.max(6, Math.round(total / 3.1)); // はりの 1本 1本が 見える 間かく
   const c = resample(axis, n);
-  core.push(c);
-  for (let i = 0; i < n; i++) {
+  // はり 1本: つけね b から ang の むきへ 長さ L。先が turn だけ まがる。hw = つけねの はんぶんの 太さ
+  const needle = (b, ang, L, turn, hw) => {
+    const m = along(b, ang, L * 0.55);
+    const tip = along(m, ang + turn, L * 0.5);
+    const nx = -Math.sin(ang) * hw;
+    const ny = Math.cos(ang) * hw;
+    const mx = -Math.sin(ang + turn * 0.5) * hw * 0.78;
+    const my = Math.cos(ang + turn * 0.5) * hw * 0.78;
+    return [[b[0] + nx, b[1] + ny], [m[0] + mx, m[1] + my], [tip[0], tip[1], 1], [m[0] - mx, m[1] - my], [b[0] - nx, b[1] - ny]];
+  };
+  // 先から つけねへ（つけねがわの はが、先がわの はの ねもとを かくす）
+  for (let i = n - 1; i >= 0; i--) {
     const a = c[Math.max(0, i - 1)];
     const b = c[Math.min(n - 1, i + 1)];
     const ta = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const f = (1 - 0.42 * (i / (n - 1))) * k;
+    const f = (1 - 0.34 * (i / (n - 1))) * k; // 先ほど はが みじかい
     for (const sg of [-1, 1]) {
-      const ang = ta + sg * (0.78 + q() * 0.22);
-      const L = (7.6 + q() * 1.6) * f;
-      const base = [c[i][0] - Math.sin(ta) * sg * 1.1, c[i][1] + Math.cos(ta) * sg * 1.1];
-      const mid = along(base, ang, L * 0.55);
-      far.push([base, mid, along(mid, ang - sg * 0.6, L * 0.5)]);
+      const base = [c[i][0] - Math.sin(ta) * sg * 0.9, c[i][1] + Math.cos(ta) * sg * 0.9];
+      const ang = ta + sg * (0.74 + q() * 0.3);
+      (sg < 0 ? far : near).push(needle(base, ang, (8.6 + q() * 2.4) * f, -sg * (0.5 + q() * 0.25), 1.4 * f));
     }
-    const ang = ta + (q() - 0.5) * 0.5;
-    const L = (6.4 + q() * 1.4) * f;
-    const mid = along(c[i], ang, L * 0.55);
-    near.push([c[i], mid, along(mid, ang + (q() - 0.5) * 0.5, L * 0.45)]);
+    // まんなかの れつ（こちらへ むく は）: 左右へ ふって、まんなかに 1本の すじが できない ように する
+    const side = i % 2 ? 1 : -1;
+    top.push(needle([c[i][0] - Math.sin(ta) * side * 0.5, c[i][1] + Math.cos(ta) * side * 0.5], ta + side * (0.22 + q() * 0.3), (7 + q() * 2) * f, -side * (0.2 + q() * 0.2), 1.3 * f));
   }
-  // 先の とがった たば
+  // 先の とがった め
   const e = c[n - 1];
   const ta = Math.atan2(e[1] - c[n - 2][1], e[0] - c[n - 2][0]);
-  for (const g of [-0.3, 0, 0.3]) near.push([e, along(e, ta + g, 5.4 * k)]);
+  for (const g of [-0.34, 0.34, 0]) top.push(needle(e, ta + g, 5.6 * k, -g * 0.6, 0.9 * k));
 }
 
 function cedarCone(ctx, x, y, r, seed) {
@@ -416,7 +426,7 @@ const cedar = {
     const q = seeded(64);
     const far = [];
     const near = [];
-    const core = [];
+    const top = [];
     // えだ（右 → 左）と、たがいちがいに 出る 小えだ
     const main = [[40, 22], [10, 10], [-24, 0], [-56, -6], [-76, -6]];
     const sprays = [
@@ -428,16 +438,15 @@ const cedar = {
       [[44, 24], [34, 2], [30, -22], [32, -40]],
       [[36, 20], [28, 38], [14, 50], [2, 54]],
     ];
-    for (const s of sprays) cedarSpray(q, s, far, near, core, s === main ? 1.08 : 1);
-    lines(ctx, far, '#2a5a30', 1.9);
-    lines(ctx, far, '#3f7a3c', 1.1);
-    // しんの じく（はの すきまに 見える）
-    lines(ctx, core, '#3c6e36', 3.4);
+    for (const s of sprays) cedarSpray(q, s, far, near, top, s === main ? 1.08 : 1);
+    multi(ctx, far, '#2c6434', '#173c20', 0.3);
     // ふとい えだ（ちゃいろ。右はし）
     stalk(ctx, [[78, 34], [62, 30], [44, 24], [30, 18]], [6, 5.4, 4.6, 3.6], ['#a07a52', '#6a4a30'], '#33210f', 0.5, 14);
-    lines(ctx, near, '#2f6634', 1.8);
-    lines(ctx, near, '#5c9c4c', 0.95);
-    lines(ctx, near.map((s) => s.map(([x, y]) => [x - 0.3, y - 0.3])), 'rgba(190,226,160,0.4)', 0.35);
+    multi(ctx, near, '#37803e', '#17401f', 0.35);
+    multi(ctx, top, '#4a9648', '#1f4c26', 0.35);
+    // はりの せの あかるい すじ（まるみ）
+    lines(ctx, top.map((p) => [[(p[0][0] + p[4][0]) / 2, (p[0][1] + p[4][1]) / 2], [(p[1][0] + p[3][0]) / 2, (p[1][1] + p[3][1]) / 2]]), 'rgba(196,230,166,0.4)', 0.4);
+    lines(ctx, near.map((p) => [[(p[0][0] + p[4][0]) / 2, (p[0][1] + p[4][1]) / 2], [(p[1][0] + p[3][0]) / 2, (p[1][1] + p[3][1]) / 2]]), 'rgba(170,214,150,0.3)', 0.35);
     // み（まるく、うろこの 先に とげ）: みじかい えで えだに つく
     for (const [x, y, r, fx, fy, sd] of [[56, 46, 10.5, 50, 28, 1], [70, 12, 9.5, 62, 28, 2], [36, 48, 8.6, 42, 26, 3]]) {
       stroke(ctx, [[fx, fy], [(fx + x) / 2 + 1, (fy + y) / 2], [x, y]], '#6a4a30', 2.2);

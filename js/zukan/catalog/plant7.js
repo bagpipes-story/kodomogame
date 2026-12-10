@@ -481,58 +481,75 @@ const easterLily = {
 // ひくく しげる。花は ちぢれた オレンジの 花びらが ぎっしり かさなった まるい たま（つけねは 赤茶色）。
 // 花の 下に ふくらんだ みどりの つつ（たての すじ）。はは こまかく わかれ、ほそい 片の ふちが ぎざぎざ
 function ruffledPetal(len, w, seed) {
+  // v0.27.2: ふちは とがった ぎざぎざでは なく、まるい なみ（ちぢれ）。なみの 数・ふかさを 花びらごとに かえる
   const q = seeded(seed);
   const h = w / 2;
-  const up = [[0, -h * 0.16], [len * 0.4, -h * 0.6], [len * 0.72, -h]];
+  const up = [[0, -h * 0.14], [len * 0.38, -h * 0.56], [len * 0.7, -h * 0.98]];
   const rim = [];
-  const n = 4;
+  const n = 3 + Math.floor(q() * 2);
   for (let i = 0; i <= n; i++) {
     const v = -1 + (2 * i) / n;
-    const arc = len * (0.86 + 0.14 * Math.cos((v * PI) / 2.2));
-    rim.push([arc * (0.98 + q() * 0.05), v * h * 0.96]);
-    if (i < n) rim.push([len * (0.84 + 0.1 * Math.cos(((v + 1 / n) * PI) / 2.2)) * (0.9 + q() * 0.04), (v + 1 / n) * h * 0.96, 1]);
+    const arc = len * (0.88 + 0.12 * Math.cos((v * PI) / 2.2));
+    rim.push([arc * (0.97 + q() * 0.06), v * h * 0.96]);
+    if (i < n) rim.push([len * (0.87 + 0.1 * Math.cos(((v + 1 / n) * PI) / 2.2)) * (0.93 + q() * 0.04), (v + 1 / n) * h * 0.96]);
   }
   return [...up, ...rim, ...up.map(([x, y]) => [x, -y]).reverse()];
 }
 function marigoldHead(ctx, cx, cy, R, seed) {
   const q = seeded(seed);
-  const edge = 'rgba(150,62,8,0.85)';
-  // 花の 下の つつ（ふくらんだ みどり。たての すじ）
-  const tb = cy + R * 0.4;
-  const tube = [[cx - R * 0.36, tb], [cx - R * 0.4, tb + R * 0.3], [cx - R * 0.3, tb + R * 0.54], [cx - R * 0.12, tb + R * 0.64], [cx + R * 0.12, tb + R * 0.64], [cx + R * 0.3, tb + R * 0.54], [cx + R * 0.4, tb + R * 0.3], [cx + R * 0.36, tb]];
-  shape(ctx, tube, lgrad(ctx, cx - R * 0.4, 0, cx + R * 0.4, 0, ['#8ec062', '#62a046', '#467e36']), '#2a5424', 0.45);
-  lines(ctx, [-0.24, -0.08, 0.08, 0.24].map((u) => [[cx + u * R, tb + R * 0.14], [cx + u * R * 0.8, tb + R * 0.56]]), 'rgba(36,74,30,0.5)', 0.4);
-  // 花びらの わ（外 → 内。内ほど 上へ ずらして まるい 山に）: [長さ, はば, まい数, むき, つぶれ, 上への ずれ]
+  const edge = 'rgba(176,84,10,0.7)';
+  // 花の 下の つつ（みどりの 片が くっついた ほそながい つつ。先に 小さな とがり、たての すじ。つけねの くきは すこし ふとい）
+  // v0.27.2: 前は みじかく ひらたい おわんで、花が カップケーキの ように 見えた
+  const tb = cy + R * 0.26;
+  const X = (u) => cx + u * R;
+  const Y = (v) => tb + v * R;
+  const tube = [[X(-0.3), Y(0), 1], [X(-0.33), Y(0.3)], [X(-0.3), Y(0.62)], [X(-0.2), Y(0.84)], [X(-0.1), Y(0.92)], [X(0.1), Y(0.92)], [X(0.2), Y(0.84)], [X(0.3), Y(0.62)], [X(0.33), Y(0.3)], [X(0.3), Y(0), 1]];
+  shape(ctx, tube, lgrad(ctx, X(-0.33), 0, X(0.33), 0, ['#8ec062', '#62a046', '#3f7632']), '#2a5424', 0.45);
+  lines(ctx, [-0.2, -0.07, 0.07, 0.2].map((u) => [[X(u), Y(0.06)], [X(u * 0.8), Y(0.8)]]), 'rgba(36,74,30,0.5)', 0.4);
+  // 花びら: 外の わ（下へ たれる）→ 内の わ（上へ つみあがって まるい 山に なる）。
+  // 1まいごとに 長さ・むき・はばを ばらつかせ、つけねを こく・ふちを あかるく ぬる（わごとに 同じ 色の おびに しない）
+  // [長さ, はば, まい数, むき, つぶれ, 上への ずれ]
   const rings = [
-    [1, 0.74, 10, 0.1, 0.6, 0],
-    [0.84, 0.66, 9, 0.45, 0.6, 0.14],
-    [0.68, 0.58, 8, 0.2, 0.62, 0.27],
-    [0.52, 0.5, 7, 0.6, 0.64, 0.38],
-    [0.36, 0.4, 6, 0.3, 0.68, 0.47],
-    [0.2, 0.3, 5, 0.1, 0.72, 0.54],
+    [1, 0.62, 13, 0.1, 0.5, -0.06],
+    [0.9, 0.6, 12, 0.36, 0.54, 0.08],
+    [0.76, 0.56, 11, 0.2, 0.58, 0.22],
+    [0.62, 0.52, 9, 0.5, 0.62, 0.34],
+    [0.47, 0.46, 8, 0.3, 0.68, 0.45],
+    [0.32, 0.4, 6, 0.1, 0.74, 0.54],
+    [0.18, 0.3, 4, 0.6, 0.8, 0.6],
   ];
   rings.forEach(([l, w, n, rot, sq, up], k) => {
     const y0 = cy - up * R;
-    const ring = ringOf(cx, y0, n, (i) => ruffledPetal(R * l * (0.94 + q() * 0.12), R * w, seed * 17 + k * 5 + i), { rot, squash: sq, r0: R * 0.02, jit: () => (q() - 0.5) * 0.16 });
-    // つけねは 赤茶色、先は オレンジ〜きいろがかった オレンジ
-    const fill = rgrad(ctx, cx, y0, R * l * 1.02, ['#a83a12', '#c9521a', '#f08618', '#f8a224', '#fbb436']);
-    for (const p of ring) shape(ctx, p.pts, fill, edge, 0.4);
+    const lens = [];
+    const ring = ringOf(cx, y0, n, (i) => {
+      lens[i] = R * l * (0.86 + q() * 0.24);
+      return ruffledPetal(lens[i], R * w * (0.88 + q() * 0.26), seed * 17 + k * 5 + i);
+    }, { rot, squash: sq, r0: R * 0.02, jit: () => (q() - 0.5) * 0.34 });
+    for (const p of ring) {
+      const L = lens[p.i];
+      const tx = cx + Math.cos(p.a) * L;
+      const ty = y0 + Math.sin(p.a) * L * sq;
+      shape(ctx, p.pts, lgrad(ctx, cx, y0, tx, ty, ['#a83c0a', '#d2560c', '#ea7410', '#f58a14', '#fba42a']), edge, 0.35);
+      // 花びらの まんなかの あさい しわ
+      stroke(ctx, [[cx + (tx - cx) * 0.35, y0 + (ty - y0) * 0.35], [cx + (tx - cx) * 0.8, y0 + (ty - y0) * 0.8]], 'rgba(190,96,12,0.35)', 0.35);
+    }
   });
 }
 // こまかく わかれた は（まんなかの じくの 左右に ほそい 片が ならぶ）
 function pinnateLeaf(ctx, root, ang, L, pairs, flip = 1, far = false) {
-  const fill = far ? '#457e36' : '#62a044'; // 片が 多いので 1色で ぬる（片ごとに グラデーションを 作ると おそい）
+  // v0.27.2: 片を ほそく・多く・先むきに、色を こく（前は 片が 大きく まばらで、シダや ナナカマドの はに 見えた）
+  const fill = far ? '#2f6a34' : '#3f8a3e'; // 片が 多いので 1色で ぬる（片ごとに グラデーションを 作ると おそい）
   const tip = along(root, ang, L * 0.76);
   stroke(ctx, [root, along(root, ang + flip * 0.06, L * 0.4), tip], '#3a6a2c', 1.3);
   stroke(ctx, [root, along(root, ang + flip * 0.06, L * 0.4), tip], '#7aa650', 0.7);
-  const o = { teeth: 4, depth: 0.22, pos: 0.5, veins: 0, fill, edge: '#2a5424', edgeW: 0.4, vein: 'rgba(222,240,196,0.5)', veinW: 0.4 };
+  const o = { teeth: 5, depth: 0.2, pos: 0.45, veins: 0, fill, edge: '#1f4a22', edgeW: 0.35, vein: 'rgba(206,232,180,0.45)', veinW: 0.35 };
   for (let k = 0; k < pairs; k++) {
-    const t = 0.24 + (k / pairs) * 0.76;
+    const t = 0.2 + (k / pairs) * 0.8;
     const p = along(root, ang, L * 0.76 * t);
-    const len = L * (0.3 - 0.04 * Math.abs(k - (pairs - 1) / 2));
-    for (const sg of [-1, 1]) leaf(ctx, p[0], p[1], ang + sg * (0.95 - k * 0.07), len, L * 0.1, o);
+    const len = L * (0.3 - 0.035 * Math.abs(k - (pairs - 1) / 2));
+    for (const sg of [-1, 1]) leaf(ctx, p[0], p[1], ang + sg * (0.82 - k * 0.05), len * (0.94 + ((k * 7 + (sg > 0 ? 3 : 0)) % 5) * 0.03), L * 0.07, o);
   }
-  leaf(ctx, tip[0], tip[1], ang, L * 0.3, L * 0.11, o);
+  leaf(ctx, tip[0], tip[1], ang, L * 0.3, L * 0.075, o);
 }
 const marigold = {
   group: 'gardenAster', level: 2, similar: ['chrysanthemum', 'sunflower'],
@@ -543,18 +560,19 @@ const marigold = {
     const stemFill = ['#9cc272', '#62904a'];
     const stemEdge = '#34602c';
     // むこうの は
-    pinnateLeaf(ctx, [-2, 30], PI + 0.5, 38, 4, 1, true);
-    pinnateLeaf(ctx, [3, 18], -0.75, 36, 4, 1, true);
+    pinnateLeaf(ctx, [-2, 30], PI + 0.5, 38, 6, 1, true);
+    pinnateLeaf(ctx, [3, 18], -0.75, 36, 6, 1, true);
+    pinnateLeaf(ctx, [-6, 6], PI + 0.95, 30, 5, 1, true);
     // えだ（左の 花・右の 花・つぼみ）
     stalk(ctx, [[0, 26], [-8, 12], [-15, -2], [-18, -10]], [3.4, 3, 2.8, 3], stemFill, stemEdge, 0.45, 22);
     stalk(ctx, [[1, 34], [12, 20], [19, 6], [21, -3]], [3.2, 2.9, 2.7, 2.9], stemFill, stemEdge, 0.45, 22);
     stalk(ctx, [[-3, 16], [2, 4], [3, -8], [2, -14]], [2.4, 2.1, 1.9, 1.9], stemFill, stemEdge, 0.4, 18);
     stalk(ctx, [[0, G], [1, 40], [0, 26]], [4.6, 4.4, 4], stemFill, stemEdge, 0.5, 14);
     // 手前の は
-    pinnateLeaf(ctx, [1, 44], 0.12, 44, 5, 1);
-    pinnateLeaf(ctx, [0, 40], PI - 0.08, 46, 5, -1);
-    pinnateLeaf(ctx, [-9, 12], PI + 0.3, 36, 4, -1);
-    pinnateLeaf(ctx, [14, 18], -0.2, 36, 4, 1);
+    pinnateLeaf(ctx, [1, 44], 0.12, 44, 7, 1);
+    pinnateLeaf(ctx, [0, 40], PI - 0.08, 46, 7, -1);
+    pinnateLeaf(ctx, [-9, 12], PI + 0.3, 36, 6, -1);
+    pinnateLeaf(ctx, [14, 18], -0.2, 36, 6, 1);
     // つぼみ（みどりの つつの 先に オレンジが のぞく）
     const bx = 2, by = -14;
     shape(ctx, [[bx - 2.6, by - 8], [bx - 1, by - 11.4], [bx + 1.4, by - 11.8], [bx + 3, by - 8]], '#f08a18', 'rgba(150,62,8,0.85)', 0.35);
