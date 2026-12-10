@@ -150,7 +150,7 @@ function cloverLeaf(ctx, x, y, rot, size, squash, seed) {
     shape(ctx, out, rgrad(ctx, x, y, size * 1.1, ['#86bd5a', '#62a444', '#4f8f3a']), '#2f5a26', 0.5);
     within(ctx, out, () => {
       // しろい V の もよう
-      stroke(ctx, T([[len * 0.26, -w * 0.4], [len * 0.46, -w * 0.17], [len * 0.58, 0], [len * 0.46, w * 0.17], [len * 0.26, w * 0.4]]), 'rgba(236,247,222,0.9)', size * 0.075);
+      stroke(ctx, T([[len * 0.26, -w * 0.4], [len * 0.46, -w * 0.17], [len * 0.58, 0], [len * 0.46, w * 0.17], [len * 0.26, w * 0.4]]), 'rgba(206,232,186,0.85)', size * 0.11); // うすい みどりの ふとい おび（白い ほそい 線だと 矢じるしの 記号に 見えた）
       stroke(ctx, T([[0, 0], [len * 0.95, 0]]), 'rgba(40,90,30,0.4)', 0.4);
     });
   }
@@ -351,7 +351,7 @@ function purseFlowers(ctx, x, y, n, r, seed) {
 
 const shepherdsPurse = {
   group: 'mustard', level: 3, similar: ['speedwell'],
-  box: [-40, -60, 48, 58],
+  box: [-36, -58, 39, 55],
   draw(ctx) {
     const G = 40;
     soilShadow(ctx, -34, 34, G + 5, 3.8);
@@ -383,15 +383,16 @@ const shepherdsPurse = {
 // ---------- オオイヌノフグリ ----------
 // は: まるっこく、ふちに あらい まるい ぎざぎざ
 function speedwellLeaf(len, w) {
-  const prof = (t) => Math.sin(PI * t ** 0.8) ** 0.7;
+  // たまご形の りんかくに、まるい 山が 4つ ならぶ ぎざぎざ（谷だけ とがらせ、山は まるく）
+  const prof = (t) => Math.sin(PI * t ** 0.72) ** 0.62;
   const side = (sg) => {
     const out = [];
-    for (let k = 0; k < 4; k++) {
-      const tv = 0.1 + k * 0.215;
-      const tb = tv + 0.115;
-      out.push([len * tv, sg * (w / 2) * prof(tv) * 0.84, 1]);
-      out.push([len * (tv + 0.05), sg * (w / 2) * prof(tv + 0.05) * 1.02]);
-      out.push([len * tb, sg * (w / 2) * prof(tb) * 1.04]);
+    for (let i = 1; i < 20; i++) {
+      const t = 0.06 + (i / 20) * 0.9;
+      const ph = (t - 0.06) / 0.9 * 4; // 山 4つ
+      const valley = Math.abs(ph - Math.round(ph)) < 0.026 && ph > 0.5 && ph < 3.6;
+      const h = (w / 2) * prof(t) * (0.88 + 0.13 * Math.abs(Math.sin(PI * ph)));
+      out.push(valley ? [len * t, sg * h, 1] : [len * t, sg * h]);
     }
     return out;
   };
@@ -421,8 +422,8 @@ function veronica(ctx, x, y, r, rot) {
   disc(ctx, x, y, r * 0.07, '#c8d66a');
   for (const sg of [-1, 1]) {
     const [tip] = place([[sg * r * 0.42, -r * 0.2]], x, y, rot);
-    stroke(ctx, [[x, y], tip], 'rgba(252,252,255,0.95)', 0.7);
-    disc(ctx, tip[0], tip[1], r * 0.07, '#34387a');
+    stroke(ctx, [[x, y], tip], 'rgba(252,252,255,0.95)', 0.5);
+    disc(ctx, tip[0], tip[1], r * 0.042, '#6a72b8'); // 小さく うすく（こい 玉が 2つ ならぶと 目に 見えて、花が 顔に なる）
   }
   stroke(ctx, [[x, y], place([[0, r * 0.26]], x, y, rot)[0]], 'rgba(252,252,255,0.95)', 0.6);
 }
@@ -437,21 +438,21 @@ const speedwell = {
     const stemFill = ['#c2c890', '#98a868'];
     const hairs = [];
     const swLeaf = (x, y, a, len, w, far) => {
-      const T = (pts) => tiltPts(place(pts, x, y, a), x, y, 0.72);
+      const T = (pts) => tiltPts(place(pts, x, y, a), x, y, 0.82);
       const out = T(speedwellLeaf(len, w));
       const c = T([[len * 0.5, 0]])[0];
-      for (const p of out) {
-        if (p.length > 2) continue; // 毛は ぎざぎざの 山の ところだけ（谷に 出すと とげに 見える）
+      out.forEach((p, i) => {
+        if (p.length > 2 || i % 3) return; // 毛は まばらに、山の ところだけ（谷に 出すと とげに 見える）
         const d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1;
         hairs.push([p, [p[0] + ((p[0] - c[0]) / d) * 0.9, p[1] + ((p[1] - c[1]) / d) * 0.9]]);
-      }
+      });
       shape(ctx, out, far ? '#5e9644' : rgrad(ctx, x, y, len, ['#88bd5e', '#5f9c42']), '#2f5a26', 0.45);
       within(ctx, out, () => {
         stroke(ctx, T([[0, 0], [len * 0.95, 0]]), 'rgba(226,242,196,0.65)', 0.5);
         for (const t of [0.2, 0.42, 0.62]) for (const sg of [-1, 1]) stroke(ctx, T([[len * t, 0], [len * (t + 0.17), sg * w * 0.32]]), 'rgba(226,242,196,0.5)', 0.35);
       });
     };
-    const nodes = [-54, -34, -12, 10, 30, 50].map((x) => ({ x, y: G + (x === 50 ? -3 : 0), a: (rnd() - 0.5) * 0.7, len: 12.5 + rnd() * 2, w: 11.5 + rnd() * 2 }));
+    const nodes = [-54, -34, -12, 10, 30, 50].map((x) => ({ x, y: G + (x === 50 ? -3 : 0), a: 0.35 + (rnd() - 0.5) * 0.5, len: 14 + rnd() * 2, w: 11.5 + rnd() * 2 }));
     for (const N of nodes) swLeaf(N.x, N.y, -PI / 2 + N.a, N.len, N.w, true);
     // 花の え（はの つけねから 立ち上がる）: [ふしの x, 花の x, y, 大きさ, むき]
     const flowers = [[-34, -38, -15, 13, 0.15], [-12, 0, -19, 14, -0.1], [30, 37, -13, 13, 0.25]];
@@ -477,11 +478,11 @@ function higanFlower(ctx, C, phi, s, seed) {
   for (const b0 of [-1.25, -0.76, -0.27, 0.27, 0.76, 1.25]) {
     const b = b0 + (q() - 0.5) * 0.14;
     const sg = b < 0 ? -1 : 1;
-    const p1 = along(m, phi + b * 0.45, 12 * s);
-    const p2 = along(p1, phi + b * 0.9 + sg * 0.45, 9 * s);
-    const p3 = along(p2, phi + b + sg * 1.25, 7 * s);
-    const p4 = along(p3, phi + b + sg * 2.1, 4.5 * s);
-    const S = stalk(ctx, [m, p1, p2, p3, p4], [1.3, 3.1, 2.5, 3, 1.9, 0.7], ['#f04040', '#c8161e'], '#8e1018', 0.35, 14);
+    const p1 = along(m, phi + b * 0.5, 12 * s);
+    const p2 = along(p1, phi + b * 0.95 + sg * 0.3, 9 * s);
+    const p3 = along(p2, phi + b + sg * 0.95, 7 * s);
+    const p4 = along(p3, phi + b + sg * 1.6, 5 * s);
+    const S = stalk(ctx, [m, p1, p2, p3, p4], [1.2, 2.7, 2.2, 2.6, 1.7, 0.6], ['#f04040', '#c8161e'], '#8e1018', 0.35, 14);
     stroke(ctx, S.c.slice(1, 12), 'rgba(255,156,146,0.55)', 0.4);
   }
   for (let j = 0; j < 7; j++) {
@@ -496,7 +497,7 @@ function higanFlower(ctx, C, phi, s, seed) {
 
 const spiderLily = {
   group: 'fieldAmaryllis', level: 2, similar: ['narcissus'],
-  box: [-49, -64, 49, 58],
+  box: [-49, -67, 49, 58],
   draw(ctx) {
     const G = 52;
     soilShadow(ctx, -24, 18, G + 2, 2.8);
@@ -531,29 +532,29 @@ function foxtailSpike(ctx, spine, seed) {
     const b = c[Math.min(n - 1, i + 1)];
     const ta = Math.atan2(b[1] - a[1], b[0] - a[0]);
     const f = Math.sin(PI * (0.1 + 0.86 * (i / (n - 1)))) ** 0.6;
-    const hw = 3.1 * f;
+    const hw = 4.9 * f; // つぶの つつを 太く、毛を みじかく こまかく（前は ほそい しんに 長い 毛で、はねや シダの はに 見えた）
     for (const sg of [-1, 1]) {
       const base = [c[i][0] - Math.sin(ta) * sg * hw * 0.7, c[i][1] + Math.cos(ta) * sg * hw * 0.7];
-      for (let k = 0; k < 2; k++) back.push([base, along(base, ta + sg * (0.45 + q() * 0.6), (6 + q() * 4) * (0.6 + 0.4 * f))]);
+      for (let k = 0; k < 3; k++) back.push([base, along(base, ta + sg * (0.3 + q() * 0.55), (3.6 + q() * 2.8) * (0.6 + 0.4 * f))]);
       cells.push([c[i][0] - Math.sin(ta) * sg * hw * 0.55, c[i][1] + Math.cos(ta) * sg * hw * 0.55]);
     }
     cells.push(c[i]);
-    if (i % 2) front.push([c[i], along(c[i], ta + (q() - 0.5) * 0.9, 5 + q() * 3)]);
-    if (i === n - 1) for (const g of [-0.5, -0.25, 0, 0.25, 0.5]) back.push([c[i], along(c[i], ta + g, 6 + q() * 3)]);
+    if (i % 2) front.push([c[i], along(c[i], ta + (q() - 0.5) * 0.9, 3.4 + q() * 2.2)]);
+    if (i === n - 1) for (const g of [-0.5, -0.25, 0, 0.25, 0.5]) back.push([c[i], along(c[i], ta + g, 4.4 + q() * 2.4)]);
   }
-  lines(ctx, back, '#84a544', 0.4);
-  stalk(ctx, spine, [2.2, 6.2, 6.6, 6.2, 5, 2.4], ['#b4cf70', '#8fb04e'], '#5d7f35', 0.4, 26);
+  lines(ctx, back, '#8aab4a', 0.32);
+  stalk(ctx, spine, [3.4, 9.6, 10.4, 9.8, 8, 3.8], ['#b4cf70', '#8fb04e'], '#5d7f35', 0.4, 26);
   ctx.beginPath();
   for (const [x, y] of cells) {
-    ctx.moveTo(x + 1.1, y);
-    ctx.arc(x, y, 1.1, 0, TAU);
+    ctx.moveTo(x + 1.45, y);
+    ctx.arc(x, y, 1.45, 0, TAU);
   }
   ctx.fillStyle = '#c8de8e';
   ctx.fill();
   ctx.strokeStyle = 'rgba(84,118,48,0.7)';
   ctx.lineWidth = 0.3;
   ctx.stroke();
-  lines(ctx, front, 'rgba(112,146,58,0.9)', 0.36);
+  lines(ctx, front, 'rgba(112,146,58,0.85)', 0.3);
 }
 
 const foxtail = {
@@ -628,13 +629,13 @@ function susukiLeaf(i, G) {
 
 const pampasGrass = {
   group: 'fieldGrass', level: 2, similar: ['foxtail', 'rice'],
-  box: [-60, -69, 68, 60],
+  box: [-77, -70, 77, 61],
   draw(ctx) {
     const G = 54;
     soilShadow(ctx, -20, 24, G + 2, 3);
     const leafOf = (i) => {
-      const S = stalk(ctx, susukiLeaf(i, G), [2.6, 3.8, 4, 3.8, 3.2, 2.2, 0.4], ['#88b45c', '#5c8e3e'], '#35602a', 0.4, 30);
-      stroke(ctx, S.c.slice(0, 28), 'rgba(246,250,238,0.96)', 0.95);
+      const S = stalk(ctx, susukiLeaf(i, G), [2.6, 3.8, 4, 3.8, 3.2, 2, 0.2], ['#88b45c', '#5c8e3e'], '#35602a', 0.4, 30);
+      stroke(ctx, S.c.slice(0, 26), 'rgba(246,250,238,0.96)', 0.95);
     };
     for (let i = 0; i < 14; i += 2) leafOf(i);
     const culm = (pts) => stalk(ctx, pts, [2.5, 2.1, 1.7], ['#d8d19a', '#b4aa70'], '#7c7444', 0.4, 20);
@@ -668,6 +669,6 @@ export const MARK_POINTS = {
   speedwell: [[-38, -23], [0, -19], [10, 34]],
   spiderLily: [[-16, -22], [-36, -32], [0, 20]],
   foxtail: [[12, -47], [46, -27], [22, 8]],
-  pampasGrass: [[22, -56], [0, 40], [-29.5, 29.4]],
+  pampasGrass: [[26, -55], [0, 42], [-37, 15]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;

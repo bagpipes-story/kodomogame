@@ -467,11 +467,11 @@ const blackPine = {
     const sy = (f) => 11 + (-12 - 11) * f;
     const base = Math.atan2(-23, -50);
     const bundles = [];
-    const N = 26;
+    const N = 54; // v0.27.0 見なおし: 26たばでは はが まばらで、かれかけた えだに 見えた
     for (let i = 0; i < N; i++) {
       const f = 0.06 + (i / (N - 1)) * 0.94;
       const sideSign = i % 2 ? 1 : -1;
-      const off = sideSign * (1.45 - f * 1.05) * (0.75 + rnd() * 0.4) + (rnd() - 0.5) * 0.12;
+      const off = sideSign * (1.45 - f * 1.05) * (0.22 + rnd() * 0.95) + (rnd() - 0.5) * 0.12; // ひらきを ばらつかせて、えだの 先の まわりを うめる
       bundles.push([sx(f) + (rnd() - 0.5) * 1.5, sy(f) + (rnd() - 0.5) * 1.5, base + off, 40 + rnd() * 9, rnd()]);
     }
     const needle = (x, y, a, len, bend) => {
