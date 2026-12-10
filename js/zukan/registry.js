@@ -35,8 +35,8 @@ const LOADERS = {
   // はちゅうるい・りょうせいるい（v0.26.0。ずかんだけの なかま）: herp.js = なかまと タブ、herp2〜herp5.js = 絵（30種。トカゲ・ヤモリ／ヘビ／カメ・ワニ・イモリ・サンショウウオ／カエル）
   herp: () => Promise.all([import('./catalog/herp.js'), import('./catalog/herp2.js'), import('./catalog/herp3.js'), import('./catalog/herp4.js'), import('./catalog/herp5.js'), import('../i18n/zukan/herp.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
-  // しょくぶつ（v0.27.0。ずかんだけの なかま）: plant.js = なかま・タブと しょくぶつを 描く 部品、plant2〜plant5.js = 絵（30種。のはらの くさばな／かだん・にわの はな／き／はたけ・たんぼ）
-  plant: () => Promise.all([import('./catalog/plant.js'), import('./catalog/plant2.js'), import('./catalog/plant3.js'), import('./catalog/plant4.js'), import('./catalog/plant5.js'), import('../i18n/zukan/plant.js')])
+  // しょくぶつ（v0.27.0。ずかんだけの なかま）: plant.js = なかま・タブと しょくぶつを 描く 部品、plant2〜plant9.js = 絵（60種。のはらの くさばな／かだん・にわの はな／き／はたけ・たんぼ。plant6〜9 は v0.27.1 で 足した 30種）
+  plant: () => Promise.all([import('./catalog/plant.js'), import('./catalog/plant2.js'), import('./catalog/plant3.js'), import('./catalog/plant4.js'), import('./catalog/plant5.js'), import('./catalog/plant6.js'), import('./catalog/plant7.js'), import('./catalog/plant8.js'), import('./catalog/plant9.js'), import('../i18n/zukan/plant.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
 };
 

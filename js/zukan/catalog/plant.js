@@ -2,6 +2,7 @@
 // なまえあての かんたん〜おとなと その ずかんで 使う（かんたん＝level 1、ふつう・むずかしい＝level 2 まで、おとな＝ぜんぶ）。
 // この ファイルは なかま（GROUPS）・タブ（ORDERS）と、しょくぶつを 描く 共通の 部品（は・くき・花びら）。
 // 絵は plant2.js（のはらの くさばな）、plant3.js（かだん・にわの はな）、plant4.js（き）、plant5.js（はたけ・たんぼ）。
+// v0.27.1 で 足した 30種は plant6.js（のはら）、plant7.js（かだん・にわ）、plant8.js（き）、plant9.js（はたけ・たんぼ）。
 // きまり（ほかの なかまと 同じ ＋ しょくぶつ だけの こと）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイント（i18n/zukan/plant.js の marks）を 先に 決めて その とおりに 描く
 // - 図鑑の 標本画の ように 描く。くさは ねもとから 花までの 1かぶ（はえて いる すがた）、きは 花・は・実の ついた えだ 1本
@@ -20,12 +21,17 @@ export const GROUPS = [
   'lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam',
   'rose', 'camellia', 'ginkgo', 'maple', 'pine', 'beech',
   'cropRose', 'nightshade', 'cropGrass', 'cropBindweed',
+  // v0.27.1 で 足した 見出し
+  'fieldViolet', 'dayflower', 'dokudami',
+  'gardenRose', 'pink', 'asparagus', 'sage',
+  'azalea', 'treeLegume', 'olive', 'cypress', 'bamboo', 'persimmon',
+  'gourd', 'carrot', 'cropMustard', 'lotus',
 ];
 export const ORDERS = [
-  { key: 'field', groups: ['fieldAster', 'fieldLegume', 'horsetail', 'mustard', 'plantain', 'fieldAmaryllis', 'fieldGrass'] },
-  { key: 'garden', groups: ['lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam'] },
-  { key: 'tree', groups: ['rose', 'camellia', 'ginkgo', 'maple', 'pine', 'beech'] },
-  { key: 'crop', groups: ['cropRose', 'nightshade', 'cropGrass', 'cropBindweed'] },
+  { key: 'field', groups: ['fieldAster', 'fieldLegume', 'horsetail', 'mustard', 'plantain', 'fieldAmaryllis', 'fieldGrass', 'fieldViolet', 'dayflower', 'dokudami'] },
+  { key: 'garden', groups: ['lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam', 'gardenRose', 'pink', 'asparagus', 'sage'] },
+  { key: 'tree', groups: ['rose', 'camellia', 'ginkgo', 'maple', 'pine', 'beech', 'azalea', 'treeLegume', 'olive', 'cypress', 'bamboo', 'persimmon'] },
+  { key: 'crop', groups: ['cropRose', 'nightshade', 'cropGrass', 'cropBindweed', 'gourd', 'carrot', 'cropMustard', 'lotus'] },
 ];
 
 export const SPECIES = {};

@@ -73,6 +73,10 @@ import * as plantCatalog2 from '../js/zukan/catalog/plant2.js';
 import * as plantCatalog3 from '../js/zukan/catalog/plant3.js';
 import * as plantCatalog4 from '../js/zukan/catalog/plant4.js';
 import * as plantCatalog5 from '../js/zukan/catalog/plant5.js';
+import * as plantCatalog6 from '../js/zukan/catalog/plant6.js';
+import * as plantCatalog7 from '../js/zukan/catalog/plant7.js';
+import * as plantCatalog8 from '../js/zukan/catalog/plant8.js';
+import * as plantCatalog9 from '../js/zukan/catalog/plant9.js';
 import { ZUKAN_TEXT as plantText } from '../js/i18n/zukan/plant.js';
 import { ZUKAN_ONLY_SETS } from '../js/games/guess/game.js';
 
@@ -317,21 +321,21 @@ for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id
   for (const [id, info] of Object.entries(herpText.species)) assert.ok(!others.has(info.name), `herp: ${id}（${info.name}）は ほかの ずかんに いる`);
 }
 
-// しょくぶつ（v0.27.0）: ずかんだけの なかま 30種。plant.js は なかま・タブと 描く 部品、絵は plant2〜plant5.js
+// しょくぶつ（v0.27.0。v0.27.1 で 60種）: ずかんだけの なかま。plant.js は なかま・タブと 描く 部品、絵は plant2〜plant9.js
 assert.ok(hasZukanArt('plant'));
 assert.ok(!BLOCK_SETS.plant, 'しょくぶつは つみきに しない（ずかんだけ）');
 {
   const seen = new Set();
-  for (const [file, cat] of [['plant', plantCatalog1], ['plant2', plantCatalog2], ['plant3', plantCatalog3], ['plant4', plantCatalog4], ['plant5', plantCatalog5]]) {
+  for (const [file, cat] of [['plant', plantCatalog1], ['plant2', plantCatalog2], ['plant3', plantCatalog3], ['plant4', plantCatalog4], ['plant5', plantCatalog5], ['plant6', plantCatalog6], ['plant7', plantCatalog7], ['plant8', plantCatalog8], ['plant9', plantCatalog9]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const plantCatalog = mergeCatalogs(plantCatalog1, plantCatalog2, plantCatalog3, plantCatalog4, plantCatalog5);
+const plantCatalog = mergeCatalogs(plantCatalog1, plantCatalog2, plantCatalog3, plantCatalog4, plantCatalog5, plantCatalog6, plantCatalog7, plantCatalog8, plantCatalog9);
 const nPlant = checkSet('plant', plantCatalog, plantText);
-assert.strictEqual(nPlant, 30);
+assert.strictEqual(nPlant, 60); // v0.27.1 で 60種
 for (const id of Object.keys(plantText.species)) assert.ok(plantCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 {
   const levels = Object.values(plantCatalog.SPECIES).map((sp) => sp.level);
