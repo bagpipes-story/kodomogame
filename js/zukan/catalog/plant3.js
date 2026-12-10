@@ -4,7 +4,7 @@
 // 花の 色は いちばん よく 見る 色（チューリップ＝赤、アサガオ＝青むらさき、コスモス＝ピンク、パンジー＝むらさきと きいろ、アジサイ＝青）
 
 import { PI, shape, stroke, disc, within, trace, rgrad, lgrad, seeded, snake } from '../draw.js';
-import { TAU, place, tiltPts, leaf, leafPts, stalk, petalPts, soilShadow } from './plant.js';
+import { TAU, place, tiltPts, leaf, stalk, petalPts, soilShadow } from './plant.js';
 
 // ---------- この ファイルの 部品 ----------
 
@@ -259,6 +259,38 @@ const morningGlory = {
 // ---------- ヒマワリ ----------
 // 大きな 花（あたま）: まんなかは ちゃいろの 小さな 花の あつまり（たねが できる ところ。うずまきに ならぶ）、
 // まわりを きいろい 花びらが 2だんで かこむ。うしろに みどりの 片。くきは ふとく、毛が ある。はは ハート形で 大きい
+// ヒマワリの は: ハート形（つけねが まるく くぼみ、先が とがる）。ふちは あさい ぎざぎざ
+function heartLeaf(ctx, x, y, ang, len, w, flip, fill) {
+  const h = w / 2;
+  const prof = (t) => (t < 0.3 ? Math.sin((t / 0.3) * (PI / 2)) ** 0.5 : Math.cos(((t - 0.3) / 0.7) * (PI / 2)) ** 0.85);
+  const side = (sg) => {
+    const out = [[-len * 0.1, sg * h * 0.34], [-len * 0.09, sg * h * 0.7], [len * 0.02, sg * h * 0.92]];
+    const N = 11;
+    for (let k = 0; k < N; k++) {
+      const t0 = 0.1 + (k / N) * 0.84;
+      const t1 = t0 + 0.05;
+      out.push([len * t0, sg * h * prof(t0) * 0.94, 1]);
+      out.push([len * t1, sg * h * prof(t1) * 1.02, 1]);
+    }
+    return out;
+  };
+  const P = (pts) => place(pts, x, y, ang, 1, flip);
+  const out = P([[len * 0.05, 0, 1], ...side(-1), [len, 0, 1], ...side(1).reverse()]);
+  const [[ax, ay], [bx, by]] = P([[len * 0.4, -h], [len * 0.4, h]]);
+  shape(ctx, out, lgrad(ctx, ax, ay, bx, by, fill), '#2a5424', 0.5);
+  within(ctx, out, () => {
+    stroke(ctx, P([[len * 0.05, 0], [len * 0.5, 0], [len * 0.98, 0]]), 'rgba(214,236,180,0.6)', 0.8);
+    const v = [];
+    for (const sg of [-1, 1]) {
+      // つけねから 3本の 太い 脈が 手のひらの ように 出る ＋ 先の ほうの 脈
+      v.push(P([[len * 0.06, 0], [len * 0.12, sg * h * 0.5], [len * 0.2, sg * h * 0.9]]));
+      v.push(P([[len * 0.08, 0], [len * 0.3, sg * h * 0.42], [len * 0.5, sg * h * 0.74]]));
+      v.push(P([[len * 0.4, 0], [len * 0.55, sg * h * 0.28], [len * 0.7, sg * h * 0.46]]));
+      v.push(P([[len * 0.62, 0], [len * 0.73, sg * h * 0.16], [len * 0.84, sg * h * 0.26]]));
+    }
+    lines(ctx, v, 'rgba(214,236,180,0.45)', 0.5);
+  });
+}
 const sunflower = {
   group: 'gardenAster', level: 1, similar: ['cosmos', 'dandelion'],
   box: [-50, -70, 50, 62],
@@ -266,14 +298,14 @@ const sunflower = {
     const G = 58;
     soilShadow(ctx, -24, 24, G + 1, 3);
     const rnd = seeded(77);
-    const leafO = { pos: 0.3, teeth: 12, depth: 0.06, heart: 0.3, veins: 4, round: 0.8, fill: ['#74b04c', '#559640', '#3f7c34'], edge: '#2a5424', vein: 'rgba(214,236,180,0.5)', veinW: 0.7 };
+    const green = ['#74b04c', '#559640', '#3f7c34'];
     const petiole = (a, b) => {
       stroke(ctx, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1.2], b], '#3f7030', 2.6);
       stroke(ctx, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1.2], b], '#8fbc62', 1.5);
     };
     // むこうの は
     petiole([3, 47], [-5, 47]);
-    leaf(ctx, -5, 47, PI - 0.28, 26, 25, { ...leafO, fill: ['#5a9a40', '#4a8a3a', '#3a7430'] });
+    heartLeaf(ctx, -5, 47, PI - 0.28, 26, 23, 1, ['#5a9a40', '#4a8a3a', '#3a7430']);
     // くき（ふとい。毛が ある）
     const S = stalk(ctx, [[4, G], [5, 30], [3, 6], [-1, -10]], [7, 6.4, 5.8, 5.4], ['#a9cc7c', '#6f9e50'], '#3f6a30', 0.55, 28);
     const hair = [];
@@ -287,11 +319,11 @@ const sunflower = {
     lines(ctx, [S.c.slice(2, 26).map(([x, y]) => [x - 1.4, y])], 'rgba(235,250,205,0.4)', 0.9);
     // 手前の は 3まい
     petiole([5, 36], [14, 37]);
-    leaf(ctx, 14, 37, 0.42, 32, 31, leafO);
+    heartLeaf(ctx, 14, 37, 0.42, 32, 28, 1, green);
     petiole([2, 20], [-9, 18]);
-    leaf(ctx, -9, 18, PI - 0.3, 36, 35, { ...leafO, flip: -1 });
+    heartLeaf(ctx, -9, 18, PI - 0.3, 36, 32, -1, green);
     petiole([4, 8], [14, 3]);
-    leaf(ctx, 14, 3, 0.16, 34, 32, leafO);
+    heartLeaf(ctx, 14, 3, 0.16, 34, 30, 1, green);
 
     // ---- 花（正面 すこし 左むき: よこに すこし つぶす）
     const cx = -4, cy = -36, R = 17.5;
@@ -337,7 +369,6 @@ const sunflower = {
     spots(ctx, dark, 0.5, 'rgba(34,18,8,0.75)');
     spots(ctx, lite, 0.5, 'rgba(150,100,44,0.7)');
     spots(ctx, gold, 0.6, '#d8962c');
-    void leafPts;
   },
 };
 
@@ -379,13 +410,14 @@ function featherLeaf(x, y, ang, len, seed) {
   for (let k = 1; k <= 4; k++) {
     const t = k / 5 + (q() - 0.5) * 0.04;
     for (const sg of [-1, 1]) {
-      const l = len * (0.32 - k * 0.035) * (0.85 + q() * 0.3);
-      const a = sg * (0.62 + q() * 0.2);
+      const l = len * (0.44 - k * 0.055) * (0.85 + q() * 0.3);
+      const a = sg * (0.5 + q() * 0.18);
       const bx = len * t, ex = bx + Math.cos(a) * l, ey = Math.sin(a) * l;
       segs.push([[bx, 0], [ex, ey]]);
       // 片の とちゅうから もう 1本
       const mx = bx + Math.cos(a) * l * 0.5, my = Math.sin(a) * l * 0.5;
-      segs.push([[mx, my], [mx + l * 0.42, my + sg * l * 0.08]]);
+      segs.push([[mx, my], [mx + l * 0.5, my + sg * l * 0.06]]);
+      if (k < 3) segs.push([[bx + Math.cos(a) * l * 0.25, Math.sin(a) * l * 0.25], [bx + Math.cos(a) * l * 0.25 + l * 0.1, Math.sin(a) * l * 0.25 + sg * l * 0.36]]);
     }
   }
   return segs.map((s) => place(s, x, y, ang));
@@ -405,8 +437,8 @@ const cosmos = {
       ...featherLeaf(-6, 8, PI + 0.42, 18, 15), ...featherLeaf(13, 4, 0.5, 22, 16), ...featherLeaf(12, 4, -1.0, 15, 17),
       ...featherLeaf(-19, 6, PI - 0.5, 13, 18),
     ];
-    lines(ctx, fs, '#356a2c', 1.5);
-    lines(ctx, fs, '#6aa64a', 0.8);
+    lines(ctx, fs, '#356a2c', 1.15);
+    lines(ctx, fs, '#72ac50', 0.55);
     // くき（ほそい。とちゅうで えだわかれ）
     stalk(ctx, [[-2.4, 27], [8, 10], [19, -8], [25, -20]], [1.9, 1.7, 1.5, 1.3], stemF, stemE, 0.4, 20);
     stalk(ctx, [[-5, 12], [-16, 7], [-27, 5], [-33, 1]], [1.5, 1.3, 1.2, 1.1], stemF, stemE, 0.4, 16);
@@ -469,7 +501,7 @@ function pansyFlower(ctx, x, y, r, rot, sq, tilt, seed) {
 }
 const pansy = {
   group: 'violet', level: 2, similar: ['speedwell'],
-  box: [-46, -38, 46, 42],
+  box: [-45, -36, 45, 50],
   draw(ctx) {
     const G = 37;
     soilShadow(ctx, -34, 34, G + 1.5, 3);
@@ -507,8 +539,9 @@ function narcissusFlower(ctx, from, x, y, r, rot, sq, tilt, seed) {
   const q = seeded(seed);
   const white = rgrad(ctx, x, y, r * 1.05, ['#f2efd8', '#fbfaf0', '#ffffff']);
   const edge = 'rgba(128,128,96,0.9)';
-  for (const [off, k] of [[TAU / 12, 1], [0, 0.97]]) {
-    const ring = ringOf(x, y, 3, () => petalPts(r * k * (0.96 + q() * 0.08), r * 0.78, { pos: 0.5, tip: 1, base: 0.4 }), { rot: rot + off * 2 + (k < 1 ? TAU / 6 : 0), squash: sq, tilt });
+  // 外の 3まい → 内の 3まい（60ど ずらす）
+  for (const [off, k] of [[0, 1], [TAU / 6, 0.96]]) {
+    const ring = ringOf(x, y, 3, () => petalPts(r * k * (0.96 + q() * 0.08), r * 0.8, { pos: 0.5, tip: 1, base: 0.4 }), { rot: rot + off, squash: sq, tilt });
     const mids = [];
     for (const p of ring) {
       shape(ctx, p.pts, white, edge, 0.5);
@@ -528,30 +561,30 @@ function narcissusFlower(ctx, from, x, y, r, rot, sq, tilt, seed) {
 }
 const narcissus = {
   group: 'gardenAmaryllis', level: 2, similar: ['tulip', 'spiderLily'],
-  box: [-46, -66, 46, 60],
+  box: [-46, -60, 46, 56],
   draw(ctx) {
-    const G = 56;
+    const G = 52;
     soilShadow(ctx, -22, 22, G + 1, 2.8);
     const lf = ['#a4cab6', '#7eac98', '#5f9280'];
     const lfFar = ['#82ae9a', '#628e7e'];
     const le = '#356a5a';
     // むこうの は
-    blade(ctx, [[-2, G], [-6, 22], [-13, -14], [-22, -44]], [5.6, 6.2, 6.2, 5.8, 5], lfFar, le);
-    blade(ctx, [[3, G], [8, 24], [17, -8], [30, -30]], [5.6, 6.2, 6.2, 5.8, 5], lfFar, le);
+    blade(ctx, [[-2, G], [-6, 24], [-11, -6], [-15, -30]], [5.8, 6.6, 6.6, 6.2, 5.4], lfFar, le);
+    blade(ctx, [[3, G], [8, 26], [15, 0], [22, -20]], [5.8, 6.6, 6.6, 6.2, 5.4], lfFar, le);
     // 花の くき
-    stalk(ctx, [[0, G], [1.4, 22], [2, -12], [1, -37]], [4.2, 3.8, 3.4, 3], ['#a8cc84', '#6f9e58'], '#3f6a3a', 0.5, 24);
+    stalk(ctx, [[0, G], [1.4, 24], [2, -4], [1, -25]], [4.4, 4, 3.6, 3.2], ['#a8cc84', '#6f9e58'], '#3f6a3a', 0.5, 24);
     // 手前の は
-    blade(ctx, [[-3, G], [-11, 32], [-24, 8], [-36, -6], [-43, -5]], [5.6, 6.6, 6.8, 6.2, 5.6, 5], lf, le);
-    blade(ctx, [[2.6, G], [10, 34], [22, 16], [35, 6], [42, 9]], [5.6, 6.6, 6.8, 6.2, 5.6, 5], lf, le);
-    blade(ctx, [[0, G], [-3, 38], [-5, 20], [-4, 6]], [5.4, 6, 6, 5.6, 5], lf, le);
-    // 花（うしろの ものから）
-    const top = [1, -38];
-    narcissusFlower(ctx, top, 17, -21, 12.5, 0.4, 0.62, 0.5, 41);
-    narcissusFlower(ctx, top, 23, -45, 13, 0.1, 0.8, PI / 2 - 0.15, 42);
-    narcissusFlower(ctx, top, -22, -41, 13.5, 0.5, 0.84, PI / 2 + 0.1, 43);
+    blade(ctx, [[-3, G], [-11, 32], [-24, 12], [-36, 2], [-43, 4]], [5.8, 6.8, 7, 6.4, 5.8, 5.2], lf, le);
+    blade(ctx, [[2.6, G], [10, 34], [22, 20], [35, 13], [42, 17]], [5.8, 6.8, 7, 6.4, 5.8, 5.2], lf, le);
+    blade(ctx, [[0, G], [-3, 38], [-5, 22], [-4, 10]], [5.6, 6.2, 6.2, 5.8, 5.2], lf, le);
+    // 花（うしろの ものから）。どれも くきの 先から みじかい えで 出て、よこを むく
+    const top = [1, -26];
+    narcissusFlower(ctx, top, 21, -7, 15, 0.4, 0.66, 0.5, 41);
+    narcissusFlower(ctx, top, 27, -37, 16, 0.1, 0.82, PI / 2 - 0.15, 42);
+    narcissusFlower(ctx, top, -26, -29, 16.5, 0.5, 0.86, PI / 2 + 0.1, 43);
     // つけねの うすい かわ（つぼみを つつんで いた もの）
-    shape(ctx, [[-1.6, -35], [-3.4, -42], [-8, -52], [-4.6, -45], [-0.6, -40], [3.4, -36]], 'rgba(216,198,150,0.9)', '#9a8450', 0.4);
-    narcissusFlower(ctx, top, 0, -52, 12.5, 0.26, 0.96, 0, 44);
+    shape(ctx, [[-1.8, -22], [-3.6, -29], [-7, -37], [-3.4, -31], [0, -27], [3.6, -23]], 'rgba(216,198,150,0.92)', '#9a8450', 0.4);
+    narcissusFlower(ctx, top, 0, -42, 16, 0.26, 0.97, 0, 44);
   },
 };
 
@@ -611,42 +644,48 @@ const hydrangea = {
 // ---------- ホウセンカ ----------
 // まっすぐな ふとい くき（水っぽく、赤みが さす）。ほそながい ぎざぎざの はが ぐるりと つき、その つけねに 赤い 花が
 // 下むきに さく。花の うしろに ほそく まがった しっぽ（距）。実は 毛の ある ふくらんだ つむ形で、じゅくすと はじける
-function balsamFlower(ctx, x, y, sg, seed) {
+function balsamFlower(ctx, x, y, sg, seed, k = 1.15) {
   // (x, y) = くきの つけね、sg = 1 で 右むき。みじかい えの 先に 花が さがる
   const q = seeded(seed);
-  const P = (pts) => pts.map(([px, py, c]) => (c ? [x + sg * px, y + py, 1] : [x + sg * px, y + py]));
-  stroke(ctx, P([[0, 0], [3, 2.6], [5.4, 5]]), '#8a5a4a', 1);
-  // しっぽ（距）: 花の うしろ（くきがわ）から 下へ のびて 先が まがる
-  stroke(ctx, P([[6.4, 7.4], [3.6, 10.5], [2.2, 14.6], [3.4, 18], [5.6, 18.6]]), '#a82a44', 1.9);
-  stroke(ctx, P([[6.4, 7.4], [3.6, 10.5], [2.2, 14.6], [3.4, 18], [5.6, 18.6]]), '#ec7088', 1);
+  const P = (pts) => pts.map(([px, py, c]) => (c ? [x + sg * px * k, y + py * k, 1] : [x + sg * px * k, y + py * k]));
+  stroke(ctx, P([[0, 0], [4, 2.4], [7.4, 4.6]]), '#8a5a4a', 1);
+  // しっぽ（距）: 花の うしろ（くきがわ）から 下へ のびて、先が くるりと まがる
+  const spur = P([[8.6, 7], [5.6, 9.6], [3.6, 13.4], [3.8, 17.4], [6.2, 19.4], [8.2, 18]]);
+  stroke(ctx, spur, '#96203a', 2.2);
+  stroke(ctx, spur, '#ee7a90', 1.1);
   // がくの ふくろ（しっぽへ つづく）
-  shape(ctx, P([[5, 4.4], [9, 4.4], [10.4, 8], [8, 10.6], [5.4, 9.4]]), '#e24a62', '#8e1a30', 0.4);
-  const red = rgrad(ctx, x + sg * 10, y + 8, 12, ['#f47a8a', '#e83a54', '#cc2040']);
+  shape(ctx, P([[7, 4], [11.6, 3.8], [13, 8], [10.4, 10.8], [7.6, 9.4]]), '#de4860', '#8e1a30', 0.4);
+  const red = rgrad(ctx, x + sg * 13 * k, y + 8 * k, 13 * k, ['#f9a2ae', '#ee4c64', '#d42444']);
   const e = '#8e1a30';
   // 上の 花びら（ずきん）
-  shape(ctx, P([[7, 4.8], [8.6, 0.6], [12.6, -0.6], [15.4, 2.4], [13.6, 6], [10, 6.6]]), red, e, 0.45);
-  // よこの 大きな 花びら（2つに わかれる）: うしろ → 手前
-  shape(ctx, P([[9, 6], [14.6, 4.6], [19.6 + q(), 7.4], [19.4, 12.4], [15.6, 13.4], [14.4, 10.4], [11, 10.6]]), red, e, 0.45);
-  shape(ctx, P([[8.4, 8], [12.4, 8.6], [15.6, 12.4], [14.8, 17.2 + q()], [10.6, 18.2], [8, 14.6], [7.4, 10.6]]), red, e, 0.45);
-  // のどの 白っぽい ところ
-  shape(ctx, P([[9.2, 7], [11.6, 7.4], [11.2, 9.6], [9.2, 9.4]]), 'rgba(255,236,230,0.85)', null);
+  shape(ctx, P([[9.4, 4.6], [10.6, 0.2], [14.8, -1.4], [18.4, 1.2], [17.4, 5.2], [13, 6.4]]), red, e, 0.45);
+  // よこの 大きな 花びら（先が 2つに わかれる）: うしろ → 手前
+  const pB = P([[11.4, 5.6], [17.6, 4], [22.6 + q(), 5.4], [24.4, 9], [22.2, 10.4, 1], [23.2, 13.2], [19.6, 15], [16, 12.4], [13, 10.6]]);
+  shape(ctx, pB, red, e, 0.45);
+  const pF = P([[10.6, 7.6], [15, 8.4], [19, 11.6], [20.4, 15.6], [18, 17.2, 1], [17.4, 20.4 + q()], [13, 20.6], [10.4, 16.4], [9.6, 11]]);
+  shape(ctx, pF, red, e, 0.45);
+  // 花びらの すじ と のどの 白っぽい ところ
+  lines(ctx, [P([[12, 9.6], [15.4, 13], [16.4, 18]]), P([[13, 8], [18, 8.4], [22, 9.4]]), P([[12.4, 9], [13.4, 14], [12.8, 18.6]])], 'rgba(150,20,50,0.4)', 0.4);
+  shape(ctx, P([[10.8, 6.6], [13.6, 7], [13.4, 9.8], [10.8, 9.6]]), 'rgba(255,240,236,0.9)', null);
 }
 function balsamPod(ctx, x, y, sg, len, seed) {
+  // 毛の ある つむ形の 実。まんなかが ふくらみ、先が とがる。みじかい えで さがる
   const q = seeded(seed);
-  const P = (pts) => pts.map(([px, py, c]) => (c ? [x + sg * px, y + py, 1] : [x + sg * px, y + py]));
-  stroke(ctx, P([[0, 0], [3, 2], [5, 4.6]]), '#6a8a48', 1);
   const k = len / 15;
-  const pod = P([[4.4, 4], [8.4 * k, 6 * k], [10.4 * k, 11 * k], [9.6 * k, 16 * k], [7.4 * k, 19.6 * k, 1], [5 * k, 15.6 * k], [3.4 * k, 10 * k], [3.6, 5.6]]);
-  shape(ctx, pod, lgrad(ctx, x + sg * 3, y, x + sg * 11, y, sg > 0 ? ['#bcdc8c', '#84b05c'] : ['#84b05c', '#bcdc8c']), '#4a7038', 0.45);
-  within(ctx, pod, () => lines(ctx, [P([[5.6, 5], [7.4 * k, 11 * k], [7.4 * k, 19 * k]])], 'rgba(60,100,44,0.45)', 0.45));
+  const P = (pts) => pts.map(([px, py, c]) => (c ? [x + sg * px * k, y + py * k, 1] : [x + sg * px * k, y + py * k]));
+  stroke(ctx, P([[0, 0], [2.6, 1.6], [4.6, 4]]), '#6a8a48', 1);
+  const pod = P([[4.2, 3.6], [8.2, 5.4], [10.6, 10.4], [9.8, 15.6], [7.4, 19.6, 1], [4.6, 15.6], [3, 10], [3.2, 5.4]]);
+  shape(ctx, pod, lgrad(ctx, x + sg * 3 * k, y, x + sg * 11 * k, y, sg > 0 ? ['#c4e294', '#86b25e'] : ['#86b25e', '#c4e294']), '#4a7038', 0.5);
+  within(ctx, pod, () => lines(ctx, [P([[5.4, 4.6], [7.2, 10.6], [7.2, 19]]), P([[4.2, 5.6], [4.8, 11], [6.2, 16.6]])], 'rgba(60,100,44,0.45)', 0.45));
   const hairs = [];
-  for (let i = 0; i < 16; i++) {
-    const t = 0.1 + q() * 0.85;
-    const sx = (q() < 0.5 ? 3.6 + (1 - Math.abs(t - 0.5) * 2) * 0 - 0.2 : 10.2 * k * (0.75 + 0.25 * Math.sin(t * PI))) ;
-    const sy = 4 + t * 15 * k;
-    hairs.push(P([[sx, sy], [sx + (sx < 5 ? -1.4 : 1.4), sy - 0.6]]));
+  for (let i = 0; i < 9; i++) {
+    const t = 0.08 + (i / 9) * 0.8 + q() * 0.04;
+    const bulge = Math.sin(t * PI);
+    const py = 4 + t * 15;
+    hairs.push(P([[9 + bulge * 1.7 - t * 1.2, py], [10.4 + bulge * 1.7 - t * 1.2, py - 0.8]]));
+    hairs.push(P([[3.4 - bulge * 0.4 + t * 1.6, py], [2 - bulge * 0.4 + t * 1.6, py - 0.8]]));
   }
-  lines(ctx, hairs, 'rgba(90,120,70,0.8)', 0.3);
+  lines(ctx, hairs, 'rgba(80,112,62,0.85)', 0.32);
 }
 const balsam = {
   group: 'balsam', level: 3, similar: ['morningGlory'],
@@ -676,9 +715,8 @@ const balsam = {
     leaf(ctx, 0, -50, -PI / 2 + 0.5, 19, 6, lo);
     leaf(ctx, 0, -51, -PI / 2 + 0.04, 14, 5, lo);
     // 実（下の ほうの ふし）と 花（まんなか〜上の ふし）
-    balsamPod(ctx, xAt(37) + 2, 38.5, 1, 14, 5);
-    balsamPod(ctx, xAt(28) - 2, 29.5, -1, 15, 6);
-    balsamFlower(ctx, xAt(19) + 2.4, 20.5, 1, 7);
+    balsamPod(ctx, xAt(28) - 2.4, 29.5, -1, 18.5, 6);
+    balsamPod(ctx, xAt(19) + 2.4, 20.5, 1, 17.5, 5);
     balsamFlower(ctx, xAt(9) - 2.4, 10.5, -1, 8);
     balsamFlower(ctx, xAt(-1) + 2.2, 0.5, 1, 9);
     balsamFlower(ctx, xAt(-11) - 2.2, -9.5, -1, 10);
@@ -702,10 +740,10 @@ export const MARK_POINTS = {
   tulip: [[0, -42], [1, 6], [-22, 8]],
   morningGlory: [[26, -52], [-25, -19], [28, -4], [2, 16]],
   sunflower: [[-4, -36], [-26, -50], [4, 26], [28, 8]],
-  cosmos: [[-38, -42], [-20, -34], [-24, 38]],
+  cosmos: [[-35, -41], [-20, -34], [-24, 38]],
   pansy: [[-33, -26], [-19, -6], [0, 34]],
-  narcissus: [[-31, -48], [0, -52], [-28, 14]],
+  narcissus: [[-33, -37], [0, -42], [-30, 7]],
   hydrangea: [[-20, -36], [12, -14], [-30, 20]],
-  balsam: [[15, 30], [6, 37], [-9, 44], [-26, -4]],
+  balsam: [[21, 14], [7, 20], [-11, 43], [-27, -22]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;

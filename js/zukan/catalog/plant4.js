@@ -538,6 +538,222 @@ const blackPine = {
   },
 };
 
+// ---------- どんぐりの なかま（コナラ・クヌギ・クリ）の 部品 ----------
+// ぎざぎざの 先に はりの ような とげの ある は（クヌギ・クリ）。bristle = とげの 色（null = とげなし。コナラ）
+function oakLeaf(ctx, x, y, ang, len, w, o, bristle = null, bl = 2.2) {
+  const L = leaf(ctx, x, y, ang, len, w, o);
+  if (bristle) {
+    const n = o.teeth;
+    const flip = o.flip ?? 1;
+    const fx = Math.cos(ang), fy = Math.sin(ang);
+    const segs = [];
+    for (let k = 0; k < n; k++) {
+      const t1 = 0.08 + (k / n) * 0.88 + (0.55 / n) * 0.88 + 0.012;
+      for (const sg of [-1, 1]) {
+        const p = L.at(t1, sg);
+        const nx = -fy * sg * flip, ny = fx * sg * flip;
+        segs.push([p, [p[0] + fx * bl * 0.8 + nx * bl * 0.55, p[1] + fy * bl * 0.8 + ny * bl * 0.55]]);
+      }
+    }
+    lines(ctx, segs, bristle, 0.45);
+  }
+  return L;
+}
+// どんぐり。(x, y) = ぼうしの そこ（えだに つく ところ）、ang = みの むき、L・W = ぼうしの そこから 先までの 長さ・みの はば、
+// cup = ぼうしが かくす わりあい、shaggy = もじゃもじゃの ぼうし（クヌギ）か うろこもようの ぼうし（コナラ）
+function acorn(ctx, x, y, ang, L, W, cup, shaggy, seed) {
+  const q = seeded(seed);
+  const P = (pts) => place(pts, x, y, ang);
+  const h = W / 2;
+  const u0 = L * cup * 0.5;
+  // み（つやの ある ちゃいろ。たての ほそい すじ。先に 小さな とがり）
+  const nut = [[u0, -h * 0.9], [L * 0.5, -h], [L * 0.8, -h * 0.74], [L * 0.94, -h * 0.3], [L * 0.985, 0], [L * 0.94, h * 0.3], [L * 0.8, h * 0.74], [L * 0.5, h], [u0, h * 0.9]];
+  const [g0, g1] = P([[L * 0.5, -h], [L * 0.5, h]]);
+  const out = P(nut);
+  shape(ctx, out, lgrad(ctx, g0[0], g0[1], g1[0], g1[1], ['#9a6a2e', '#b98842', '#8c5a26', '#5c3814']), '#3a220c', 0.5);
+  within(ctx, out, () => {
+    lines(ctx, [-0.7, -0.45, -0.2, 0.05, 0.3, 0.55, 0.78].map((v) => P([[u0, h * v], [L * 0.6, h * v * 1.02], [L * 0.95, h * v * 0.3]])), 'rgba(60,34,10,0.28)', 0.35);
+    stroke(ctx, P([[L * 0.34, -h * 0.56], [L * 0.58, -h * 0.6], [L * 0.8, -h * 0.4]]), 'rgba(255,236,196,0.5)', h * 0.24);
+  });
+  shape(ctx, P([[L * 0.965, -h * 0.1], [L * 1.035, 0, 1], [L * 0.965, h * 0.1]]), '#d8c49a', '#5c3814', 0.35);
+  // ぼうし（殻斗）
+  const cl = L * cup;
+  if (!shaggy) {
+    const bowl = P([[cl, -h * 1.1], [cl * 0.5, -h * 1.06], [cl * 0.08, -h * 0.74], [-cl * 0.12, -h * 0.3], [-cl * 0.14, h * 0.3], [cl * 0.08, h * 0.74], [cl * 0.5, h * 1.06], [cl, h * 1.1], [cl * 0.9, 0]]);
+    shape(ctx, bowl, lgrad(ctx, g0[0], g0[1], g1[0], g1[1], ['#b8a67c', '#a08c62', '#6e5c3c']), '#3e3018', 0.5);
+    // うろこもよう（小さな うろこが かさなる）
+    const arcs = [];
+    within(ctx, bowl, () => {
+      for (let r = 0; r < 4; r++) {
+        const u = cl * (0.86 - r * 0.27);
+        const n = 7 - r;
+        for (let j = 0; j < n; j++) {
+          const v = ((j + (r % 2) * 0.5) / n) * 2.2 - 1.1 + (q() - 0.5) * 0.04;
+          arcs.push(P([[u - cl * 0.2, h * (v - 0.15)], [u, h * v], [u - cl * 0.2, h * (v + 0.15)]]));
+        }
+      }
+      lines(ctx, arcs, 'rgba(58,44,20,0.7)', 0.4);
+    });
+  } else {
+    // もじゃもじゃ: おわんの 形の ぼうしを、そとへ そりかえる ほそ長い うろこが びっしり おおう
+    const R = h * 1.28;
+    const cx = cl * 0.52;
+    const bowl = [];
+    for (let i = 0; i <= 12; i++) {
+      const a = PI * 0.5 + (i / 12) * PI;
+      bowl.push([cx + Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.94]);
+    }
+    bowl.push([cl * 0.98, -h * 0.6], [cl * 0.98, h * 0.6]);
+    shape(ctx, P(bowl), '#a08c5e', '#3e3018', 0.45);
+    const strips = [];
+    for (let r = 0; r < 5; r++) {
+      const n = 7 + r * 4;
+      for (let j = 0; j < n; j++) {
+        const a = PI * 0.5 - 0.3 + ((j + q() * 0.7) / n) * (PI + 0.6);
+        const rr = R * (0.06 + r * 0.2);
+        const len = R * (0.3 + q() * 0.16);
+        const b = [cx + Math.cos(a) * rr, Math.sin(a) * rr];
+        const m = [b[0] + Math.cos(a) * len * 0.7, b[1] + Math.sin(a) * len * 0.7];
+        // 先は うしろ（えだの ほう）へ そりかえる
+        const e = [m[0] - len * 0.42, m[1] + Math.sin(a) * len * 0.38 + (q() - 0.5) * len * 0.3];
+        strips.push(P([b, m, e]));
+      }
+    }
+    // ぼうしの 口の うろこ（みの ほうへ すこし かぶさる）
+    for (let j = 0; j < 9; j++) {
+      const v = (j / 8) * 2 - 1;
+      strips.push(P([[cl * 0.8, h * v * 0.95], [cl * 1.04, h * v * 1.12], [cl * 0.98, h * v * 1.3 + (q() - 0.5)]]));
+    }
+    lines(ctx, strips, '#4a3a1e', 1.8);
+    lines(ctx, strips, '#bca978', 1.05);
+  }
+}
+const OAK_TWIG = ['#8a7460', '#56443a'];
+
+// ---------- コナラ ----------
+// は: 先の ほうが ひろい（さかさの たまご形）。ふちに あらい とがった ぎざぎざ。えは みじかい。
+// どんぐり: ほそ長く、うろこもようの あさい ぼうし
+const konara = {
+  group: 'beech', level: 2, similar: ['kunugi', 'chestnut'],
+  box: [-82, -64, 78, 52],
+  draw(ctx) {
+    const o = (seed) => ({ fill: seed % 2 ? ['#7db054', '#5a9440', '#3f7632'] : ['#86b85a', '#629a44', '#457c34'], edge: '#28501f', vein: 'rgba(222,240,190,0.6)', veins: 8, teeth: 9, depth: 0.16, pos: 0.62, round: 1, flip: seed % 2 ? 1 : -1 });
+    // むこうがわの は
+    oakLeaf(ctx, -36, -17, -2.4, 45, 24, o(1));
+    oakLeaf(ctx, 20, 15, -1.0, 46, 24, o(2));
+    oakLeaf(ctx, 46, 29, 0.95, 34, 19, o(5));
+    // えだ
+    stalk(ctx, [[78, 46], [46, 30], [20, 16], [-10, 0], [-38, -17]], [4.6, 3.8, 3.2, 2.6, 1.8], OAK_TWIG, '#33261e', 0.45, 26);
+    // どんぐり（ほそ長い）
+    acorn(ctx, -22, -5, 2.3, 27, 12.5, 0.27, false, 1);
+    acorn(ctx, -8, 3, 1.25, 26, 12, 0.27, false, 3);
+    acorn(ctx, -13, 1, 1.82, 29, 13, 0.27, false, 2);
+    // 手前の は
+    oakLeaf(ctx, -38, -17, 3.35, 42, 23, o(3));
+    oakLeaf(ctx, -37, -18, -1.5, 47, 25, o(4));
+    oakLeaf(ctx, -9, -1, -1.08, 50, 26, o(7));
+    oakLeaf(ctx, 46, 29, -0.72, 40, 22, o(6));
+  },
+};
+
+// ---------- クヌギ ----------
+// は: ほそ長く、よこの 脈が まっすぐ ならび、ぎざぎざの 先が はりの ような とげに なる（とげは 色が うすい）。
+// どんぐり: まるくて 大きく、ぼうしは そりかえる ほそ長い うろこで もじゃもじゃ
+const kunugi = {
+  group: 'beech', level: 3, similar: ['konara', 'chestnut'],
+  box: [-84, -66, 78, 56],
+  draw(ctx) {
+    const o = (seed) => ({ fill: seed % 2 ? ['#6fa64a', '#4e8a3a', '#376e2e'] : ['#79ae50', '#56923e', '#3d7430'], edge: '#244a1c', vein: 'rgba(222,240,190,0.62)', veins: 12, teeth: 13, depth: 0.1, pos: 0.48, round: 0.85, flip: seed % 2 ? 1 : -1 });
+    const br = '#b9b27a';
+    oakLeaf(ctx, -30, -9, -2.5, 54, 15, o(1), br);
+    oakLeaf(ctx, 40, 25, -1.0, 52, 15, o(2), br);
+    oakLeaf(ctx, 40, 27, 0.7, 40, 13, o(5), br);
+    stalk(ctx, [[78, 44], [40, 26], [6, 9], [-30, -9]], [4.8, 4, 3.2, 2], OAK_TWIG, '#33261e', 0.45, 24);
+    // どんぐり（まるい。えだに じかに つく）
+    acorn(ctx, 17, 15, 1.25, 29, 25, 0.46, true, 5);
+    acorn(ctx, -11, 3, 1.9, 30, 26, 0.46, true, 6);
+    oakLeaf(ctx, -30, -9, 3.4, 52, 15, o(3), br);
+    oakLeaf(ctx, -29, -10, -1.75, 58, 16, o(4), br);
+    oakLeaf(ctx, 5, 8, -1.2, 58, 16, o(7), br);
+  },
+};
+
+// ---------- クリ ----------
+// は: ほそ長く、ぎざぎざの 先の とげまで みどり（クヌギは とげが うすい 色）。
+// み: とげとげの いがが 4つに われ、中に つやの ある こげちゃの みが 2〜3こ。みの そこは 白っぽい
+function chestnutNut(ctx, x, y, ang, w, h) {
+  const pts = place([[0, -h * 0.56, 1], [w * 0.2, -h * 0.36], [w * 0.46, -h * 0.02], [w * 0.47, h * 0.3], [w * 0.3, h * 0.48], [0, h * 0.5], [-w * 0.3, h * 0.48], [-w * 0.47, h * 0.3], [-w * 0.46, -h * 0.02], [-w * 0.2, -h * 0.36]], x, y, ang);
+  shape(ctx, pts, rgrad(ctx, x - w * 0.18, y - h * 0.16, w * 0.9, ['#a8622e', '#7a3e1a', '#4a220e']), '#2a1206', 0.5);
+  within(ctx, pts, () => {
+    // そこの 白っぽい ところ と、つやの 光、たての すじ
+    shape(ctx, place([[-w * 0.5, h * 0.36], [0, h * 0.28], [w * 0.5, h * 0.36], [w * 0.5, h * 0.6], [-w * 0.5, h * 0.6]], x, y, ang), '#cdb088');
+    stroke(ctx, place([[-w * 0.2, -h * 0.2], [-w * 0.26, 0.02 * h], [-w * 0.22, h * 0.2]], x, y, ang), 'rgba(255,222,180,0.5)', w * 0.12);
+    lines(ctx, [-0.25, 0, 0.25].map((v) => place([[w * v * 0.3, -h * 0.44], [w * v, h * 0.1], [w * v * 0.9, h * 0.3]], x, y, ang)), 'rgba(30,12,4,0.28)', 0.35);
+  });
+  // 先の 白い け
+  lines(ctx, [-0.3, 0, 0.3].map((d) => place([[0, -h * 0.52], [d * 2.2, -h * 0.52 - 2.6]], x, y, ang)), '#e8dcc0', 0.6);
+}
+
+const chestnut = {
+  group: 'beech', level: 2, similar: ['kunugi', 'konara'],
+  box: [-78, -65, 80, 74],
+  draw(ctx) {
+    const q = seeded(64);
+    const o = (seed) => ({ fill: seed % 2 ? ['#74ac4c', '#508e3a', '#37702e'] : ['#7eb452', '#5a963e', '#3e7630'], edge: '#244a1c', vein: 'rgba(222,240,190,0.62)', veins: 13, teeth: 14, depth: 0.12, pos: 0.5, round: 0.9, flip: seed % 2 ? 1 : -1 });
+    const br = '#3f7a2e';
+    oakLeaf(ctx, -26, -8, -2.45, 52, 18, o(1), br, 2.6);
+    oakLeaf(ctx, 40, 23, -0.95, 50, 18, o(2), br, 2.6);
+    oakLeaf(ctx, 42, 26, 0.62, 38, 15, o(5), br, 2.4);
+    stalk(ctx, [[78, 40], [40, 24], [4, 8], [-26, -8]], [5, 4.2, 3.4, 2.2], OAK_TWIG, '#33261e', 0.45, 24);
+    oakLeaf(ctx, -26, -8, 3.32, 50, 18, o(3), br, 2.6);
+    oakLeaf(ctx, -25, -9, -1.72, 56, 19, o(4), br, 2.6);
+    oakLeaf(ctx, 4, 7, -1.15, 56, 19, o(7), br, 2.6);
+    // ---- いが（われて 中の みが 見える）
+    const cx = -5, cy = 37, R = 25, K = 25 / 21;
+    stroke(ctx, [[2, 9], [0, 12], [-2, 15]], '#5a4a36', 3.4);
+    // そとへ のびる とげ（うしろ）
+    const spikes = (n, r0, r1, col, w, seedK, avoid) => {
+      const s = seeded(seedK);
+      const segs = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU + s() * 0.2;
+        const rr = r0 * (0.9 + s() * 0.15);
+        const len = (r1 - r0) * (0.6 + s() * 0.6);
+        const bx = cx + Math.cos(a) * rr, by = cy + Math.sin(a) * rr;
+        if (avoid && Math.abs(bx - cx) / (15.5 * K) + Math.abs(by - (cy - 1)) / (14 * K) < 1) continue;
+        const a2 = a + (s() - 0.5) * 0.5;
+        segs.push([[bx, by], [bx + Math.cos(a2) * len, by + Math.sin(a2) * len]]);
+      }
+      lines(ctx, segs, col, w);
+    };
+    spikes(90, R * 0.9, R * 1.36, '#5a6a26', 0.6, 1);
+    disc(ctx, cx, cy, R, rgrad(ctx, cx - 6, cy - 7, R * 1.3, ['#c2c060', '#98a044', '#6a7a2e']), '#3e4a1a', 0.5);
+    // いがの 上の とげ（みじかく 四方へ）
+    for (const [k, rr, col] of [[70, 0.72, '#55682a'], [56, 0.5, '#6a7a30'], [60, 0.86, '#8a9440']]) spikes(k, R * rr, R * rr + 7, col, 0.55, 10 + k, true);
+    // われめ（十字に さけて ひらく）と 中の しろっぽい うちがわ
+    const open = [[0, -15.5, 1], [6, -7], [16.5, -1, 1], [7, 6], [0, 13, 1], [-7, 6], [-16.5, -1, 1], [-6, -7]].map(([x, y, c]) => (c ? [cx + x * K, cy + y * K, 1] : [cx + x * K, cy + y * K]));
+    lines(ctx, [[[cx, cy - 15.5 * K], [cx + 0.5, cy - R - 1]], [[cx + 16.5 * K, cy - K], [cx + R + 1, cy - 1.5]], [[cx, cy + 13 * K], [cx - 0.5, cy + R + 1]], [[cx - 16.5 * K, cy - K], [cx - R - 1, cy - 0.5]]], '#2e3812', 1);
+    shape(ctx, open, rgrad(ctx, cx, cy - 2, 18 * K, ['#b89a66', '#d9c698', '#efe4c4']), '#4a4420', 0.5);
+    // み 3こ（まんなかは 手前）
+    chestnutNut(ctx, cx - 7.6 * K, cy - 1.2 * K, -0.3, 11.5 * K, 15 * K);
+    chestnutNut(ctx, cx + 7.6 * K, cy - 1.2 * K, 0.3, 11.5 * K, 15 * K);
+    chestnutNut(ctx, cx, cy - 0.6 * K, 0, 13 * K, 17.5 * K);
+    // われめの ふちの とげ（みの 手前に すこし かかる）
+    const rim = [];
+    for (let i = 0; i < 44; i++) {
+      const f = i / 44;
+      const k = Math.floor(f * 8);
+      const a = open[k], b = open[(k + 1) % 8];
+      const u = f * 8 - k;
+      const px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u;
+      const d = Math.atan2(py - cy, px - cx) + (q() - 0.5) * 0.7;
+      rim.push([[px + Math.cos(d) * 1, py + Math.sin(d) * 1], [px + Math.cos(d) * (4.5 + q() * 2.5), py + Math.sin(d) * (4.5 + q() * 2.5)]]);
+    }
+    lines(ctx, rim, '#4e5e24', 0.6);
+    spikes(64, R * 0.96, R * 1.4, '#8a9440', 0.55, 3);
+  },
+};
+
 export const SPECIES = {
   cherry,
   ume,
@@ -545,6 +761,9 @@ export const SPECIES = {
   ginkgo,
   maple,
   blackPine,
+  konara,
+  kunugi,
+  chestnut,
 };
 
 // 見分けポイントの 印の 場所（文字の marks と 同じ 数・同じ じゅん。絵の はこの 中）
@@ -552,8 +771,11 @@ export const MARK_POINTS = {
   cherry: [[-8, -36], [8, 26], [50, 28]],
   ume: [[-11, -46], [-62, -2], [50, -11]],
   camellia: [[-38, -24], [-18, -8], [9, 36]],
-  ginkgo: [[-50, -44], [-48, -60], [18, 44]],
-  maple: [[-12, -34], [20, 50], [56, 48]],
+  ginkgo: [[-50, -44], [-48, -60], [31, 48]],
+  maple: [[0, -30], [20, 50], [50, 48]],
   blackPine: [[-50, -30], [46, 46], [60, 30]],
+  konara: [[-22, 22], [-15, 4], [8, -28]],
+  kunugi: [[18, 32], [-14, 12], [-30, -40]],
+  chestnut: [[-26, 40], [-4, 32], [-28, -40]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
