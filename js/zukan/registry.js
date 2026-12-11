@@ -26,8 +26,8 @@ const LOADERS = {
   // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）、fresh5・fresh6.js = v0.28.0 で 足した 20種
   fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('./catalog/fresh5.js'), import('./catalog/fresh6.js'), import('../i18n/zukan/fresh.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
-  // しんかい（v0.24.0）: deep.js = なかまと タブ、deep2〜deep4.js = 絵（30種）
-  deep: () => Promise.all([import('./catalog/deep.js'), import('./catalog/deep2.js'), import('./catalog/deep3.js'), import('./catalog/deep4.js'), import('../i18n/zukan/deep.js')])
+  // しんかい（v0.24.0）: deep.js = なかまと タブ、deep2〜deep4.js = 絵（30種）、deep5・deep6.js = v0.29.0 で 足した 20種
+  deep: () => Promise.all([import('./catalog/deep.js'), import('./catalog/deep2.js'), import('./catalog/deep3.js'), import('./catalog/deep4.js'), import('./catalog/deep5.js'), import('./catalog/deep6.js'), import('../i18n/zukan/deep.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
   // きょうりゅう（v0.25.0）: dino.js = なかま・タブと きょうりゅうを 描く 部品、dino2〜dino5.js = 絵（30種。大きな にくしょく／はねの ある 小さな なかま／つのりゅう・ちょうきゃくるい／りゅうきゃくるい・けんりゅう・よろいりゅう）
   dino: () => Promise.all([import('./catalog/dino.js'), import('./catalog/dino2.js'), import('./catalog/dino3.js'), import('./catalog/dino4.js'), import('./catalog/dino5.js'), import('../i18n/zukan/dino.js')])

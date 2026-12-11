@@ -57,6 +57,8 @@ import * as deepCatalog1 from '../js/zukan/catalog/deep.js';
 import * as deepCatalog2 from '../js/zukan/catalog/deep2.js';
 import * as deepCatalog3 from '../js/zukan/catalog/deep3.js';
 import * as deepCatalog4 from '../js/zukan/catalog/deep4.js';
+import * as deepCatalog5 from '../js/zukan/catalog/deep5.js';
+import * as deepCatalog6 from '../js/zukan/catalog/deep6.js';
 import { ZUKAN_TEXT as deepText } from '../js/i18n/zukan/deep.js';
 import * as dinoCatalog1 from '../js/zukan/catalog/dino.js';
 import * as dinoCatalog2 from '../js/zukan/catalog/dino2.js';
@@ -268,14 +270,14 @@ for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[
 assert.ok(hasZukanArt('deep'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4]]) {
+  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4], ['deep5', deepCatalog5], ['deep6', deepCatalog6]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4);
+const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4, deepCatalog5, deepCatalog6);
 const nDeep = checkSet('deep', deepCatalog, deepText);
 assert.strictEqual(nDeep, 30);
 for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id], `文字だけ ある: ${id}`);
