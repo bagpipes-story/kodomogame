@@ -279,7 +279,7 @@ assert.ok(hasZukanArt('deep'));
 }
 const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4, deepCatalog5, deepCatalog6);
 const nDeep = checkSet('deep', deepCatalog, deepText);
-assert.strictEqual(nDeep, 30);
+assert.strictEqual(nDeep, 50); // v0.29.0 で 50種（足した 20種は ずかん画 だけ）
 for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // きょうりゅう（v0.25.0）: 30種（バランスゲームと 同じ ID）。dino.js は なかま・タブと 描く 部品、絵は dino2〜dino5.js

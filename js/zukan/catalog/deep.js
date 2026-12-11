@@ -1,6 +1,7 @@
 // catalog/deep.js — しんかいの ずかん画（v0.24.0。別冊05 §3）。30種＝バランスゲームと 同じ ID（ずかんの 記録を 消さない ため）。
 // むずかしい・おとなの なまえあてと その ずかんで 使う。かんたん・ふつうは いままでの つみきの 絵。
 // この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は deep2.js〜deep4.js。
+// v0.29.0 で 足した 20種（ずかん画 だけ。つみきには ない）は deep5.js（サメ・さかな 10）と deep6.js（イカ・タコ・エビ・カニ・ほか 10）。
 // きまり（ほかの なかまと 同じ）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイントを 先に 決めて その とおりに 描く。こわい すがたの 魚も 実物どおりに（ただし おどかす 絵には しない）
 // - さかなは 真横から（左むき）。描き方は うみの さかな（sea.js の fish）と 同じ 部品を 使い、りんかくは 種類ごとに 点を 決める
@@ -13,13 +14,15 @@ export const GROUPS = [
   'squid', 'octopus', 'nautilus', 'snail',
   'isopod', 'crab',
   'seaCucumber', 'seaLily', 'sponge', 'jelly', 'tunicate',
+  // v0.29.0 で 足した 見出し
+  'tripodfish', 'alfonsino', 'blobfish', 'hagfish', 'telescopefish', 'lumpsucker', 'seaSpider', 'tubeWorm', 'basketStar', 'ventCrab',
 ];
 export const ORDERS = [
   { key: 'shark', groups: ['shark', 'chimaera'] },
-  { key: 'fish', groups: ['angler', 'coelacanth', 'oarfish', 'slickhead', 'barreleye', 'gulper', 'dragonfish', 'fangtooth', 'lancetfish', 'lanternfish', 'hatchetfish', 'snailfish'] },
+  { key: 'fish', groups: ['angler', 'coelacanth', 'oarfish', 'slickhead', 'barreleye', 'gulper', 'dragonfish', 'fangtooth', 'lancetfish', 'lanternfish', 'hatchetfish', 'snailfish', 'tripodfish', 'alfonsino', 'blobfish', 'hagfish', 'telescopefish', 'lumpsucker'] },
   { key: 'mollusc', groups: ['squid', 'octopus', 'nautilus', 'snail'] },
-  { key: 'crab', groups: ['isopod', 'crab'] },
-  { key: 'other', groups: ['seaCucumber', 'seaLily', 'sponge', 'jelly', 'tunicate'] },
+  { key: 'crab', groups: ['isopod', 'crab', 'ventCrab'] },
+  { key: 'other', groups: ['seaCucumber', 'seaLily', 'sponge', 'jelly', 'tunicate', 'seaSpider', 'tubeWorm', 'basketStar'] },
 ];
 
 export const SPECIES = {};
