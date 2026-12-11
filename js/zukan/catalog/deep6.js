@@ -1347,239 +1347,287 @@ const tubeWorm = {
   },
 };
 
-// テヅルモヅル（すこし 上（24°）から 見た よこむき。うでを おわん・かごの ように もちあげて ながれの えさを とる すがた。もとは deep4.js の トリノアシの 羽の うで（細い えだを 1つの パスに まとめて 描く））
-// 資料の 数字: うでを ひろげると 70cm、まんなかの からだ（盤）は 14cm くらい（ここでは 盤の はば 24・かごの はば 110）。
-// 盤には うでの つけねの 左右に ふくらんだ すじ（ろっ骨の ような 板）が 2本ずつ（5くみ）。くみの 2本は せまく ほぼ 平行、くみと くみの あいだは ひろい。
-// すじは ふちから 中心へ 7わりの ところまで。こい ちゃいろの ふちで もりあがった 棒に 見せる（小さな カードでも 5くみ 数えられる ように）。まんなかで 1点に あつめない（車の ホイールに 見えない ように）。
-// 5本の うでは 盤の ふちから 太い まま 出て（72° おき）、2つに 分かれ、また 2つ…と 何度も 分かれて、分かれる たびに 細く なる（実物は 何十回。ここでは 5回・先は 32本）。
-// えだは まっすぐな Y では なく、分かれる たびに 左右 こうごに 15〜25° まがる 弓（つるの よう）。さいごの 2だんは くるくると うずまきに まく（まきの 半径は 2.6〜3.6）。
-// かごの 形は 立体で 計算する（盤の 近くから 30° で 立ちあがり、外へ いくほど 60° ちかくまで 立つ かべ）。ひくい 角度から 見て、下が せまく 上が ひろく たいらな
-// おわん（V〜U の かげ）に する。手前の 2本は かべを よこから 見る ことに なり えだが かさなって つぶれるので、見る 人に むいた 平らな おうぎで 描く。
-// 盤は かごより すこし 上から 見た かたむき（たて 0.6）で 描いて、すじを 見せる。
-// となりの うでの 先どうしは かさなって からみあい、かごの ふちは ひとつづきの くるくるした ふちに なる（うでごとの おうぎが ならぶと サンゴや 木に 見える）。
-// おくの うでの 1つめの ふしは みじかく かたむける（まっすぐ 上へ のびると 木の みきに 見える）。右手前の うでの 細い えだ 1本だけが 下の 岩を つかむ。
-// 下の 岩は ひくく はばの ひろい だん（もりあがった 岩だと「おかの 上の 木」に 見える）。
-// 色は うすい ベージュ〜きいろっぽい ちゃいろ（生きた 色は はっきり しない）。トリノアシの ような くきや 羽の うでは ない
-const BS = { R: 12, OY: 2, look: 24, lim: 0.62, g0: 30 }; // 盤の 半径・盤の 中心の 高さ（絵の 上の y）・見おろす 角度（度）・うで 1本の おうぎの はば（となりの うでと かさなる）・かべの ねもとの 立ちあがり（度）
+// テヅルモヅル（真上から 見た すがた。図鑑の 標本の 絵と 同じ 見かた）
+// 資料の 数字: うでを ひろげると 70cm、まんなかの からだ（盤）は 14cm くらい。ここでは 絵の はば 約 92・盤の はば 約 19（1/5）。
+// よこから 見た かごの 形は「木・カリフラワー・おかの 上の しげみ」に 見えたので やめた。
+// その前の 上から 見た 絵は 同じ うずまきが まるく とじた わ（「レモンの わぎり・とりの す」）に 見えたので、つぎの ように かえた:
+// - 盤は 小さめの まるい 五角形。うでの つけねの 左右に ふくらんだ すじ（ろっ骨の ような 板）が 2本ずつ（5くみ）。
+//   くみの 2本は 細い みぞを はさんで ならび、くみと くみの あいだは ひろく くぼむ。中心の 1点には あつめず、中心の 点も 描かない（車の ホイールに 見えない ように）。
+//   すじは 中心がわが 細く ふちが 太い・色は 盤に 近い（はばの そろった つやつやの 棒は ホイールの スポークや 錠剤に 見えた）
+// - うで 5本は 72° おきに 太い まま 出て、すぐ 2つに 分かれ、また 2つ…と 6回 分かれて 細く なる（実物は 何十回）。
+//   うでごとに おうぎ（かたがわ 31°）の 中に ひろがり、盤の 近くでは となりの うでとの あいだに 白い すきまを のこす（星の かげに なる）。
+//   おうぎの はしの えだは みじかく、はやく 分かれるのを やめる → 外がわの りんかくは 5つの まるい ふくらみ（まるい わに しない）
+// - 先は くるくる まく。大きさ・まく むき・まく 回数を ばらばらに し、いくつかは かぎ（半まわり）の まま。
+//   とちゅうで 分かれるのを やめた えだも 先を まくので、うずまきは ふちだけに ならばない
+// - 細い えだは くねって となりの えだと かさなり、あみの ように 見える（いくつかを もう一度 上に 描いて 上下に からませる）。
+//   ぜんぶ 6回 分けると 先が つまって カリフラワーの かたまりに なるので、5回めで 半分ちかくは やめる
+// - うでの 長さ・まがりかたは 1本ずつ すこし ちがう。色は うすい だいだい がかった ちゃいろ。えだの 右下に かげ、左上に 光
+// 3回めの 見なおし（「うで 1本ずつが 木に 見える・上の うでは 立ち木」「金の かざり・鉄の 細工みたい」）で かえた こと:
+// - 星ぜんたいを 16° まわした（まっすぐ 上を むく うでを なくす）。えだは ぜんぶ くねらせ、2〜3だんめ から 先を となりの えだと
+//   入れちがわせて かさねる（内がわ 3分の2 が きれいな Y の 分かれめ だけに ならない）。分かれめ までを みじかく して 早く こまかく する
+// - まきは 1だん 細い 太さで 描き、大きさは 太さに あわせる（太い まま 大きく まくと 点の ある 玉・「@」・鉄の かざりに 見えた）
+// はやさ: えだは だんごと・色ごとに 1つの パスに まとめて 描く（えだごとの グラデーションは 使わない）
+const BS = { R: 10, half: 31, twistR: 40 }; // 盤の 半径・うで 1本の おうぎの かたがわの はば（度）・ねじれが 効く きょり
 const BS_ARMS = [
-  // [盤の 面の 中の 角度（度。−90 ＝ おく、90 ＝ 手前）, 長さの 倍率, おくの うでか, 岩を つかむ 先の 数, かべの 立ちあがり（度）, 出る むき（よこへの かたむき・度）, 1つめの ふしの 長さの 倍率, 平らな おうぎの 角度（根もと → 先。手前の うで だけ）]
-  [-90, 0.9, true, 0, 62, 10, 0.45, null], // おくの うでは すこし みじかく（かごの ふちが まるい 山に ならず、よこへ たいらに なる ように）
-  [-18, 1.04, true, 0, 60, -6, 0.8, null],
-  [198, 1.04, true, 0, 60, 6, 0.8, null],
-  [54, 0.98, false, 1, 62, -10, 0.8, [6, -50]], // 手前の うで（平らな おうぎ）: 右よこ すこし 下から 出て 右上へ まがりあがる（おわんの 右の ふち）。先 1本で 岩を つかむ
-  [126, 0.98, false, 0, 62, 10, 0.8, [172, 230]], // 左よこ すこし 下から 出て 左上へ（岩を つかむのは 右だけ。左右 両方だと 台の あしに 見える）
+  // [出る むき（度。−90 ＝ 上。まっすぐ 上は 立ち木に 見えたので 16° ずらす）, 長さの 倍率, うで ぜんたいの まがり（度。外へ いくほど まがる）, たねの 数]
+  [-74, 1.03, 9, 3815],
+  [-1, 0.93, -6, 3827],
+  [71, 0.97, 8, 3841],
+  [144, 1.04, -9, 3853],
+  [215, 1.06, 5, 3865],
 ];
-const BS_SEG = [10, 11, 10.4, 9.4, 8, 6]; // 分かれる までの 長さ（だんごと。1つめは 盤を 出て すぐ 分かれる）
-const BS_W = [5.6, 3.9, 2.7, 1.85, 1.25, 0.85]; // 太さ（分かれる たびに 細く）
-const BS_SPR = [0, 26, 24, 22, 22, 28]; // 分かれた 2本の ひらき（かたがわ・度）
+const BS_LEN = [7.8, 4.4, 5.0, 5.8, 6.4, 6.6, 5.4]; // 分かれる までの 長さ（中心からの きょりの ふえる 分。1つめは 盤の 中から 盤の すぐ 外まで）
+const BS_W = [3.6, 2.6, 1.9, 1.38, 1.0, 0.74, 0.56]; // 太さ（分かれる たびに 細く）
+const BS_SPR = [0, 32, 30, 25, 27, 38, 42]; // 分かれた 2本の ひらき（かたがわ・度）。3〜4だんめは せまく して となりの えだと かさねる
+const BS_STOP = [0, 0, 0, 0.12, 0.22, 0.45, 1]; // そこで 分かれるのを やめて 先を まく わりあい
+// 着く ところの 角度の ずれ（自分の おうぎの はばに 対する わりあい）。2だんめ から すこし、3だんめ から 大きく となりの えだの 先と 入れちがい、あみめに なる
+// （ずれが ないと 内がわ 3分の2 が きれいな Y の 分かれめ だけに なり、うで 1本 ずつが「木」に 見えた）
+const BS_JIT = [0, 0, 0.6, 1.2, 1.6, 1.6, 1.0];
+const BS_WIG = [0.4, 1.5, 1.8, 2.1, 2.4, 2.4, 2.0]; // 細い えだの くねり（ひかえの 点を よこへ ずらす はばの 最大）
+// だんごとの 色（太い ほど すこし こい）。うすい だいだい がかった ちゃいろ（白っぽい ベージュだと 金の かざりに 見えた）。
+// となりの だんとの 色の 差は 小さく（差が 大きいと 分かれめが 管の つぎめの 「ふし」に 見えた）
+const BS_COL = ['#d4ab78', '#d8b17e', '#dcb684', '#e0bb8a', '#e3c090', '#e6c596', '#e8c99c'];
+let bsGeo = null; // えだの 形（はじめて 描く ときに つくる）
 const basketStar = {
   group: 'basketStar', level: 2, similar: ['seaLily', 'seaSpider'],
-  box: [-52, -47, 48, 19],
+  box: [-44, -46, 47, 47],
   draw(ctx) {
-    const edge = '#866438';
-    const rnd = seeded(3800);
+    const edge = '#88603a';
     const D2R = PI / 180;
-    const sb = Math.sin(BS.look * D2R);
-    const cb = Math.cos(BS.look * D2R);
-    // おわんの かべの 形（立体）: s ＝ 盤の 下からの うでの 長さ → 中心からの きょり ρ と 高さ z。
-    // 盤の 近くでは ねて いて、外へ いくほど 立ちあがる（かごの かべ）。rise ＝ いちばん 外の 立ちあがりの 角度
-    const profOf = (rise) => {
-      const out = [[BS.R * 0.6, 0]];
-      for (let i = 1; i <= 90; i++) {
-        const g = (BS.g0 + (rise - BS.g0) * Math.min(1, i / 46) ** 1.3) * D2R;
-        const [r, z] = out[i - 1];
-        out.push([r + Math.cos(g), z + Math.sin(g)]);
-      }
-      return out;
-    };
-    const profs = {};
-    let prof = null;
-    // かべの 上の 点（s, t ＝ 横への きょり）を 絵の 上に うつす
-    const at = (phi, s, t) => {
-      const i = Math.max(0, Math.min(89, Math.floor(s)));
-      const u = Math.max(0, Math.min(1, s - i));
-      const r = prof[i][0] + (prof[i + 1][0] - prof[i][0]) * u;
-      const z = prof[i][1] + (prof[i + 1][1] - prof[i][1]) * u;
-      const th = phi + t / r;
-      return [r * Math.cos(th), BS.OY + r * Math.sin(th) * sb - z * cb];
-    };
-    const rOf = (s) => prof[Math.max(0, Math.min(90, Math.round(s)))][0];
-    // いちばん 先の まき（うずまき 1まわり半。外から 内へ 半径が ちぢむ）を pts の 先に つける。sg = まく むき
-    const curl = (pts, sg, R) => {
-      const [x, y] = pts[pts.length - 1];
-      const [x0, y0] = pts[pts.length - 2];
-      const dl = Math.hypot(x - x0, y - y0) || 1;
-      const nx = (-(y - y0) / dl) * sg;
-      const ny = ((x - x0) / dl) * sg;
-      const cx = x + nx * R;
-      const cy = y + ny * R;
-      const s0 = Math.atan2(y - cy, x - cx);
-      for (let q = 1; q <= 21; q++) {
-        const rr = R * (1 - q / 27);
-        pts.push([cx + Math.cos(s0 + sg * q * 0.42) * rr, cy + Math.sin(s0 + sg * q * 0.42) * rr]);
-      }
-    };
-    // うで 1本（くりかえし 2つに 分かれる 木）。かべの 上で（s, t）に そだてて から 絵に うつす。
-    // ふし 1つは 弓なりに まがる。まがる むきは だんごとに 左右 こうご（兄弟の 2本は 同じ むきに まがるので、ひらきは たもたれ、えだは つるの ように くねる）。
-    // さいごの 2だん（level 4・5）は 強く まがり つづけて、先で うずまきに なる（兄弟の 1本は 反対に まいて ぜんまいの 対に する）
-    const LAST = BS_SEG.length - 1;
-    const growArm = ([phiD, k, , grip, rise, a0, k0, fan]) => {
-      const phi = phiD * D2R;
-      prof = profs[rise] ??= profOf(rise);
-      // 手前の うでは かべを ほぼ 真よこから 見る ことに なり、えだが かさなって かたまりに 見える。
-      // そこで 手前の うでだけは 見る 人に むいた 平らな おうぎ（盤の 中心からの 角度が 根もと fan[0] → 先 fan[1] へ まわって 上へ まがりあがる）に そだてる
-      const A = fan
-        ? (s, t) => {
-            const r = BS.R * 0.6 + s;
-            const ps = (fan[0] + (fan[1] - fan[0]) * Math.min(1, s / 44)) * D2R + t / r;
-            return [r * Math.cos(ps), BS.OY + r * Math.sin(ps) * 0.9];
-          }
-        : (s, t) => at(phi, s, t);
-      const RR = fan ? (s) => BS.R * 0.6 + s : rOf;
-      const lv = BS_SEG.map(() => []);
-      const grips = [];
-      const s1 = rnd() < 0.5 ? -1 : 1; // この うでの はじめの まがる むき
-      const grow = (level, s, t, a, bs) => {
-        const L = BS_SEG[level] * k * (0.86 + rnd() * 0.28) * (level === 0 ? k0 : 1);
-        const n = level < 4 ? 5 : 6;
-        const tot = bs * (level === LAST ? 60 + rnd() * 30 : level === LAST - 1 ? 30 + rnd() * 20 : 15 + rnd() * 10);
-        const pts = [A(s, t)];
-        let ang = a;
-        for (let i = 1; i <= n; i++) {
-          const lim = BS.lim * RR(s) * (fan ? 0.75 : 1); // 手前の おうぎは せまく（下へ たれると 根に 見える）
-          const dt = t - s * Math.sin(a0 * 0.6 * D2R); // うでの まんなかの 線からの ずれ（おうぎの 外へ 出すぎたら もどす）
-          const back = Math.abs(dt) > lim ? -Math.sign(dt) * 12 : 0;
-          ang += (tot + back) / n + ((a0 * 0.6 - ang) * (0.2 - level * 0.03)) / n;
-          s += (Math.cos(ang * D2R) * L) / n;
-          t += (Math.sin(ang * D2R) * L) / n;
-          pts.push(A(s, t));
+    const LAST = BS_LEN.length - 1;
+    // えだの 形は いつも 同じ（たねで きまる）なので、1回 つくって とっておく（2回め からは 描く だけ）
+    const { lv, over } = (bsGeo ??= (() => {
+      const lv = BS_LEN.map(() => []); // だんごとの えだ（5本の うで ぜんぶ）
+      const over = BS_LEN.map(() => []); // もう一度 上に 描く 細い えだ（からみあい）。もとの だんの 太さ・色で 描くので だんごとに 分ける
+      const cand = []; // からみあいの こうほ（うでを ぜんぶ 描いてから 始まる ところを えらぶ）
+      // えだ 1本 ＝ { b: 3次ベジェの 4点, c: 先の まき（円弧の 列） }。点を こまかく ならべると 線の つなぎめの 計算が おもいので、
+      // えだは ベジェ 1本・まきは 半円を つないだ うずまき（半まわり ごとに 中心を ずらして 半径を ちぢめる）で 描く
+      // 先の まき。sg ＝ まく むき、R ＝ 大きさ、turn ＝ まく 角度（ラジアン）、shrink ＝ さいごに 半径が へる わりあい
+      const curl = ([, , [x0, y0], [x, y]], sg, R, turn, shrink) => {
+        const dl = Math.hypot(x - x0, y - y0) || 1;
+        const nx = (-(y - y0) / dl) * sg;
+        const ny = ((x - x0) / dl) * sg;
+        const m = turn / PI; // 半まわりの 数
+        const f = m > 1 ? (1 - shrink) ** (1 / m) : 1;
+        let [cx, cy, r] = [x + nx * R, y + ny * R, R];
+        let a = Math.atan2(-ny, -nx);
+        const arcs = [];
+        for (let left = turn; left > 0.05; left -= PI) {
+          const sw = Math.min(PI, left) * sg;
+          arcs.push([cx, cy, r, a, a + sw, sg < 0]);
+          a += sw;
+          const r2 = r * f;
+          cx += Math.cos(a) * (r - r2);
+          cy += Math.sin(a) * (r - r2);
+          r = r2;
         }
-        if (level === LAST) {
-          curl(pts, bs * (phiD > 90 && phiD < 270 ? -1 : 1), 2.6 + rnd() * 1);
-          lv[level].push(pts);
-          return;
-        }
-        lv[level].push(pts);
-        const bias = (rnd() - 0.5) * 0.5;
-        // 手前の うでの 1つめの 分かれめから、細い えだが 1本 下の 岩へ たれて 先で つかむ（うでの おうぎは そのまま 2本に 分かれる）
-        if (level === 0 && grip) grips.push({ p: pts[n], sd: Math.sign(Math.cos(phi)), n: grip });
-        for (const sg of [-1, 1]) {
-          const nb = level + 1 === LAST ? (sg > 0 ? bs : -bs) : level + 1 === LAST - 1 ? bs : -bs;
-          grow(level + 1, s, t, ang + sg * BS_SPR[level + 1] * (1 + sg * bias), nb);
-        }
+        return arcs;
       };
-      grow(0, 0, 0, a0, s1);
-      return { lv, grips };
-    };
-    // 折れ線の 列を 1つの パスに
-    const path = (list) => {
+      // ベジェを t で 2つに 分けた 後ろがわ（からみあいで 上に 描く ぶん。分かれめの 近くは 描かない）
+      const tail = ([p0, p1, p2, p3], t) => {
+        const L = (a, b) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const q0 = L(p0, p1);
+        const q1 = L(p1, p2);
+        const q2 = L(p2, p3);
+        const r1 = L(q1, q2);
+        return [L(L(q0, q1), r1), r1, q2, p3];
+      };
+      // ベジェの t での 速さ ÷ 弦の 長さ（1 に 近いほど なめらか。0 に 近いと とがった 折れめ）
+      const speed = ([p0, p1, p2, p3], t) => {
+        const u = 1 - t;
+        const d = [0, 1].map((i) => 3 * (u * u * (p1[i] - p0[i]) + 2 * u * t * (p2[i] - p1[i]) + t * t * (p3[i] - p2[i])));
+        return Math.hypot(d[0], d[1]) / (Math.hypot(p3[0] - p0[0], p3[1] - p0[1]) || 1);
+      };
+      // うで 1本（くりかえし 2つに 分かれる）。えだは おうぎの 中の 角度の はんい [th0, th1] を 2つに 分けあって のびる
+      const growArm = ([phiD, k, bendD, seed]) => {
+        const rnd = seeded(seed);
+        const phi = phiD * D2R;
+        const half = BS.half * D2R;
+        const bend = bendD * D2R;
+        const grow = (level, p, dir, th0, th1, r0) => {
+          const thC = (th0 + th1) / 2;
+          const rel = (thC - phi) / half; // おうぎの まんなか 0 → はし ±1
+          let inc = BS_LEN[level] * (level ? k * (0.86 + rnd() * 0.28) : 1);
+          if (level >= 2) inc *= 1 - 0.34 * rel * rel; // はしの えだは みじかく（りんかくを 5つの ふくらみに）
+          const r1 = r0 + inc;
+          const jit = BS_JIT[level] * (rnd() - 0.5) * (th1 - th0); // 着く ところを となりの えだの ほうへ ずらす（入れちがって かさなる）
+          const th = thC + jit + bend * Math.max(0, r1 - BS.R) / BS.twistR;
+          const p1 = [Math.cos(th) * r1, Math.sin(th) * r1];
+          const L = Math.hypot(p1[0] - p[0], p1[1] - p[1]);
+          const d1 = th + (rnd() - 0.5) * 0.5;
+          // 出る むき dir・着く むき d1 の ベジェ。細い えだは つるの ように すこし くねる（ひかえの 点を よこへ ずらす）。
+          // 3本に 1本は 2つの ひかえの 点を 反対へ ずらして S の 字に（となりの えだを 2回 またぐ）
+          // くねりは 長さの 3わり まで（S の 字は 2わり。大きすぎると とちゅうに とがった 折れめが でき、からみあいの 線が そこで ずれた）
+          const wig = (rnd() - 0.5) * 2 * Math.min(BS_WIG[level], L * 0.3);
+          const wig2 = level >= 1 && rnd() < 0.3 ? -Math.sign(wig) * Math.min(Math.abs(wig) * 0.8, L * 0.2) : wig;
+          const [sx, sy] = [-Math.sin(th), Math.cos(th)];
+          const b = [p, [p[0] + Math.cos(dir) * L * 0.38 + sx * wig, p[1] + Math.sin(dir) * L * 0.38 + sy * wig], [p1[0] - Math.cos(d1) * L * 0.23 + sx * wig2, p1[1] - Math.sin(d1) * L * 0.23 + sy * wig2], p1];
+          const [ex, ey] = p1;
+          const endDir = Math.atan2(ey - b[2][1], ex - b[2][0]);
+          if (level === LAST || (level >= 3 && rnd() < BS_STOP[level] * (0.5 + Math.abs(rel)))) { // おうぎの はしほど やめやすい
+            // 先の まき: とちゅうで やめた えだは 大きく、いちばん 先は 小さく。5つに 1つは かぎ（半まわり）の まま
+            // （まきの すきまが 線の 太さより せまいと つぶれて 点に 見えるので、細い 先は 1まわり まで・やめた えだは 大きく 1まわり〜1まわり半）
+            const big = level < LAST - 1;
+            const hook = rnd() < 0.18;
+            // 大きさは 太さに あわせる（3だんめ 1.4〜1.8、4だんめ 1.15〜1.6。大きく そろった うずは 鉄の かざりに 見えた）
+            const R = big ? BS_W[level] * 0.55 + 0.6 + rnd() * 0.45 : level < LAST ? 1.0 + rnd() * 0.45 : 0.7 + rnd() * 0.35;
+            const turn = hook ? 2.2 + rnd() * 0.8 : big ? 6.4 + rnd() * 2.4 : 4.2 + rnd() * 2.4;
+            // まきは 1だん 細い 太さで 描く（先へ 細く なる。太い まま まくと すきまが つぶれて「点の ある 玉」に 見えた）。
+            // まきの 前の ベジェは 長さ 0（まきの 1つめの 円弧は えだの 先から 始まるので つながる）
+            const ck = Math.min(level + 1, LAST);
+            const cl = { b: [p1, p1, p1, p1], c: curl(b, rnd() < 0.5 ? -1 : 1, R, turn, big ? 0.58 : 0.45) };
+            const br = ck === level ? { b, c: cl.c } : { b, c: [] };
+            lv[level].push(br);
+            if (ck !== level) lv[ck].push(cl);
+            if (level >= 4 && rnd() < (Math.abs(rel) > 0.5 ? 0.6 : 0.35)) cand.push({ level, br, cl: ck !== level ? cl : null });
+            return;
+          }
+          lv[level].push({ b, c: [] });
+          const split = th0 + (th1 - th0) * (0.38 + rnd() * 0.24);
+          const spr = BS_SPR[level + 1] * D2R * (0.8 + rnd() * 0.4);
+          grow(level + 1, [ex, ey], endDir - spr, th0, split, r1);
+          grow(level + 1, [ex, ey], endDir + spr, split, th1, r1);
+        };
+        const r0 = BS.R * 0.5;
+        grow(0, [Math.cos(phi) * r0, Math.sin(phi) * r0], phi, phi - half, phi + half, r0);
+      };
+      BS_ARMS.forEach(growArm);
+      // からみあいの えだを 上に 描きはじめる ところ（t）を えらぶ。ほかの えだの 上から 始めると 切りっぱなしの 先の ふちが
+      // その えだの 中に こい くさび として 見えるので、まわりに ほかの えだが ない ところ（白い 上）から 始める。
+      // 線が ゆっくり まがる ところ（とがった 折れめ）からも 始めない。
+      // ほかの えだは 2×2 の ます（52×52）に 点を いれて 近くの ますだけ さがす（はじめの 1回だけ。点は ます ごとに [x, y, はば, えだの 番号] の ならび）
+      const NC = 52;
+      const gi = (v) => Math.min(NC - 1, Math.max(0, Math.floor(v / 2) + NC / 2));
+      const G = Array.from({ length: NC * NC }, () => []);
+      const bez = ([p0, p1, p2, p3], t, i) => {
+        const u = 1 - t;
+        return u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i];
+      };
+      const ids = new Map();
+      lv.forEach((list, k) => list.forEach((br) => {
+        const id = ids.size;
+        ids.set(br, id);
+        const add = (x, y, r) => G[gi(x) * NC + gi(y)].push(x, y, r + BS_W[k] / 2, id);
+        if (br.c.length && br.b[0] === br.b[3]) add(br.c[0][0], br.c[0][1], br.c[0][2]); // まきだけの えだ: いちばん 外の 円
+        else for (let i = 0; i <= 6; i++) add(bez(br.b, i / 6, 0), bez(br.b, i / 6, 1), 0);
+      }));
+      const clear = (x, y, w, a, b) => {
+        const cx = gi(x);
+        const cy = gi(y);
+        for (let i = Math.max(0, cx - 2); i <= Math.min(NC - 1, cx + 2); i++) {
+          for (let j = Math.max(0, cy - 2); j <= Math.min(NC - 1, cy + 2); j++) {
+            const c = G[i * NC + j];
+            for (let n = 0; n < c.length; n += 4) {
+              if (c[n + 3] !== a && c[n + 3] !== b && Math.hypot(c[n] - x, c[n + 1] - y) < c[n + 2] + w / 2 + 0.6) return false;
+            }
+          }
+        }
+        return true;
+      };
+      for (const { level, br, cl } of cand) {
+        const a = ids.get(br);
+        const b = cl ? ids.get(cl) : -1;
+        const t = [0.45, 0.55, 0.35, 0.65].find((t) => speed(br.b, t) > 0.6 && clear(bez(br.b, t, 0), bez(br.b, t, 1), BS_W[level], a, b));
+        if (t === undefined) continue;
+        over[level].push({ b: tail(br.b, t), c: br.c });
+        if (cl) over[level + 1].push(cl);
+      }
+      return { lv, over };
+    })());
+    // えだの 列を 1つの パスに（dx, dy ＝ ずらす 分）
+    // かげ・光の 線（dx, dy で ずらす）は まきを 入れない（まきの 中で ずらすと 内がわに こい わが できて「@」に 見えた）
+    const path = (list, dx = 0, dy = 0) => {
       ctx.beginPath();
-      for (const pts of list) {
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      for (const { b, c } of list) {
+        ctx.moveTo(b[0][0] + dx, b[0][1] + dy);
+        ctx.bezierCurveTo(b[1][0] + dx, b[1][1] + dy, b[2][0] + dx, b[2][1] + dy, b[3][0] + dx, b[3][1] + dy);
+        if (!dx) for (const [x, y, r, a0, a1, ccw] of c) ctx.arc(x, y, r, a0, a1, ccw);
       }
     };
-    // 岩を つかむ うでの 先: 分かれめから 岩の はだに そって 下へ たれ、先は 岩の かどを まく
-    // （盤の 下から まっすぐ たれると 台の あしに 見えるので、岩の 上を よこへ はって、岩の かどで 下へ まきこむ。左右で 長さを かえる）
-    const gripArm = ({ p, sd }, lv) => {
-      const [x, y] = p;
-      const reach = sd > 0 ? 13.5 : 8;
-      // 岩の 上を ゆるい 弓なりに はう（まっすぐな ななめ線だと 台の あしに 見える）
-      const st = [];
-      for (let q = 0; q <= 6; q++) {
-        const u = q / 6;
-        st.push([x + sd * reach * u, y + 3.2 * Math.sin(u * PI * 0.5) + 6.4 * u * u]);
-      }
-      lv[sd > 0 ? 3 : 4].push(st);
-      const [qx, qy] = st[6];
-      const t = [[qx, qy], [qx + sd * 1.8, qy + 1.6], [qx + sd * 2.4, qy + 3.8]];
-      curl(t, sd > 0 ? 1 : -1, sd > 0 ? 1.6 : 1.2);
-      lv[sd > 0 ? 4 : 5].push(t);
+    const line = (list, color, w, dx = 0, dy = 0) => {
+      path(list, dx, dy);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.stroke();
     };
-    // うで 1本を 描く: ふちの 線を ぜんぶ 先に（分かれめに つなぎめの 線を 出さない）、その 上に うでの 色。おくの うでは すこし こい
-    const drawArm = (lv, far) => {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // ① うで: ふちの 線を ぜんぶ 先に（分かれめに つなぎめの 線を 出さない）→ 太い だんから 色・右下の かげ・左上の 光
+    lv.forEach((list, k) => line(list, edge, BS_W[k] + (k < 4 ? 0.7 : 0.5)));
+    lv.forEach((list, k) => {
+      const w = BS_W[k];
+      line(list, BS_COL[k], w);
+      // かげと 光の 線は 先を まるく しない（分かれめで まるい 先が かさなると 管の つぎめの「ふし」に 見えた）
+      ctx.lineCap = 'butt';
+      if (k < 4) line(list, 'rgba(130,86,42,0.3)', w * 0.42, w * 0.2, w * 0.24);
+      if (k < 3) line(list, 'rgba(255,248,230,0.42)', w * 0.22, -w * 0.18, -w * 0.21);
       ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      lv.forEach((list, k) => {
-        path(list);
-        ctx.strokeStyle = edge;
-        ctx.lineWidth = BS_W[k] + 0.7;
-        ctx.stroke();
-      });
-      lv.forEach((list, k) => {
-        path(list);
-        ctx.strokeStyle = far ? '#d8bf90' : '#ead6ac';
-        ctx.lineWidth = BS_W[k];
-        ctx.stroke();
-        if (k < 3) {
-          // 太い ところの まるみ（右下の かげと 左上の 光）
-          ctx.save();
-          ctx.translate(BS_W[k] * 0.2, BS_W[k] * 0.22);
-          ctx.strokeStyle = 'rgba(140,104,56,0.32)';
-          ctx.lineWidth = BS_W[k] * 0.42;
-          ctx.stroke();
-          ctx.restore();
-          ctx.save();
-          ctx.translate(-BS_W[k] * 0.17, -BS_W[k] * 0.2);
-          ctx.strokeStyle = 'rgba(255,248,230,0.7)';
-          ctx.lineWidth = BS_W[k] * 0.28;
-          ctx.stroke();
-          ctx.restore();
-        }
-      });
+    });
+    // ② からみあい: 細い えだの いくつかを もう一度 上に 描く（となりの うでの えだの 上を とおり、あみめに 見せる）。
+    // もとの えだと 同じ 太さ・色で（いちばん 細い 太さで 描くと、4だんめの えだの 上では ふちの 色が ぬりを ぜんぶ かくし、こい「@」の わに 見えた）。
+    // 先は ふちも ぬりも 切りっぱなし（とちゅうから 始まる ところに 線や まるい こぶを 出さない。下の えだと 同じ 太さなので つぎめは 見えない）。
+    // ふちを ぜんぶ 先に（えだと その 先の 細い まきの つなぎめに ふちの 線を 出さない）
+    ctx.lineCap = 'butt';
+    over.forEach((list, k) => list.length && line(list, edge, BS_W[k] + 0.5));
+    over.forEach((list, k) => list.length && line(list, BS_COL[k], BS_W[k]));
+    ctx.lineCap = 'round';
+    // ③ 盤（まるい 五角形。かどが うでの つけね）
+    const disc0 = [];
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * PI * 2;
+      let m = 0;
+      for (const [phiD] of BS_ARMS) m = Math.max(m, Math.cos(a - phiD * D2R));
+      const r = BS.R * (0.9 + 0.12 * m ** 6);
+      disc0.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    // 盤の かげ（右下。うでより すこし もりあがる）。ずらしを 大きく こく すると 白い すきまに はいいろの 三日月の よごれが 出た
+    shape(ctx, disc0.map(([x, y]) => [x + 0.35, y + 0.45]), 'rgba(110,72,34,0.14)', null);
+    shape(ctx, disc0, rgrad(ctx, -3, -3.5, BS.R * 1.6, ['#d3aa76', '#bf955f', '#a27646']), edge, 0.55);
+    // こまかい つぶ（はだ）。1つの パスに まとめて ぬる。すじの 上にも まく（すじが はめこんだ 部品で なく からだの もりあがりに 見える）
+    const grains = (n, seed, color) => {
+      const gr = seeded(seed);
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = gr() * PI * 2;
+        const r = Math.sqrt(gr()) * BS.R;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        ctx.moveTo(x + 0.2, y);
+        ctx.arc(x, y, 0.12 + gr() * 0.14, 0, PI * 2);
+      }
+      ctx.fillStyle = color;
+      ctx.fill();
     };
-    const arms = BS_ARMS.map((c) => growArm(c));
-    // ① 下の そこ（ひらたい 岩だな。盤が のり、手前の うでの 先が つかむ）。もりあがった 岩に すると「おかの 上の 木」に 見えるので、
-    // はばの ひろい ひくい だんに して、かごが ゆかに すわって 見える ように する
-    const rock = [[-49, 18, 1], [-47.6, 13.6, 1], [-40, 12.6], [-28, 12], [-15, 11.2], [-2, 10.8], [10, 11.2], [22, 11.8], [33, 12.6], [43.4, 13.4, 1], [46, 18, 1]];
-    shape(ctx, rock, lgrad(ctx, -20, 10, -12, 18, ['#b4aa98', '#968c7a', '#6e6658']), 'rgba(70,62,50,0.8)', 0.5);
-    within(ctx, rock, () => {
-      sprinkle(ctx, rock, 70, 0.45, 'rgba(240,234,220,0.45)', 3803);
-      sprinkle(ctx, rock, 50, 0.5, 'rgba(60,54,44,0.35)', 3804);
-    });
-    // ② うで 5本（おくの 3本 → 手前の 2本）。先の 細い まきひげは となりの うでと かさなって からみあう
-    arms.forEach(({ lv, grips }, k) => {
-      for (const g of grips) gripArm(g, lv);
-      drawArm(lv, BS_ARMS[k][2]);
-    });
-    // からみあい: さきに 描いた うでの まきひげの いくつかを もういちど 上に 描く（どの うでも ぜんぶ 上・ぜんぶ 下に ならない。あみめの ように 見せる）
-    const over = [];
-    arms.forEach(({ lv }, k) => {
-      if (k < 4) lv[LAST].forEach((pts, i) => { if ((i + k) % 3 === 0) over.push(pts.slice(1)); });
-    });
-    path(over);
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = BS_W[LAST] + 0.7;
-    ctx.stroke();
-    ctx.strokeStyle = '#e2cca0';
-    ctx.lineWidth = BS_W[LAST];
-    ctx.stroke();
-    // ③ 盤（まるい からだ。あつみの ある だ円）
-    // 盤は かごより すこし 上から 見た かたむきで 描く（かごと 同じ ひくい 角度だと 細い だ円に なって すじが 見えない）
-    const sbD = 0.6;
-    const [cx, cy, rx, ry] = [0, BS.OY, BS.R, BS.R * sbD];
-    const disc0 = ell(cx, cy, rx, ry, 36);
-    shape(ctx, disc0.map(([x, y]) => [x, y + 2.4]), '#9a7a4a', edge, 0.5); // 盤の あつみ（よこの かべ）
-    shape(ctx, disc0, rgrad(ctx, cx - 4, cy - 4, rx * 1.7, ['#eedcb4', '#d6bc8c', '#b49666']), edge, 0.55);
     within(ctx, disc0, () => {
-      // まんなかの なだらかな もりあがり（てんでは なく ぼかし）
-      ctx.fillStyle = rgrad(ctx, cx - 1.4, cy - 1.4, 6, ['rgba(255,246,224,0.45)', 'rgba(255,246,224,0)']);
-      ctx.fillRect(cx - 8, cy - 8, 16, 16);
-      sprinkle(ctx, disc0, 40, 0.3, 'rgba(120,90,50,0.35)', 3802);
-      // ふくらんだ すじ: うでの つけねの 左右に 2本ずつ（くみの 2本は ほぼ 平行で せまい）。ふち（r 12）から 中心へ 7わり（r 4）まで。
-      // はばが あまり かわらない 棒（くさび形に すると 星や ホイールに 見える）。右下に かげ、こい ちゃいろの ふち、左上に 光（もりあがって 見える）
-      for (const [phi] of BS_ARMS) {
-        const c = Math.cos(phi * D2R);
-        const s = Math.sin(phi * D2R);
+      grains(70, 3802, 'rgba(110,76,38,0.28)');
+      // くみと くみの あいだ（うでと うでの あいだ）は すこし くぼんで くらい（すじの くみが うきあがって 見える）
+      for (const [phiD] of BS_ARMS) {
+        const a = (phiD + 36) * D2R;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        const V = (r, w) => [c * r - s * w, s * r + c * w];
+        shape(ctx, [V(2.4, 0), V(5, -1.7), V(8.6, -2.9), V(11, -3.3), V(11, 3.3), V(8.6, 2.9), V(5, 1.7)], 'rgba(116,82,42,0.11)', null);
+        shape(ctx, [V(3.4, 0), V(5.4, -1.1), V(8.6, -2), V(11, -2.4), V(11, 2.4), V(8.6, 2), V(5.4, 1.1)], 'rgba(116,82,42,0.11)', null); // 2まいで ふちを ぼかす
+      }
+      // ふくらんだ すじ（実物の 「放射楯」）: うでの つけねの 左右に 2本ずつ。くみの 2本は 細い みぞを はさんで ならぶ（くみが ひとまとまりに 見える）。
+      // 中心がわは 細く、ふちへ いくほど 太い（はばの そろった つやつやの 棒だと ホイールの スポークや 「||」の 錠剤に 見えた）。
+      // 色は 盤に 近く、左上の がわが すこし あかるく 右下が くらい ＋ 右下に うすい かげ
+      for (const [phiD] of BS_ARMS) {
+        const c = Math.cos(phiD * D2R);
+        const s = Math.sin(phiD * D2R);
+        const ls = s - c > 0 ? 1 : -1; // w ＞ 0 の がわが 左上を むくか
         for (const sg of [-1, 1]) {
-          const off = sg * 1.85;
-          const P = (r, w) => [cx + c * r - s * (off + w), cy + (s * r + c * (off + w)) * sbD];
-          const rib = [P(12.6, -0.85), P(9, -0.8), P(6, -0.68), P(4.6, -0.5), P(4, 0, 1), P(4.6, 0.5), P(6, 0.68), P(9, 0.8), P(12.6, 0.85)];
-          shape(ctx, rib.map(([x, y]) => [x + 0.45, y + 0.55]), 'rgba(100,70,34,0.42)', null); // ふくらみの かげ（右下）
-          shape(ctx, rib, lgrad(ctx, ...P(12, 0), ...P(4, 0), ['#f6e8c6', '#ecd8ae', '#dcc394']), edge, 0.45);
-          stroke(ctx, [P(11.6, -0.3), P(5.4, -0.2)], 'rgba(255,252,240,0.75)', 0.45);
+          const P = (r, w) => {
+            const off = sg * (0.9 + (r - 4) * 0.1) + w * (0.5 + Math.max(0, r - 4) * 0.11); // 半分の はば r＝4 で 0.5 → r＝10.4 で 1.2
+            return [c * r - s * off, s * r + c * off];
+          };
+          const rib = [P(10.6, -1), P(8.6, -1), P(6.6, -1), P(4.8, -1), P(4.0, -0.85), P(3.5, 0), P(4.0, 0.85), P(4.8, 1), P(6.6, 1), P(8.6, 1), P(10.6, 1)];
+          shape(ctx, rib.map(([x, y]) => [x + 0.3, y + 0.36]), 'rgba(92,60,26,0.26)', null); // ふくらみの かげ（右下）
+          shape(ctx, rib, lgrad(ctx, ...P(7.5, ls), ...P(7.5, -ls), ['#e2bf8c', '#cfa56e', '#b28653']), 'rgba(116,80,40,0.5)', 0.3);
+          stroke(ctx, [P(9.8, ls * 0.45), P(7.4, ls * 0.45), P(5.2, ls * 0.3)], 'rgba(255,248,230,0.3)', 0.4); // 光（左上の がわ）
         }
       }
+      grains(26, 3817, 'rgba(110,76,38,0.2)');
     });
     shape(ctx, disc0, null, edge, 0.55);
   },
@@ -1719,7 +1767,7 @@ export const MARK_POINTS = {
   ventCrab: [[-8, 4], [6.6, -16.4], [17, 10], [17, -36]],
   seaSpider: [[41, -39], [0, 6], [0, -19], [-20, 23]],
   tubeWorm: [[-3, 12], [10, -70], [7, -44], [2, 50]],
-  basketStar: [[22, -14], [-40, -38], [-8, 0.5], [-30, -18]],
+  basketStar: [[-10.6, -7.5], [35.8, 8.2], [3.4, -7.3], [-28.3, 27]],
   pyrosome: [[72, -22], [-20, 8], [10, -2], [-50, 14]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
