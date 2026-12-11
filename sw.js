@@ -123,6 +123,8 @@ const PRECACHE = [
   './js/zukan/catalog/herp3.js',
   './js/zukan/catalog/herp4.js',
   './js/zukan/catalog/herp5.js',
+  './js/zukan/catalog/herp6.js',
+  './js/zukan/catalog/herp7.js',
   './js/zukan/catalog/plant.js',
   './js/zukan/catalog/plant2.js',
   './js/zukan/catalog/plant3.js',
