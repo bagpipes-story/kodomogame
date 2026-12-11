@@ -13,6 +13,7 @@ export const ZUKAN_TEXT = {
   // タブ（大きな なかま）
   orders: {
     theropod: 'じゅうきゃくるい', sauropod: 'りゅうきゃくるい', margino: 'つのりゅう・けんとうりゅう', thyreo: 'けんりゅう・よろいりゅう', ornithopod: 'ちょうきゃくるい',
+    kin: 'そらと うみの はちゅうるい', // v0.30.0: きょうりゅう では ない なかま
   },
   // タブの 中の 見出し
   groups: {
@@ -38,6 +39,18 @@ export const ZUKAN_TEXT = {
     pachy: 'パキケファロサウルスの なかま',
     stego: 'ステゴサウルスの なかま',
     ankylo: 'アンキロサウルスの なかま',
+    // v0.30.0 で 足した 見出し
+    titano: 'ティタノサウルスの なかま',
+    plateo: 'プラテオサウルスの なかま',
+    ceratosaur: 'ケラトサウルスの なかま',
+    troodont: 'トロオドンの なかま',
+    archaeo: 'アーケオプテリクスの なかま',
+    pterano: 'プテラノドンの なかま',
+    azhdarcho: 'ケツァルコアトルスの なかま',
+    rhampho: 'ランフォリンクスの なかま',
+    plesio: 'くびながりゅうの なかま',
+    mosa: 'モササウルスの なかま',
+    ichthyo: 'ぎょりゅうの なかま',
     hadro: 'ハドロサウルスの なかま',
     iguano: 'イグアノドンの なかま',
   },

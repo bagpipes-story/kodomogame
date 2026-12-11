@@ -629,6 +629,8 @@ export function mount(root, config, { onExit, onBack }) {
         return {
           whereLabel: set === 'plant' ? text.guessZukanWherePlant : null, // しょくぶつは「すんでいる」では なく「はえている」
           name: info.name, groupLabel: `${zset.orderName(zset.orderOf(sp.group))} ／ ${zset.groupName(sp.group)}`, size: info.size, where: info.where,
+          // ひとこと（v0.30.0）: きょうりゅうの ずかんに いる よくりゅう・くびながりゅう などに「きょうりゅう では ない」と 出す
+          note: info.note ?? null,
           // にている なかまは その なかまに いる 種類だけ（v0.21.0。描いて いる とちゅうで 絵の ない 種類が あっても こわれない ように）
           marks: info.marks, points: sp.marks ?? [], similar: (sp.similar ?? []).filter((o) => zset.species[o]), art: zset.art(id),
           // ぶんるい（v0.19.5）: 目・科・属・しゅ（図鑑と 同じ じゅん）

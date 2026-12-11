@@ -1,6 +1,6 @@
 // catalog/dino.js — きょうりゅうの ずかん画（v0.25.0。別冊05 §3）。30種＝バランスゲームと 同じ ID（ずかんの 記録を 消さない ため）。
 // むずかしい・おとなの なまえあてと その ずかんで 使う。かんたん・ふつうは いままでの つみきの 絵。
-// この ファイルは なかま（GROUPS）・タブ（ORDERS）と、きょうりゅうを 描く 共通の 部品。絵は dino2.js〜dino5.js。
+// この ファイルは なかま（GROUPS）・タブ（ORDERS）と、きょうりゅうを 描く 共通の 部品。絵は dino2.js〜dino7.js（v0.30.0 で 50種。dino6・dino7 の 20種は ずかん画 だけ）。
 // きまり（ほかの なかまと 同じ ＋ きょうりゅう だけの こと）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイント（i18n/zukan/dino.js の marks）を 先に 決めて その とおりに 描く
 // - 真横から（左むき）で あるく すがた。いまの けんきゅうの すがた: しっぽは 地面に ひきずらず、からだと ほぼ 一直線に もちあげる。
@@ -20,13 +20,18 @@ export const GROUPS = [
   'stego', 'ankylo',
   'hadro', 'iguano',
   'cerato', 'protocerat', 'psittaco', 'pachy',
+  // v0.30.0 で 足した 見出し。pterano〜ichthyo は きょうりゅう では ない なかま（よくりゅう・くびながりゅう・モササウルス・ぎょりゅう）
+  'titano', 'plateo', 'ceratosaur', 'troodont', 'archaeo',
+  'pterano', 'azhdarcho', 'rhampho', 'plesio', 'mosa', 'ichthyo',
 ];
 export const ORDERS = [
-  { key: 'theropod', groups: ['tyranno', 'carcharo', 'allo', 'abeli', 'dilopho', 'spino', 'megaraptor', 'dromaeo', 'compso', 'ovirapt', 'ornithomim', 'therizino'] },
-  { key: 'sauropod', groups: ['brachio', 'diplo', 'mamenchi', 'dicraeo'] },
+  { key: 'theropod', groups: ['tyranno', 'carcharo', 'allo', 'abeli', 'dilopho', 'spino', 'megaraptor', 'dromaeo', 'compso', 'ovirapt', 'ornithomim', 'therizino', 'ceratosaur', 'troodont', 'archaeo'] },
+  { key: 'sauropod', groups: ['brachio', 'diplo', 'mamenchi', 'dicraeo', 'titano', 'plateo'] },
   { key: 'thyreo', groups: ['stego', 'ankylo'] },
   { key: 'ornithopod', groups: ['hadro', 'iguano'] },
   { key: 'margino', groups: ['cerato', 'protocerat', 'psittaco', 'pachy'] },
+  // きょうりゅう では ない なかま（v0.30.0）: 図鑑の 「きょうりゅうの じだいの いきもの」の ページと 同じ。詳細ページに「きょうりゅう では ない」と 出す（i18n の note）
+  { key: 'kin', groups: ['pterano', 'azhdarcho', 'rhampho', 'plesio', 'mosa', 'ichthyo'] },
 ];
 
 export const SPECIES = {};

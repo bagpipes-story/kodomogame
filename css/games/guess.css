@@ -439,6 +439,18 @@
   opacity: 0.7;
 }
 
+.kgb-guess-zukan-caution {
+  /* きょうりゅうの ずかんの よくりゅう・くびながりゅう などに「きょうりゅう では ない」と 出す（v0.30.0） */
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: #fff3d6;
+  color: #7a4a10;
+  font-size: 15px;
+  font-weight: bold;
+}
+
 .kgb-guess-zukan-count {
   margin: 4px 0 0;
   font-size: 22px;

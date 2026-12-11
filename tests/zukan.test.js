@@ -65,6 +65,8 @@ import * as dinoCatalog2 from '../js/zukan/catalog/dino2.js';
 import * as dinoCatalog3 from '../js/zukan/catalog/dino3.js';
 import * as dinoCatalog4 from '../js/zukan/catalog/dino4.js';
 import * as dinoCatalog5 from '../js/zukan/catalog/dino5.js';
+import * as dinoCatalog6 from '../js/zukan/catalog/dino6.js';
+import * as dinoCatalog7 from '../js/zukan/catalog/dino7.js';
 import { ZUKAN_TEXT as dinoText } from '../js/i18n/zukan/dino.js';
 import * as herpCatalog1 from '../js/zukan/catalog/herp.js';
 import * as herpCatalog2 from '../js/zukan/catalog/herp2.js';
@@ -159,8 +161,8 @@ function checkSet(set, catalog, words) {
       assert.ok(mx >= bx0 && mx <= bx1 && my >= by0 && my <= by1, `${id}: 印 ${mx},${my} が 絵の はこの 外`);
     }
     // ぶんるい（v0.19.5）: 科・属は カタカナ
-    // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0／きょうりゅうの 竜盤目・鳥盤目。v0.25.0）だけ ひらがなの 読み
-    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく', 'りゅうばん', 'ちょうばん'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
+    // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0／きょうりゅうの 竜盤目・鳥盤目。v0.25.0／翼竜目・首長竜目・魚竜目。v0.30.0）だけ ひらがなの 読み
+    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく', 'りゅうばん', 'ちょうばん', 'よくりゅう', 'くびながりゅう', 'ぎょりゅう'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.family ?? ''), `${id}: 科 ${info.family}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.genus ?? ''), `${id}: 属 ${info.genus}`);
     for (const str of [info.name, info.size, info.where, ...info.marks]) {
@@ -286,16 +288,25 @@ for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id
 assert.ok(hasZukanArt('dino'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['dino', dinoCatalog1], ['dino2', dinoCatalog2], ['dino3', dinoCatalog3], ['dino4', dinoCatalog4], ['dino5', dinoCatalog5]]) {
+  for (const [file, cat] of [['dino', dinoCatalog1], ['dino2', dinoCatalog2], ['dino3', dinoCatalog3], ['dino4', dinoCatalog4], ['dino5', dinoCatalog5], ['dino6', dinoCatalog6], ['dino7', dinoCatalog7]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const dinoCatalog = mergeCatalogs(dinoCatalog1, dinoCatalog2, dinoCatalog3, dinoCatalog4, dinoCatalog5);
+const dinoCatalog = mergeCatalogs(dinoCatalog1, dinoCatalog2, dinoCatalog3, dinoCatalog4, dinoCatalog5, dinoCatalog6, dinoCatalog7);
 const nDino = checkSet('dino', dinoCatalog, dinoText);
-assert.strictEqual(nDino, 30);
+assert.strictEqual(nDino, 50); // v0.30.0 で 50種（足した 20種は ずかん画 だけ）
+// きょうりゅう では ない なかま（タブ kin）は、詳細ページに 出す note で「きょうりゅう では ない」と はっきり 書く（別冊05 §10 の 12）。きょうりゅうには note を つけない
+{
+  const kin = dinoCatalog.ORDERS.find((o) => o.key === 'kin').groups;
+  for (const [id, sp] of Object.entries(dinoCatalog.SPECIES)) {
+    const note = dinoText.species[id].note;
+    if (kin.includes(sp.group)) assert.ok(typeof note === 'string' && note.includes('きょうりゅう では ない') && !KANJI.test(note), `${id}: きょうりゅう では ない ことを note に 書く`);
+    else assert.strictEqual(note, undefined, `${id}: きょうりゅうには note を つけない`);
+  }
+}
 for (const id of Object.keys(dinoText.species)) assert.ok(dinoCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // はちゅうるい・りょうせいるい（v0.26.0）: ずかんだけの なかま 30種。herp.js は なかまと タブ、絵は herp2〜herp5.js

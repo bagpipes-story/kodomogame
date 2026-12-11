@@ -14,7 +14,7 @@ const MARK_R = 11; // 番号の まるの 半径（CSS px）
 //   title, bookLabel, note, ids, found: Set, nameOf(id), thumb(id, found) → canvas,
 //   tabs: null | [{ key, label, ids, sections: [{ label, ids }] }]（v0.19.4: 図鑑と 同じ 2だん。タブ＝目、見出し＝科）,
 //   allSections: 「ぜんぶ」タブの 見出しごとの ならび（目ごと）,
-//   detail: null | (id) → { name, groupLabel, size, where, marks: [文字], points: [[x, y]], similar: [id], art },
+//   detail: null | (id) → { name, groupLabel, note?, size, where, marks: [文字], points: [[x, y]], similar: [id], art },
 //   onTap(), onClose(), signal
 // }
 export function openZukanView(overlay, opts) {
@@ -189,6 +189,8 @@ export function openZukanView(overlay, opts) {
     view = 'detail';
     const head = el('div', 'kgb-guess-zukan-head');
     head.append(el('p', 'kgb-guess-zukan-title', d.name), el('p', 'kgb-guess-zukan-book', d.groupLabel));
+    // ひとこと（v0.30.0）: 名前の すぐ 下に 出す（「きょうりゅう では ない」を 見おとさない ように）
+    if (d.note) head.append(el('p', 'kgb-guess-zukan-caution', d.note));
     const pic = el('div', 'kgb-guess-zukan-bigwrap');
     pic.append(bigPicture(d));
     const facts = el('dl', 'kgb-guess-zukan-facts');
