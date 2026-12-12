@@ -776,7 +776,7 @@ export const ZUKAN_TEXT = {
         'からだは はばの ひろい たまごがた',
       ],
     },
-    anglerfish: {
+    goosefish: {
       name: 'キアンコウ',
       order: 'アンコウ', family: 'アンコウ', genus: 'キアンコウ', // もく・か・ぞく
       size: '50センチ〜1メートル（おおきいと 1.5メートル）',
