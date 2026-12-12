@@ -17,22 +17,23 @@ export { sprinkle, volume, fur, snake };
 
 // GROUPS = タブの 中の 見出し（目 くらいの なかま）、ORDERS = タブ（さかな・ほにゅうるい など 大きな なかま）。
 // うみは 魚・ほにゅう類・エビ カニ・貝 などが まざるので、むしより 1だん 大きく 分ける。分類の「目」は 種類ごとに 文字の ファイルで 持つ
+// v0.33.0（100種）: アンコウ・タラ・ハゼ・フジツボ・ホヤの なかまを 足した（絵は sea7・sea8.js）。
 // v0.32.0（80種）: イワシ・カブトガニ・イソギンチャク サンゴの なかまを 足した（絵は sea5・sea6.js）。
 // v0.20.6（60種）: カサゴ・カレイ・ジュゴン・シャコ・まきがいの なかまを 足した。絵は sea.js（はじめの 30種と 部品）と sea2〜sea4.js（足した 30種）に 分けて ある
 export const GROUPS = [
-  'shark', 'eel', 'herring', 'salmon', 'saury', 'oarfish', 'pipefish', 'perch', 'scorpionfish', 'flatfish', 'puffer',
+  'shark', 'eel', 'herring', 'salmon', 'cod', 'angler', 'saury', 'oarfish', 'pipefish', 'perch', 'goby', 'scorpionfish', 'flatfish', 'puffer',
   'whale', 'seal', 'sirenian', 'penguin', 'turtle',
-  'crab', 'shrimp', 'hermit', 'mantis', 'horseshoe',
+  'crab', 'shrimp', 'hermit', 'mantis', 'barnacle', 'horseshoe',
   'cephalopod', 'snail', 'seaslug', 'bivalve',
-  'echinoderm', 'jelly', 'anthozoa',
+  'echinoderm', 'jelly', 'anthozoa', 'tunicate',
 ];
 export const ORDERS = [
-  { key: 'fish', groups: ['shark', 'eel', 'herring', 'salmon', 'saury', 'oarfish', 'pipefish', 'perch', 'scorpionfish', 'flatfish', 'puffer'] },
+  { key: 'fish', groups: ['shark', 'eel', 'herring', 'salmon', 'cod', 'angler', 'saury', 'oarfish', 'pipefish', 'perch', 'goby', 'scorpionfish', 'flatfish', 'puffer'] },
   { key: 'mammal', groups: ['whale', 'seal', 'sirenian'] },
   { key: 'birdReptile', groups: ['penguin', 'turtle'] },
-  { key: 'crustacean', groups: ['crab', 'shrimp', 'hermit', 'mantis', 'horseshoe'] },
+  { key: 'crustacean', groups: ['crab', 'shrimp', 'hermit', 'mantis', 'barnacle', 'horseshoe'] },
   { key: 'mollusk', groups: ['cephalopod', 'snail', 'seaslug', 'bivalve'] },
-  { key: 'other', groups: ['echinoderm', 'jelly', 'anthozoa'] },
+  { key: 'other', groups: ['echinoderm', 'jelly', 'anthozoa', 'tunicate'] },
 ];
 
 // ---------- 部品 ----------

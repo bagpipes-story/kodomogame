@@ -8,8 +8,9 @@ const LOADERS = {
   insect: () => Promise.all([import('./catalog/insect.js'), import('./catalog/insect2.js'), import('./catalog/insect3.js'), import('../i18n/zukan/insect.js')])
     .then(([a, b, c, words]) => [mergeCatalogs(a, b, c), words]),
   // うみ: sea.js = はじめの 30種と 描く 部品（v0.20.0）、sea2〜sea4.js = v0.20.6 の 30種（さかな／ほにゅうるい・とり・カメ／エビ カニ・かい ほか）、
-  //   sea5・sea6.js = v0.32.0 の 20種（さかな・イッカク／セイウチ・カメ・エビ カニ・かい・イソギンチャク サンゴ）
-  sea: () => Promise.all([import('./catalog/sea.js'), import('./catalog/sea2.js'), import('./catalog/sea3.js'), import('./catalog/sea4.js'), import('./catalog/sea5.js'), import('./catalog/sea6.js'), import('../i18n/zukan/sea.js')])
+  //   sea5・sea6.js = v0.32.0 の 20種（さかな・イッカク／セイウチ・カメ・エビ カニ・かい・イソギンチャク サンゴ）、
+  //   sea7・sea8.js = v0.33.0 の 20種（さかな・スナメリ・マナティー／ゾウアザラシ・カメ・エビ カニ・かい・ホヤ・クラゲ）
+  sea: () => Promise.all([import('./catalog/sea.js'), import('./catalog/sea2.js'), import('./catalog/sea3.js'), import('./catalog/sea4.js'), import('./catalog/sea5.js'), import('./catalog/sea6.js'), import('./catalog/sea7.js'), import('./catalog/sea8.js'), import('../i18n/zukan/sea.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
   // どうぶつ（v0.21.0）: animal.js = なかまと タブ、animal2〜animal4.js = 絵（10種ずつ）、animal5〜animal7.js = v0.21.3 で 足した 30種、animal8〜animal10.js = v0.21.8 で 足した 30種、animal11〜animal13.js = v0.21.12 で 足した 30種、animal14〜animal16.js = v0.21.15 で 足した 30種
   animal: () => Promise.all([import('./catalog/animal.js'), import('./catalog/animal2.js'), import('./catalog/animal3.js'), import('./catalog/animal4.js'),
