@@ -620,11 +620,13 @@ function hairs(ctx, pts, count, len, angle, color, seed, spread = 1.2, width = 0
 // つなぎめに 玉や わっかを 描かず、ふしの はしを すこし かさねるだけ（タカアシガニの 見なおし）。先の ふし（つめ）は とがって 毛が ない。
 // 重く ならない ように（見なおしで 30ms 近く かかった）、ふしごとの クリップを やめ、毛と いぼは ふしの 中の 点（芯に そった u・v）から 作って
 // 1本の あしぶんを 色ごとに 1つの パスに まとめて 描く（ふちの 毛 2回・いぼ 1回・面の 毛 2回）
-function hairyLeg(ctx, J, W, C, seed, { chela = false } = {}) {
+// v0.32.1: ふしの まんなかを ふくらませて（swell）関節で くびれさせる。くびれが ないと 先へ むかって ほそく なる 1本の つの（とげ）に 見えた。
+// 面の 毛は へらし（ちらした 棒が トッピングに 見えた）、かわりに ふちの 毛を 長く 多く（ケガニの あしの ふちの 毛の ふさ）
+function hairyLeg(ctx, J, W, C, seed, { chela = false, swell = 0.2 } = {}) {
   const n = J.length;
   const rnd = seeded(seed);
   const segs = [];
-  for (let i = n - 3; i >= 0; i--) segs.push({ i, sg: segPts(J[i], J[i + 1], W[i], W[i + 1]) });
+  for (let i = n - 3; i >= 0; i--) segs.push({ i, sg: segPts(J[i], J[i + 1], W[i], W[i + 1], swell) });
   // つめ（または はさみの ゆび）
   const a = J[n - 2];
   const b = J[n - 1];
@@ -661,8 +663,8 @@ function hairyLeg(ctx, J, W, C, seed, { chela = false } = {}) {
     ctx.lineCap = 'butt';
     ctx.stroke();
   };
-  edgeHairs(C.hairDark, 0.45, 2.2, 1.8, 0);
-  edgeHairs(C.hair, 0.35, 2, 1.5, 1);
+  edgeHairs(C.hairDark, 0.42, 2.6, 1.6, 0);
+  edgeHairs(C.hair, 0.34, 2.8, 1.8, 1);
   if (tip) {
     shape(ctx, tip, lgrad(ctx, a[0], a[1], b[0], b[1], [C.base, C.dark, '#2a1206']), C.edge, 0.4);
     fringe(ctx, tip.slice(0, 5), 8, 1.4, C.hair, 0.35, seed + 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
@@ -695,7 +697,7 @@ function hairyLeg(ctx, J, W, C, seed, { chela = false } = {}) {
     };
     for (let k = 0; k < sg.l * 0.5; k++) dots.push([...inside(), 0.35 + rnd() * 0.3]);
     const ang = Math.atan2(sg.uy, sg.ux);
-    for (const [list, cnt, len] of [[hl, sg.l * W[i] * 0.32, 1.3], [hd, sg.l * W[i] * 0.2, 1.2]]) {
+    for (const [list, cnt, len] of [[hl, sg.l * W[i] * 0.2, 1.2], [hd, sg.l * W[i] * 0.12, 1.1]]) {
       for (let k = 0; k < cnt; k++) {
         const [x, y] = inside();
         const aa = ang + (rnd() - 0.5) * 1.2;
@@ -710,7 +712,7 @@ function hairyLeg(ctx, J, W, C, seed, { chela = false } = {}) {
   ctx.fillStyle = 'rgba(255,214,170,0.35)';
   ctx.fill();
   ctx.lineCap = 'butt';
-  for (const [list, color, w] of [[hl, C.hair, 0.3], [hd, C.hairDark, 0.3]]) {
+  for (const [list, color, w] of [[hl, C.hair, 0.24], [hd, C.hairDark, 0.24]]) {
     ctx.beginPath();
     for (const [x, y, x2, y2] of list) { ctx.moveTo(x, y); ctx.lineTo(x2, y2); }
     ctx.strokeStyle = color;
@@ -719,115 +721,138 @@ function hairyLeg(ctx, J, W, C, seed, { chela = false } = {}) {
   }
 }
 
-// ケガニ（オス・上から・前が 上）: こうらも あしも みじかい かたい 毛で びっしり（ビロードの ような けば立ち）。
-// 毛の 下には 小さな いぼの あつまりが 左右 対称に ならぶ。オスの こうらは まるく、すこし たてながの たまご形（メスは はばひろく 円に ちかい）。
-// 比率: こうらの はば 62・長さ 68（長さ ÷ はば ＝ 1.1）。あしは ふとく みじかい（いちばん 長い あしでも 先まで こうらの はばの 2ばい弱）。
-// はさみの あし 1つい（左右 ほぼ 同じ）と あるく あし 4つい ＝ 10ぽん。前の ふちの 目の あいだに 小さな 歯 2つ、よこの ふちに 小さな 歯。
-// 生きて いる ときは ちゃいろ〜あかちゃいろ。ズワイガニ（あしが ほそく 長い・毛が ない）や タラバガニ（とげだらけ・あし 8本）と ちがう
+// ケガニ（オス・上から・前が 上）: こうらも あしも みじかい かたい 毛で びっしり。毛の 下に 小さな とげの いぼが ならぶ。
+// v0.32.1 作りなおし（開発者「マダニ みたい」）: 前の 絵は
+//   (1) こうらが こい あかちゃいろの つやの ある たてながの たまご（ふくれた ダニの からだ）、
+//   (2) はさみが 小さく 前で くっついて、ダニの 口の ように 見えた、
+//   (3) あしが みじかく 太く、ぜんぶ うしろ（下）へ まがって からだを かこんだ、
+//   の 3つで マダニの かたちに なって いた。カニの しるしを はっきり させた:
+//   - あるく あしは よこへ ひろげ、ひざ（長節と 腕節の あいだ）で まげる。前の 2ついは 先が 前へ、うしろの 2ついは 先が うしろへ むく（おうぎの ように ひらく）
+//   - はさみの あしは 前の かどから ななめ 前へ 出し、左右を はなす。てのひらは 太く、2本の ゆびと その すきまを 見せる
+//   - 目は こうらの 前の ふちの くぼみから つきでる。目の あいだに 小さな 歯 2つ、よこの ふちに 毛の 生えた とげの 列
+//   - こうらは ほぼ まるい（長さ ÷ はば ≒ 1.05）。H の みぞで 分かれた ふくらみに いぼの あつまり。
+//     色は あかるめの あかちゃいろに きんいろの 毛（くらい 1色の つやの ある まるい からだを やめた）
+// 比率: こうらの はば 65・長さ 66（歯を のぞく）。あるく あしは 長さ 48〜51（こうらの はばの 0.75 ほど）。
+// 長節（太く ひらたい 8 前後）→ 腕節（みじかい）→ 前節 → 指節（ほそく とがる）。はさみの あし 1つい（左右 ほぼ 同じ）と あるく あし 4つい ＝ 10ぽん。
+// ズワイガニ（あしが ほそく 長い・毛が ない）・タラバガニ（とげだらけ・見える あし 8本）・ガザミ（よこに とがった ひしがた）と ちがう
 const hairycrab = {
   group: 'crab', level: 2, similar: ['crab', 'kingcrab', 'swimmingcrab'],
-  box: [-66, -59, 66, 58],
+  box: [-74, -65, 74, 55],
   draw(ctx) {
     const C = {
-      edge: '#3a1608',
-      edgeSoft: 'rgba(58,22,8,0.55)',
-      base: '#a4553a',
-      dark: '#6a2c18',
-      hi: 'rgba(255,206,170,0.3)',
-      lo: 'rgba(60,18,6,0.38)',
-      hair: 'rgba(236,184,140,0.55)',
-      hairDark: 'rgba(70,26,10,0.55)',
+      edge: '#4a1c0a',
+      edgeSoft: 'rgba(74,28,10,0.55)',
+      base: '#ad613c',
+      dark: '#783a1e',
+      hi: 'rgba(255,216,178,0.34)',
+      lo: 'rgba(70,22,6,0.32)',
+      hair: 'rgba(240,196,134,0.62)',
+      hairDark: 'rgba(84,32,12,0.48)',
     };
-    // あるく あし 4つい（右がわ。左は 角度を うつして すこし かえる）。ふし: 長節 → 腕節 → 前節 → 指節（つめ）
+    // あるく あし 4つい（右がわ。左は うつして 角度を すこし かえる）。
+    // [長さ, 角度（度。0 ＝ 右、− ＝ 前（上）、＋ ＝ うしろ（下））] × 4（長節・腕節・前節・指節）。つけねは こうらの ふちの 下に かくれる
     const R = [
-      { base: [22, -6], segs: [[17, -30], [6.5, -8], [10.5, 18], [8.6, 46]], W: [9.4, 8.4, 7.6, 6.2] },
-      { base: [26, 4], segs: [[18, -6], [6.5, 14], [11, 36], [8.6, 62]], W: [9.8, 8.6, 7.8, 6.4] },
-      { base: [25, 14], segs: [[17, 18], [6.5, 38], [10.5, 58], [8.4, 80]], W: [9.4, 8.4, 7.6, 6.2] },
-      { base: [19, 23], segs: [[14, 44], [6, 64], [9.5, 84], [7.6, 102]], W: [8.4, 7.6, 7, 5.6] },
+      { base: [21, -13], segs: [[19, -18], [7, -52], [11.5, -62], [10, -78]], W: [8, 7.8, 6.4, 5] },
+      { base: [24.5, -3], segs: [[20, -4], [7, -30], [12, -38], [10.5, -52]], W: [8.4, 8.2, 6.6, 5.2] },
+      { base: [24, 7.5], segs: [[19.5, 12], [7, 40], [11.5, 48], [10, 62]], W: [8.2, 8, 6.4, 5] },
+      { base: [19.5, 17], segs: [[17.5, 30], [6.5, 62], [10.5, 72], [9.5, 88]], W: [7.6, 7.4, 6, 4.8] },
     ];
-    const tweak = [[-3, 4, 2, -2], [3, -4, -3, 2], [-2, 3, 4, 2], [2, -3, -2, -3]];
+    // 左は すこし ちがう 角度（左右 まったく 同じだと 型紙の ように 見える）
+    const tweak = [[3, -3, 2, 4], [-2, 3, -3, -2], [2, -3, 3, 2], [-3, 2, -2, -4]];
     const L = R.map((l, i) => ({ base: [-l.base[0], l.base[1]], segs: l.segs.map(([len, ang], k) => [len, 180 - ang + tweak[i][k]]), W: l.W }));
     for (let i = 3; i >= 0; i--) {
       hairyLeg(ctx, joints(L[i].base, L[i].segs), L[i].W, C, 6400 + i * 11);
       hairyLeg(ctx, joints(R[i].base, R[i].segs), R[i].W, C, 6450 + i * 11);
     }
-    // はさみの あし（みじかく ふとい。てのひらは まるく、ゆびは みじかく 先が くろい。左右 ほぼ 同じ）
+    // 目の え（こうらの 前の くぼみの 下から 出る。目玉は こうらの あとで 上に 描く）
+    for (const sd of [1, -1]) stroke(ctx, [[sd * 7.6, -27.6], [sd * 9.4, -32.4]], C.dark, 2.6, false);
+    // はさみの あし: 前の かどから ななめ 前へ。長節 → 腕節 → てのひら（太い）→ 2本の ゆび（すこし ひらく）。左右を はなして、ゆびの 先の あいだに すきま
     for (const sd of [1, -1]) {
-      const J = joints([sd * 13, -24], [[10, sd > 0 ? -60 : -120], [7, sd > 0 ? -100 : -80], [13.6, sd > 0 ? -132 : -48]]);
-      hairyLeg(ctx, [...J, J[3]], [9, 9.6, 11, 11], C, 6500 + sd * 7, { chela: true });
-      // てのひら（ふくらんだ だ円）と 2本の ゆび
+      const a = (deg) => (sd > 0 ? deg : 180 - deg);
+      const J = joints([sd * 13, -24], [[11, a(-60)], [7.5, a(-92)], [12.5, a(-120)]]);
+      hairyLeg(ctx, [...J, J[3]], [7.6, 8.2, 9.4, 9.4], C, 6500 + sd * 7, { chela: true });
       const [px, py] = J[3];
-      const ux = (J[3][0] - J[2][0]) / 13.6;
-      const uy = (J[3][1] - J[2][1]) / 13.6;
+      const ux = (J[3][0] - J[2][0]) / 12.5;
+      const uy = (J[3][1] - J[2][1]) / 12.5;
       const nx = -uy;
       const ny = ux;
       const P = (u, v) => [px + ux * u + nx * v, py + uy * u + ny * v];
-      const finger = (s) => [P(-1, s * 4.4), P(3, s * 4.6), P(6.4, s * 3.4), [...P(9.4, s * 0.8), 1], P(6.6, s * 0.9), P(3, s * 1), P(0, s * 0.8)];
+      // ゆび 2本（外がわが うごく ゆび。先は こい ちゃいろ〜くろ。内がわに 小さな 白い 歯）。すこし ひらいて すきまを 見せる
+      // u ＝ てのひらの むき、v ＝ 外がわ（+）。ゆびの 内がわの ふちは まんなかで はなれ（だ円の すきま）、先は ほぼ くっつく
+      const finger = (s) => {
+        const o = s * sd; // 外がわ ＝ +1
+        return [P(-1, o * 0.4), P(-1, o * 4.8), P(3, o * 5.2), P(7, o * 4.6), P(10.6, o * 3), [...P(13, o * 0.7), 1], P(10.4, o * 1.5), P(7, o * 2.1), P(4, o * 1.7), P(1, o * 0.6)];
+      };
       for (const fs of [1, -1]) {
         const f = finger(fs);
-        shape(ctx, f, lgrad(ctx, px, py, ...P(9.4, 0), [C.base, C.dark, '#1e0c04']), C.edge, 0.4);
-        for (const u of [2.6, 4.4, 6]) disc(ctx, ...P(u, fs * 1.1), 0.45, 'rgba(255,226,196,0.7)');
+        shape(ctx, f, lgrad(ctx, px, py, ...P(12, 0), [C.base, C.dark, '#2a1006']), C.edge, 0.4);
+        // ゆびの 光（左上）と 内がわの 白い 歯
+        stroke(ctx, [P(1, fs * sd * 3.6), P(5, fs * sd * 3.8), P(9, fs * sd * 2.6)], 'rgba(255,222,190,0.3)', 0.9);
+        for (const u of [3.4, 5.6, 7.8, 9.8]) disc(ctx, ...P(u, fs * sd * (u < 9 ? 2 : 1.6)), 0.4, 'rgba(255,236,214,0.85)');
       }
-      const palm = segPts(J[2], P(0.6, 0), 10.6, 9.4, 0.22);
-      fringe(ctx, palm.pts, 40, 2.2, C.hairDark, 0.45, 6520 + sd);
-      fringe(ctx, palm.pts, 34, 2, C.hair, 0.35, 6521 + sd);
-      shape(ctx, palm.pts, rgrad(ctx, J[2][0] - 3, J[2][1] - 4, 16, ['#c47a56', C.base, C.dark]), null);
-      within(ctx, palm.pts, () => hairs(ctx, palm.pts, 120, 1.3, Math.atan2(uy, ux), C.hair, 6522 + sd));
-      sprinkle(ctx, palm.pts, 24, 0.5, 'rgba(255,214,170,0.45)', 6524 + sd);
+      // てのひら（ふくらんだ だ円。ふちに 毛）
+      const palm = segPts(J[2], P(0.8, 0), 10.6, 9.6, 0.22);
+      fringe(ctx, palm.pts, 44, 2.4, C.hairDark, 0.45, 6520 + sd);
+      fringe(ctx, palm.pts, 40, 2.3, C.hair, 0.38, 6521 + sd);
+      shape(ctx, palm.pts, rgrad(ctx, J[2][0] - 3 * sd, J[2][1] - 4, 15, ['#cd8458', C.base, C.dark]), null);
+      within(ctx, palm.pts, () => hairs(ctx, palm.pts, 80, 1.3, Math.atan2(uy, ux), C.hair, 6522 + sd));
+      sprinkle(ctx, palm.pts, 22, 0.5, 'rgba(255,220,180,0.5)', 6524 + sd);
       shape(ctx, palm.pts, null, C.edgeSoft, 0.35);
     }
-    // 目（前の ふちの くぼみから みじかい えで 出る）と、目の あいだの 小さな 歯 2つ
-    for (const sd of [1, -1]) {
-      stroke(ctx, [[sd * 6.4, -31.6], [sd * 9, -35.4]], C.dark, 2.2, false);
-      disc(ctx, sd * 9.4, -36, 1.7, '#1a0a04', 'rgba(255,200,160,0.4)', 0.3);
-      disc(ctx, sd * 8.9, -36.6, 0.45, 'rgba(255,255,255,0.7)');
-      shape(ctx, [[sd * 0.6, -33.6], [sd * 2.4, -37.4, 1], [sd * 4.2, -33.6]], C.base, C.edge, 0.4);
-      // 小さな 触角
-      stroke(ctx, [[sd * 2.4, -34], [sd * 3.6, -39.6], [sd * 3, -43]], 'rgba(120,50,24,0.9)', 0.5);
-    }
-    // こうら（すこし たてながの たまご形。前が すこし せまい）
-    // よこの ふちの 小さな 歯は りんかくの 一部と して、ひくく まるい でっぱりに する（べつの 三角を はりつけると やりの 先に 見えた）
-    const base = resample([[0, -34.4], [5, -34], [10.6, -32.4], [16.6, -29], [22.6, -23], [27.4, -14.6], [30.4, -5], [31, 5], [29.6, 15], [25.6, 23.4], [19, 29.6], [10, 33.2], [0, 34.2]], 90);
-    const teeth = [[15.4, -29.6, 1.3], [20.6, -25, 1.5], [25.4, -18.2, 1.6], [28.6, -10, 1.5], [30.4, -1.6, 1.3], [30.8, 7, 1]];
-    const half = base.map(([x, y], k) => {
-      if (k === 0 || k === base.length - 1) return [x, y];
-      const [px, py] = base[k - 1];
-      const [qx, qy] = base[k + 1];
+    // こうら（ほぼ まるい。前の ふちに 歯 2つ と 目の くぼみ、外の かどに とげ。よこの ふちに 毛の 生えた とげの 列）
+    // とげは りんかくの 一部と して 外へ おしだす（べつの 三角を はりつけると やりの 先に 見えた）。先は すこし とがらせる（カニの こうらの ふち）
+    const curve = resample([[15.6, -30.4], [20.6, -27.2], [25.4, -22.4], [29.2, -15.6], [31.6, -7.8], [32.6, 0.8], [32.2, 8.8], [30.2, 16.2], [26.6, 23], [21.4, 28.4], [14.8, 32], [7.4, 33.8], [0, 34.2]], 110);
+    const spines = [[18.4, -28.8, 2.2], [23.2, -24.8, 2.4], [27.6, -19, 2.4], [30.6, -12, 2.2], [32.2, -4, 2], [32.6, 4.4, 1.6], [31.6, 12, 1.3], [28.6, 19.6, 1.1]];
+    const half = [[0, -30.4], [1.6, -31.2], [3, -35.2, 1], [4.6, -31.4], [6, -31.2], [8, -30.2], [10.6, -30], [12.6, -31], [14.6, -33.8, 1]];
+    curve.forEach(([x, y], k) => {
+      if (k === 0 || k === curve.length - 1) { half.push([x, y]); return; }
+      const [px, py] = curve[k - 1];
+      const [qx, qy] = curve[k + 1];
       const l = Math.hypot(qx - px, qy - py) || 1;
       const nx = (qy - py) / l;
       const ny = -(qx - px) / l;
       let h = 0;
-      for (const [tx, ty, th] of teeth) h += th * Math.max(0, 1 - ((x - tx) ** 2 + (y - ty) ** 2) / 4.4);
-      return [x + nx * h, y + ny * h];
+      // とがった やま（三角の 形の もりあがり）。はばは 2.4
+      for (const [tx, ty, th] of spines) h += th * Math.max(0, 1 - Math.hypot(x - tx, y - ty) / 2.4);
+      half.push([x + nx * h, y + ny * h]);
     });
     const cara = sym(half);
-    fringe(ctx, cara, 150, 2.6, C.hairDark, 0.5, 6530, 0, 0);
-    fringe(ctx, cara, 130, 2.4, C.hair, 0.4, 6531, 0, 0);
-    shape(ctx, cara, rgrad(ctx, -9, -12, 44, ['#c27450', '#a4553a', '#83402a', '#5a2414']), null);
+    // ふちの 毛（きんいろ と こい ちゃいろ）
+    fringe(ctx, cara, 140, 2.8, C.hairDark, 0.48, 6530, 0, 0);
+    fringe(ctx, cara, 130, 2.6, C.hair, 0.42, 6531, 0, 0);
+    // ぬり: ひらたい こうら（まんなかを つよく 光らせない。つやの ある まるい からだに 見えない ように）
+    shape(ctx, cara, rgrad(ctx, -8, -12, 48, ['#c47a50', '#ad613c', '#9a5232', '#84432a']), null);
     within(ctx, cara, () => {
-      // ふくらみ（胃・心ぞう・左右の えらの ところ）の 光と みぞの かげ
-      for (const [x, y, r, al] of [[0, -14, 11, 0.24], [-15, 4, 12, 0.22], [15, 4, 12, 0.12], [0, 14, 7, 0.16]]) {
-        ctx.fillStyle = rgrad(ctx, x - 2, y - 2, r, [`rgba(255,214,180,${al})`, 'rgba(255,214,180,0)']);
+      // ふくらみ（胃・心ぞう・左右の えら）の 光
+      for (const [x, y, r, al] of [[0, -16, 10, 0.2], [-17, 4, 12, 0.18], [17, 4, 12, 0.1], [0, 10, 7.5, 0.16], [-17, -16, 7, 0.14], [17, -16, 7, 0.08]]) {
+        ctx.fillStyle = rgrad(ctx, x - 2, y - 2, r, [`rgba(255,220,186,${al})`, 'rgba(255,220,186,0)']);
         ctx.fillRect(x - r, y - r, r * 2, r * 2);
       }
+      // H の みぞ（胃の まわり・首の みぞ・心ぞうの まわり）: こい かげと、すぐ 左上の あかるい ふち
       both(ctx, () => {
-        stroke(ctx, [[5.6, -24], [8, -14], [6.4, -4], [8, 6], [7, 16]], 'rgba(50,14,4,0.34)', 1.8);
-        stroke(ctx, [[8, -6], [16, -10], [24, -12]], 'rgba(50,14,4,0.22)', 1.4);
+        for (const [pts, w] of [
+          [[[5.4, -26], [8.4, -18], [8, -10], [5.4, -4.6]], 1.7], // 胃の よこ
+          [[[5.4, -4.6], [11.6, -7.6], [18, -11], [25, -14.6]], 1.5], // 首の みぞ（えらとの さかい）
+          [[[5.4, -4.6], [7.4, 2], [7.6, 10], [4, 17.6]], 1.4], // 心ぞうの よこ
+          [[[7.6, 10], [14, 16], [20, 22]], 1], // えらの うしろの みぞ
+        ]) {
+          stroke(ctx, pts.map(([x, y]) => [x - 0.6, y - 0.7]), 'rgba(255,224,196,0.16)', w * 0.8);
+          stroke(ctx, pts, 'rgba(66,22,6,0.3)', w);
+        }
       });
-      // 毛の むき: こうらの 前の はし（0, -40）から 外へ ひろがり、うしろ（下）へ ながれる（くしで うしろへ とかした ように）
+      // 毛の むき: こうらの 前（0, -40）から 外・うしろへ ながれる（くしで うしろへ とかした ように）
       const flow = (x, y) => {
         const dx = x;
         const dy = y + 40;
         const l = Math.hypot(dx, dy) || 1;
         return Math.atan2((dy / l) * 0.7 + 0.3, (dx / l) * 0.85);
       };
-      // ① 下の 毛（こうら ぜんたいに びっしり。こい ちゃいろの みじかい 毛が 外・うしろへ ねる）
       const rf = seeded(6533);
       const fx = (color, count, len, width, jit) => {
         ctx.beginPath();
         for (let i = 0; i < count; i++) {
-          const x = -31 + rf() * 62;
-          const y = -35 + rf() * 70;
+          const x = -33 + rf() * 66;
+          const y = -36 + rf() * 71;
           const ang = flow(x, y) + (rf() - 0.5) * jit;
           const l = len * (0.7 + rf() * 0.6);
           ctx.moveTo(x, y);
@@ -838,54 +863,58 @@ const hairycrab = {
         ctx.lineCap = 'butt';
         ctx.stroke();
       };
-      fx('rgba(56,20,6,0.42)', 950, 1.55, 0.34, 0.6);
-      fx('rgba(186,112,74,0.28)', 320, 1.2, 0.3, 0.5);
-      // ② いぼの あつまり（H の みぞで 分かれた ところに、左右 対称に）: 小さな ちゃいろがかった オレンジの いぼと、
-      //    そこから 外・うしろへ 生える こい 毛の たば（3〜4本）。
-      //    （前の 絵は いぼが あかるい もも色の 大きな 点で、毛は ばらばらの むきの 棒だったので、チョコの ドーナツの トッピングに 見えた＝見なおし 2）
+      // こい 毛（すくなめ）と きんいろの 毛（多め）: ビロードの ような けば立ちだが、こうらの 色と いぼが すけて 見える
+      fx('rgba(66,24,8,0.3)', 480, 1.5, 0.32, 0.6);
+      fx('rgba(232,178,118,0.34)', 400, 1.4, 0.3, 0.5);
+      // いぼの あつまり（H の みぞで 分かれた ふくらみに、左右 対称に）: あかるい いぼ・その かげ・いぼから 生える こい 毛の たば
       const rb = seeded(6532);
-      const clusters = [[0, -24, 5], [0, -12, 6], [0, 4, 4], [0, 15, 4.6], [12, -22, 4.6], [18, -10, 5], [22, 2, 5.4], [14, 8, 5], [20, 16, 4.6], [10, 24, 4], [24, -2, 3.6]];
+      const clusters = [[0, -24, 4.6], [0, -13, 5.6], [0, 8, 4.4], [0, 17, 3.6], [12, -23, 4], [18, -15, 4.4], [24, -6, 4.6], [17, 3, 5.6], [24, 10, 4.4], [18, 19, 4.4], [10, 26, 3.6], [27, -14, 3]];
       const tub = [];
       for (const [cx, cy, r] of clusters) {
-        for (let k = 0; k < r * 2.2; k++) {
-          const a = rb() * PI * 2;
+        for (let k = 0; k < r * 2.3; k++) {
+          const ang = rb() * PI * 2;
           const d = Math.sqrt(rb()) * r;
-          const x = cx + Math.cos(a) * d;
-          const y = cy + Math.sin(a) * d;
-          const rr = 0.32 + rb() * 0.26;
-          // 左右 対称（右の いぼを 左へ うつす。まんなかの あつまりは 右半分だけ 作って うつす）
+          const x = cx + Math.cos(ang) * d;
+          const y = cy + Math.sin(ang) * d;
+          const rr = 0.36 + rb() * 0.3;
           if (cx === 0 && x < 0) continue;
           tub.push([x, y, rr]);
           if (x > 0.6) tub.push([-x, y, rr]);
         }
       }
       ctx.beginPath();
-      for (const [x, y, r] of tub) { ctx.moveTo(x + 0.25 + r, y + 0.3); ctx.arc(x + 0.25, y + 0.3, r, 0, PI * 2); }
-      ctx.fillStyle = 'rgba(50,16,4,0.5)';
+      for (const [x, y, r] of tub) { ctx.moveTo(x + 0.3 + r, y + 0.36); ctx.arc(x + 0.3, y + 0.36, r, 0, PI * 2); }
+      ctx.fillStyle = 'rgba(56,18,4,0.45)';
       ctx.fill();
       ctx.beginPath();
       for (const [x, y, r] of tub) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, PI * 2); }
-      ctx.fillStyle = '#b4643a';
+      ctx.fillStyle = '#d0905e';
       ctx.fill();
       const rt = seeded(6535);
       ctx.beginPath();
       for (const [x, y] of tub) {
-        const base = flow(x, y);
-        const n = 3 + Math.floor(rt() * 3);
+        const b0 = flow(x, y);
+        const n = 3 + Math.floor(rt() * 2);
         for (let k = 0; k < n; k++) {
-          const ang = base + (k - (n - 1) / 2) * 0.4 + (rt() - 0.5) * 0.25;
+          const ang = b0 + (k - (n - 1) / 2) * 0.42 + (rt() - 0.5) * 0.25;
           const l = 1.3 + rt() * 0.8;
           ctx.moveTo(x, y);
           ctx.lineTo(x + Math.cos(ang) * l, y + Math.sin(ang) * l);
         }
       }
-      ctx.strokeStyle = 'rgba(48,16,4,0.5)';
+      ctx.strokeStyle = 'rgba(60,20,6,0.46)';
       ctx.lineWidth = 0.34;
       ctx.lineCap = 'butt';
       ctx.stroke();
     });
-    volume(ctx, cara, { dark: 0.2, wide: 4, light: 0.05 });
-    shape(ctx, cara, null, C.edgeSoft, 0.4);
+    volume(ctx, cara, { dark: 0.13, wide: 3.6, light: 0.05 });
+    shape(ctx, cara, null, C.edgeSoft, 0.42);
+    // 目（くろい 目玉に 光）と、目の あいだの 小さな 触角
+    for (const sd of [1, -1]) {
+      disc(ctx, sd * 9.8, -33.2, 2.1, '#1c0a04', 'rgba(255,206,170,0.45)', 0.35);
+      disc(ctx, sd * 9.2, -34, 0.6, 'rgba(255,255,255,0.75)');
+      stroke(ctx, [[sd * 4.6, -32.4], [sd * 5.6, -38], [sd * 4.8, -41.6]], 'rgba(122,52,24,0.9)', 0.55);
+    }
   },
 };
 
@@ -2247,7 +2276,7 @@ export const MARK_POINTS = {
   walrus: [[-70, 8], [-77, -22], [-40, -8], [56, 42]],
   loggerhead: [[-44, 0], [10, 12], [-2, -19], [-52, -3]],
   horseshoecrab: [[-62, 12], [-19.5, -24.5], [50, 0], [-52, -25]],
-  hairycrab: [[-14, 6], [0, 24], [47, 3], [14, -14]],
+  hairycrab: [[-24, -4], [0, 30], [40, -6], [14, -2]],
   americanlobster: [[-80, -26], [10, -44], [-62, 0], [-24, 2]],
   blueringedoctopus: [[-8, -36], [6, -32], [-46, -15]],
   manilaclam: [[18, -3], [-34, -8], [-44, 14], [69, -7]],
