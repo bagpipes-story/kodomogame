@@ -70,6 +70,8 @@ const PRECACHE = [
   './js/zukan/catalog/sea2.js',
   './js/zukan/catalog/sea3.js',
   './js/zukan/catalog/sea4.js',
+  './js/zukan/catalog/sea5.js',
+  './js/zukan/catalog/sea6.js',
   './js/zukan/catalog/animal.js',
   './js/zukan/catalog/animal2.js',
   './js/zukan/catalog/animal3.js',
