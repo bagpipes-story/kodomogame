@@ -355,7 +355,7 @@ for (const s of ZUKAN_ONLY_SETS) assert.ok(hasZukanArt(s), `ずかんだけの �
 }
 const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herpCatalog4, herpCatalog5, herpCatalog6, herpCatalog7, herpCatalog8, herpCatalog9);
 const nHerp = checkSet('herp', herpCatalog, herpText);
-assert.strictEqual(nHerp, 50); // v0.31.0 で 50種（herp6・herp7 に 20種）
+assert.strictEqual(nHerp, 70); // v0.31.0 で 50種（herp6・herp7 に 20種）、v0.34.0 で 70種（herp8・herp9 に 20種）
 for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 {
   // つみきが ないので かんたん（level 1）・ふつう（level 2 まで）の 顔ぶれも ずかん画から。10問に 足りる 数（同じ 子ばかりに しない）

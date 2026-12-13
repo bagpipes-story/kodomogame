@@ -1,6 +1,6 @@
 // catalog/herp.js — はちゅうるい・りょうせいるいの ずかん画（v0.26.0。別冊05 §3）。ずかんだけの なかま（つみきが ない。§5.1）。
 // なまえあての かんたん〜おとなと その ずかんで 使う（かんたん＝level 1、ふつう・むずかしい＝level 2 まで、おとな＝ぜんぶ）。
-// この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は herp2.js（トカゲ・ヤモリ）、herp3.js（ヘビ）、herp4.js（カメ・ワニ・イモリ・サンショウウオ）、herp5.js（カエル）、v0.31.0 で 足した 20種は herp6.js（トカゲ・ヘビ）・herp7.js（カメ・ワニ・カエル・イモリ・サンショウウオ）。
+// この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は herp2.js（トカゲ・ヤモリ）、herp3.js（ヘビ）、herp4.js（カメ・ワニ・イモリ・サンショウウオ）、herp5.js（カエル）、v0.31.0 で 足した 20種は herp6.js（トカゲ・ヘビ）・herp7.js（カメ・ワニ・カエル・イモリ・サンショウウオ）、v0.34.0 で 足した 20種は herp8.js（トカゲ・ヘビ）・herp9.js（カメ・カエル・イモリ・サンショウウオ）。
 // きまり（ほかの なかまと 同じ）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイント（i18n/zukan/herp.js の marks）を 先に 決めて その とおりに 描く
 // - 真横から（左むき）。からだは ひとつづきの りんかく（blob）で、つなぎめに すきまや 線を 出さない。もようは ふぞろいに（バーコードに しない）
@@ -18,11 +18,13 @@ export const GROUPS = [
   'moleSalamander', 'newt',
   // v0.31.0 で 足した 見出し
   'basilisk', 'helo', 'boa', 'chelid', 'crocodylid', 'rhacophorid', 'hynobiid', 'proteid',
+  // v0.34.0 で 足した 見出し
+  'pignose',
 ];
 export const ORDERS = [
   { key: 'lizard', groups: ['gecko', 'eyelidGecko', 'skink', 'lacertid', 'iguana', 'basilisk', 'chameleon', 'agama', 'helo', 'monitor'] },
   { key: 'snake', groups: ['viper', 'colubrid', 'elapid', 'python', 'boa'] },
-  { key: 'turtle', groups: ['pondSlider', 'pondTurtle', 'tortoise', 'snapping', 'chelid'] },
+  { key: 'turtle', groups: ['pondSlider', 'pondTurtle', 'tortoise', 'snapping', 'pignose', 'chelid'] },
   { key: 'crocodile', groups: ['alligator', 'crocodylid', 'gavial'] },
   { key: 'frog', groups: ['treeFrog', 'rhacophorid', 'toad', 'trueFrog', 'poisonFrog', 'hornedFrog', 'goliath'] },
   { key: 'salamander', groups: ['hynobiid', 'moleSalamander', 'newt', 'proteid'] },
