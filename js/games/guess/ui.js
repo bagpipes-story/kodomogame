@@ -632,7 +632,12 @@ export function mount(root, config, { onExit, onBack }) {
           // ひとこと（v0.30.0）: きょうりゅうの ずかんに いる よくりゅう・くびながりゅう などに「きょうりゅう では ない」と 出す
           note: info.note ?? null,
           // にている なかまは その なかまに いる 種類だけ（v0.21.0。描いて いる とちゅうで 絵の ない 種類が あっても こわれない ように）
-          marks: info.marks, points: sp.marks ?? [], similar: (sp.similar ?? []).filter((o) => zset.species[o]), art: zset.art(id),
+          marks: info.marks, similar: (sp.similar ?? []).filter((o) => zset.species[o]), art: zset.art(id),
+          // 見分けポイントの 印（i ＝ 番号。null の 印は 2まいめの 絵 だけに ある）
+          points: (sp.marks ?? []).map((p, i) => p && { i, x: p[0], y: p[1], side: p[2] }).filter(Boolean),
+          // 2まいめの 絵（v0.33.2）: 1まいの 絵では つたわりにくい 種類（ハマグリの とじた から・アワビの から の がわ など）。見出しは views
+          second: sp.alt ? { art: zset.altArt(id), points: sp.alt.marks.map(([i, x, y, side]) => ({ i, x, y, side })) } : null,
+          views: info.views ?? null,
           // ぶんるい（v0.19.5）: 目・科・属・しゅ（図鑑と 同じ じゅん）
           tax: [
             [text.guessZukanTaxOrder, `${zset.taxOrderOf(id)}${text.guessZukanTaxOrder}`],

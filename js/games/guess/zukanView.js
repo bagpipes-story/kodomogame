@@ -14,7 +14,8 @@ const MARK_R = 11; // 番号の まるの 半径（CSS px）
 //   title, bookLabel, note, ids, found: Set, nameOf(id), thumb(id, found) → canvas,
 //   tabs: null | [{ key, label, ids, sections: [{ label, ids }] }]（v0.19.4: 図鑑と 同じ 2だん。タブ＝目、見出し＝科）,
 //   allSections: 「ぜんぶ」タブの 見出しごとの ならび（目ごと）,
-//   detail: null | (id) → { name, groupLabel, note?, size, where, marks: [文字], points: [[x, y]], similar: [id], art },
+//   detail: null | (id) → { name, groupLabel, note?, size, where, marks: [文字], points: [{ i, x, y, side? }], similar: [id], art,
+//            second?: { art, points }（2まいめの 絵。v0.33.2）, views?: [1まいめの 見出し, 2まいめの 見出し] },
 //   onTap(), onClose(), signal
 // }
 export function openZukanView(overlay, opts) {
@@ -108,9 +109,9 @@ export function openZukanView(overlay, opts) {
 
   // 大きな 絵＋見分けポイントの 番号。図鑑の ように 番号は 絵の 左右の よはくに たてに ならべ、点から 線で むすぶ
   // （絵の 上に 番号を おくと からだの もようが かくれる ため）
-  function bigPicture(d) {
+  // points: [{ i（見分けポイントの 番号）, x, y, side? }]。2まいめの 絵（v0.33.2）も 同じ 形で 描く
+  function bigPicture(art, points) {
     const canvas = el('canvas', 'kgb-guess-zukan-big');
-    const art = d.art;
     const fullW = art.w + art.pad * 2;
     const fullH = art.h + art.pad * 2;
     const side = MARK_R * 2 + 16; // 左右の 番号の はば
@@ -135,7 +136,7 @@ export function openZukanView(overlay, opts) {
     const gap = r * 2 + 4 * dpr;
     // 番号の 位置: 点が 絵の まんなかより 右なら 右の よはく、左なら 左（3つめの 数 1／-1 で 右／左に きめられる）。
     // 同じ がわは 上から じゅんに かさならない ように
-    const marks = d.points.map(([x, y, side], i) => ({ i, px: x * s + tx, py: y * s + ty, right: side ? side > 0 : x >= cx }));
+    const marks = points.map(({ i, x, y, side }) => ({ i, px: x * s + tx, py: y * s + ty, right: side ? side > 0 : x >= cx }));
     for (const right of [true, false]) {
       const list = marks.filter((m) => m.right === right).sort((m1, m2) => m1.py - m2.py);
       let last = -Infinity;
@@ -192,7 +193,10 @@ export function openZukanView(overlay, opts) {
     // ひとこと（v0.30.0）: 名前の すぐ 下に 出す（「きょうりゅう では ない」を 見おとさない ように）
     if (d.note) head.append(el('p', 'kgb-guess-zukan-caution', d.note));
     const pic = el('div', 'kgb-guess-zukan-bigwrap');
-    pic.append(bigPicture(d));
+    // 2まいめの 絵（v0.33.2）: 1まいの 絵では つたわりにくい 種類は、見出しを つけて 2まいの 絵を ならべる（番号は 見える ほうの 絵に つく）
+    if (d.second && d.views) pic.append(el('p', 'kgb-guess-zukan-view', d.views[0]));
+    pic.append(bigPicture(d.art, d.points));
+    if (d.second && d.views) pic.append(el('p', 'kgb-guess-zukan-view', d.views[1]), bigPicture(d.second.art, d.second.points));
     const facts = el('dl', 'kgb-guess-zukan-facts');
     for (const [label, value] of [[text.guessZukanSize, d.size], [d.whereLabel ?? text.guessZukanWhere, d.where]]) facts.append(el('dt', '', label), el('dd', '', value));
     const marksHead = el('p', 'kgb-guess-zukan-sub', text.guessZukanMarks);

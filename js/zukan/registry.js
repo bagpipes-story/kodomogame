@@ -53,8 +53,9 @@ export function hasZukanArt(set) {
 
 const cache = new Map();
 
-// { ids, groups, species, art(id) → { minX, minY, w, h, pad, draw(ctx) }, name(id), info(id), groupName(group) }
-// species[id].marks = 見分けポイントの 印の 場所（v0.19.3。詳細ページ）
+// { ids, groups, species, art(id) → { minX, minY, w, h, pad, draw(ctx) }, altArt(id), name(id), info(id), groupName(group) }
+// species[id].marks = 見分けポイントの 印の 場所（v0.19.3。詳細ページ）。null の 印は 2まいめの 絵 だけに ある
+// species[id].alt = 2まいめの 絵（v0.33.2。{ box, draw, marks: [[見分けポイントの 番号, x, y], …] }）。1まいの 絵では つたわりにくい 種類の 詳細ページに 出す
 export function loadZukanSet(set) {
   if (!hasZukanArt(set)) return Promise.resolve(null);
   if (!cache.has(set)) {
@@ -72,6 +73,11 @@ export function loadZukanSet(set) {
 export function makeSet(catalog, words) {
   const species = catalog.SPECIES;
   const arts = new Map();
+  const alts = new Map();
+  const toArt = (v) => {
+    const [x0, y0, x1, y1] = v.box;
+    return { minX: x0, minY: y0, w: x1 - x0, h: y1 - y0, pad: v.pad ?? 4, draw: (ctx) => v.draw(ctx) };
+  };
   return {
     ids: Object.keys(species),
     groups: catalog.GROUPS,
@@ -80,10 +86,16 @@ export function makeSet(catalog, words) {
       if (!arts.has(id)) {
         const sp = species[id];
         if (!sp) return null;
-        const [x0, y0, x1, y1] = sp.box;
-        arts.set(id, { minX: x0, minY: y0, w: x1 - x0, h: y1 - y0, pad: sp.pad ?? 4, draw: (ctx) => sp.draw(ctx) });
+        arts.set(id, toArt(sp));
       }
       return arts.get(id);
+    },
+    // 2まいめの 絵（v0.33.2。ない 種類は null）。なまえあての 出題・一覧の 小さい 絵は 1まいめ だけ
+    altArt(id) {
+      const sp = species[id];
+      if (!sp?.alt) return null;
+      if (!alts.has(id)) alts.set(id, toArt(sp.alt));
+      return alts.get(id);
     },
     name(id) {
       return words.species[id]?.name ?? '';

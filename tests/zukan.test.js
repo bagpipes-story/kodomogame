@@ -162,36 +162,59 @@ function checkSet(set, catalog, words) {
     assert.ok(info.marks.length >= 2, `${id}: 見分けポイントは 2つ いじょう`);
     // 見分けポイントの 印（v0.19.3）: 文字と 同じ 数で、絵の はこの 中
     assert.ok(Array.isArray(sp.marks) && sp.marks.length === info.marks.length, `${id}: 印の 数（${sp.marks?.length}）が 見分けポイントの 数（${info.marks.length}）と ちがう`);
-    for (const [mx, my] of sp.marks) {
-      const [bx0, by0, bx1, by1] = sp.box;
-      assert.ok(mx >= bx0 && mx <= bx1 && my >= by0 && my <= by1, `${id}: 印 ${mx},${my} が 絵の はこの 外`);
+    // 2まいめの 絵（v0.33.2）: 1まいの 絵では つたわりにくい 種類は、詳細ページに 2まいめ（sp.alt）を 出す。
+    // 印は 見える ほうの 絵に つける（1まいめの 印が null なら「2まいめ だけ」）。どの 見分けポイントも どちらかの 絵に 印が ある
+    const shown = new Set();
+    const inBox = ([mx, my], [bx0, by0, bx1, by1], where) =>
+      assert.ok(mx >= bx0 && mx <= bx1 && my >= by0 && my <= by1, `${id}: ${where}印 ${mx},${my} が 絵の はこの 外`);
+    sp.marks.forEach((p, i) => {
+      if (!p) return;
+      inBox(p, sp.box, '');
+      shown.add(i);
+    });
+    if (sp.alt) {
+      assert.ok(Array.isArray(info.views) && info.views.length === 2 && info.views.every((v) => typeof v === 'string' && v.length > 0 && !KANJI.test(v)), `${id}: 2まいの 絵の 見出し（views）`);
+      assert.ok(Array.isArray(sp.alt.marks), `${id}: 2まいめの 印`);
+      for (const [i, mx, my] of sp.alt.marks) {
+        assert.ok(Number.isInteger(i) && i >= 0 && i < info.marks.length, `${id}: 2まいめの 印の 番号 ${i}`);
+        inBox([mx, my], sp.alt.box, '2まいめの ');
+        shown.add(i);
+      }
+      checkArt(`${id}（2まいめ）`, z.altArt(id));
+    } else {
+      assert.strictEqual(info.views, undefined, `${id}: 2まいめの 絵が ないのに 見出し（views）が ある`);
     }
+    for (let i = 0; i < info.marks.length; i++) assert.ok(shown.has(i), `${id}: 見分けポイント ${i + 1} の 印が どの 絵にも ない`);
     // ぶんるい（v0.19.5）: 科・属は カタカナ
     // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0／きょうりゅうの 竜盤目・鳥盤目。v0.25.0／翼竜目・首長竜目・魚竜目。v0.30.0）だけ ひらがなの 読み
     assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく', 'りゅうばん', 'ちょうばん', 'よくりゅう', 'くびながりゅう', 'ぎょりゅう'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.family ?? ''), `${id}: 科 ${info.family}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.genus ?? ''), `${id}: 属 ${info.genus}`);
-    for (const str of [info.name, info.size, info.where, ...info.marks]) {
+    for (const str of [info.name, info.size, info.where, ...info.marks, ...(info.views ?? [])]) {
       assert.ok(typeof str === 'string' && str.length > 0, `${id}: 文字が からっぽ`);
       assert.ok(!KANJI.test(str), `${id}: 漢字を つかわない「${str}」`);
     }
     // 描く: エラーなし・点が はこ（＋すこしの ゆとり）に おさまる
-    const art = z.art(id);
-    assert.ok(art.w > 0 && art.h > 0, `${id}: はこ`);
-    const ctx = fakeCtx();
-    art.draw(ctx);
-    assert.ok(ctx.pts.length > 50, `${id}: なにか 描いている`);
-    const slack = 6;
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const [x, y] of ctx.pts) {
-      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-    }
-    assert.ok(x0 >= art.minX - slack && x1 <= art.minX + art.w + slack && y0 >= art.minY - slack && y1 <= art.minY + art.h + slack,
-      `${id}: はこから はみだす（描いた はんい ${x0.toFixed(0)},${y0.toFixed(0)}〜${x1.toFixed(0)},${y1.toFixed(0)}）`);
-    // はこが 大きすぎても 絵が 小さく なる
-    assert.ok(x1 - x0 >= art.w * 0.85 && y1 - y0 >= art.h * 0.85, `${id}: はこが 大きすぎる（描いた はんい ${(x1 - x0).toFixed(0)}×${(y1 - y0).toFixed(0)}、はこ ${art.w}×${art.h}）`);
+    checkArt(id, z.art(id));
   }
   return ids.length;
+}
+
+// 絵 1まいを 描いて、はこに おさまるか・はこが 大きすぎないかを 見る（2まいめの 絵も 同じ。v0.33.2）
+function checkArt(id, art) {
+  assert.ok(art && art.w > 0 && art.h > 0, `${id}: はこ`);
+  const ctx = fakeCtx();
+  art.draw(ctx);
+  assert.ok(ctx.pts.length > 50, `${id}: なにか 描いている`);
+  const slack = 6;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of ctx.pts) {
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  assert.ok(x0 >= art.minX - slack && x1 <= art.minX + art.w + slack && y0 >= art.minY - slack && y1 <= art.minY + art.h + slack,
+    `${id}: はこから はみだす（描いた はんい ${x0.toFixed(0)},${y0.toFixed(0)}〜${x1.toFixed(0)},${y1.toFixed(0)}）`);
+  // はこが 大きすぎても 絵が 小さく なる
+  assert.ok(x1 - x0 >= art.w * 0.85 && y1 - y0 >= art.h * 0.85, `${id}: はこが 大きすぎる（描いた はんい ${(x1 - x0).toFixed(0)}×${(y1 - y0).toFixed(0)}、はこ ${art.w}×${art.h}）`);
 }
 
 assert.ok(hasZukanArt('insect'));

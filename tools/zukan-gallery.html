@@ -73,6 +73,21 @@
       }
       card.append(c, name, meta, ol);
       grid.append(card);
+      // 2まいめの 絵（v0.33.2。詳細ページに 出す もう 1まい）が ある 種類は、となりに もう 1まい
+      const alt = z.altArt?.(id);
+      if (alt) {
+        const card2 = document.createElement('div');
+        card2.className = card.className;
+        const c2 = document.createElement('canvas');
+        c2.width = c.width;
+        c2.height = c.height;
+        drawFit(c2.getContext('2d'), alt, c2.width, c2.height);
+        const name2 = document.createElement('div');
+        name2.className = 'name';
+        name2.textContent = `${info.name}（2まいめ: ${info.views?.[1] ?? ''}）`;
+        card2.append(c2, name2);
+        grid.append(card2);
+      }
     }
   }
   render();

@@ -554,7 +554,8 @@ button.kgb-guess-zukan-cell:active {
 
 .kgb-guess-zukan-bigwrap {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   border-radius: var(--kgb-radius);
   background: var(--kgb-white);
   box-shadow: 0 4px 0 var(--kgb-shadow);
@@ -563,6 +564,17 @@ button.kgb-guess-zukan-cell:active {
 .kgb-guess-zukan-big {
   display: block;
   max-width: 100%;
+}
+
+.kgb-guess-zukan-view {
+  /* 2まいの 絵の 見出し（v0.33.2。「くちを あけた ところ」「からを とじた ところ」など） */
+  align-self: flex-start;
+  margin: 10px 0 0 12px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: #f4efe6;
+  font-size: 15px;
+  font-weight: bold;
 }
 
 .kgb-guess-zukan-facts {
