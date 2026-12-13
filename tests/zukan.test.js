@@ -79,6 +79,8 @@ import * as herpCatalog4 from '../js/zukan/catalog/herp4.js';
 import * as herpCatalog5 from '../js/zukan/catalog/herp5.js';
 import * as herpCatalog6 from '../js/zukan/catalog/herp6.js';
 import * as herpCatalog7 from '../js/zukan/catalog/herp7.js';
+import * as herpCatalog8 from '../js/zukan/catalog/herp8.js';
+import * as herpCatalog9 from '../js/zukan/catalog/herp9.js';
 import { ZUKAN_TEXT as herpText } from '../js/i18n/zukan/herp.js';
 import * as plantCatalog1 from '../js/zukan/catalog/plant.js';
 import * as plantCatalog2 from '../js/zukan/catalog/plant2.js';
@@ -338,20 +340,20 @@ assert.strictEqual(nDino, 50); // v0.30.0 で 50種（足した 20種は ずか�
 }
 for (const id of Object.keys(dinoText.species)) assert.ok(dinoCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
-// はちゅうるい・りょうせいるい（v0.26.0。v0.31.0 で 50種）: ずかんだけの なかま。herp.js は なかまと タブ、絵は herp2〜herp7.js
+// はちゅうるい・りょうせいるい（v0.26.0。v0.31.0 で 50種、v0.34.0 で 70種）: ずかんだけの なかま。herp.js は なかまと タブ、絵は herp2〜herp9.js
 assert.ok(hasZukanArt('herp'));
 assert.ok(!BLOCK_SETS.herp, 'はちゅうるい・りょうせいるいは つみきに しない（ずかんだけ）');
 for (const s of ZUKAN_ONLY_SETS) assert.ok(hasZukanArt(s), `ずかんだけの なかま ${s} に ずかん画が ない`);
 {
   const seen = new Set();
-  for (const [file, cat] of [['herp', herpCatalog1], ['herp2', herpCatalog2], ['herp3', herpCatalog3], ['herp4', herpCatalog4], ['herp5', herpCatalog5], ['herp6', herpCatalog6], ['herp7', herpCatalog7]]) {
+  for (const [file, cat] of [['herp', herpCatalog1], ['herp2', herpCatalog2], ['herp3', herpCatalog3], ['herp4', herpCatalog4], ['herp5', herpCatalog5], ['herp6', herpCatalog6], ['herp7', herpCatalog7], ['herp8', herpCatalog8], ['herp9', herpCatalog9]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herpCatalog4, herpCatalog5, herpCatalog6, herpCatalog7);
+const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herpCatalog4, herpCatalog5, herpCatalog6, herpCatalog7, herpCatalog8, herpCatalog9);
 const nHerp = checkSet('herp', herpCatalog, herpText);
 assert.strictEqual(nHerp, 50); // v0.31.0 で 50種（herp6・herp7 に 20種）
 for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id], `文字だけ ある: ${id}`);
