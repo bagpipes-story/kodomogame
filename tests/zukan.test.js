@@ -280,7 +280,7 @@ assert.ok(hasZukanArt('bird'));
 }
 const birdCatalog = mergeCatalogs(birdCatalog1, birdCatalog2, birdCatalog3, birdCatalog4, birdCatalog5, birdCatalog6, birdCatalog7, birdCatalog8, birdCatalog9, birdCatalog10, birdCatalog11, birdCatalog12);
 const nBird = checkSet('bird', birdCatalog, birdText);
-assert.strictEqual(nBird, 80); // 48種（つみきと 同じ ID）＋ v0.22.2 の 32種
+assert.strictEqual(nBird, 100); // 48種（つみきと 同じ ID）＋ v0.22.2 の 32種 ＋ v0.35.0 の 20種（ひがたの とり など）
 for (const id of Object.keys(birdText.species)) assert.ok(birdCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('sparrow'), 'スズメ');
 assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('greyHeron'), 'ペリカン');
