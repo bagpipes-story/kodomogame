@@ -63,6 +63,7 @@ export const ZUKAN_TEXT = {
     cassowary: 'ヒクイドリの なかま',
     swallow: 'ツバメの なかま',
     warbler: 'ウグイスの なかま',
+    reedWarbler: 'ヨシキリの なかま',
     bulbul: 'ヒヨドリの なかま',
     shrike: 'モズの なかま',
     snipe: 'シギの なかま',

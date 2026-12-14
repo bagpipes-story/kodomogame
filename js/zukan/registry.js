@@ -20,11 +20,12 @@ const LOADERS = {
     import('./catalog/animal14.js'), import('./catalog/animal15.js'), import('./catalog/animal16.js'),
     import('./catalog/animal17.js'), import('./catalog/animal18.js'), import('./catalog/animal19.js'), import('../i18n/zukan/animal.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
-  // とり（v0.22.0）: bird.js = なかま・タブと とりを 描く 部品、bird2〜bird6.js = 絵（48種）、bird7〜bird10.js = v0.22.2 で 足した 32種、bird11・bird12.js = v0.35.0 で 足した 20種
+  // とり（v0.22.0）: bird.js = なかま・タブと とりを 描く 部品、bird2〜bird6.js = 絵（48種）、bird7〜bird10.js = v0.22.2 で 足した 32種、bird11・bird12.js = v0.35.0 で 足した 20種、bird13・bird14.js = v0.36.0 で 足した 20種
   bird: () => Promise.all([import('./catalog/bird.js'), import('./catalog/bird2.js'), import('./catalog/bird3.js'), import('./catalog/bird4.js'),
     import('./catalog/bird5.js'), import('./catalog/bird6.js'),
     import('./catalog/bird7.js'), import('./catalog/bird8.js'), import('./catalog/bird9.js'), import('./catalog/bird10.js'),
-    import('./catalog/bird11.js'), import('./catalog/bird12.js'), import('../i18n/zukan/bird.js')])
+    import('./catalog/bird11.js'), import('./catalog/bird12.js'), import('./catalog/bird13.js'), import('./catalog/bird14.js'),
+    import('../i18n/zukan/bird.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
   // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）、fresh5・fresh6.js = v0.28.0 で 足した 20種
   fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('./catalog/fresh5.js'), import('./catalog/fresh6.js'), import('../i18n/zukan/fresh.js')])
