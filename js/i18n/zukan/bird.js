@@ -33,7 +33,7 @@ export const ZUKAN_TEXT = {
   orders: {
     songbird: 'スズメ・カラス', kingfisher: 'カワセミ・キツツキ', waterfowl: 'カモ・カイツブリ', shore: 'カモメ・チドリ',
     seabird: 'ペンギン・アホウドリ', heron: 'サギ・ペリカン', crane: 'ツル・クイナ', pheasant: 'キジ・クジャク', raptor: 'タカ・フクロウ',
-    parrot: 'ハト・インコ・オオハシ', ratite: 'キーウィ・ヒクイドリ',
+    parrot: 'ハト・インコ・カッコウ ほか', ratite: 'キーウィ・ヒクイドリ',
   },
   // タブの 中の 見出し（科）
   groups: {
@@ -73,6 +73,11 @@ export const ZUKAN_TEXT = {
     swallow: 'ツバメの なかま',
     warbler: 'ウグイスの なかま',
     reedWarbler: 'ヨシキリの なかま',
+    lark: 'ヒバリの なかま',
+    thrush: 'ツグミの なかま',
+    bunting: 'ホオジロの なかま',
+    finch: 'アトリの なかま',
+    monarch: 'カササギヒタキの なかま',
     bulbul: 'ヒヨドリの なかま',
     shrike: 'モズの なかま',
     snipe: 'シギの なかま',
@@ -82,6 +87,7 @@ export const ZUKAN_TEXT = {
     falcon: 'ハヤブサの なかま',
     secretarybird: 'ヘビクイワシの なかま',
     pigeon: 'ハトの なかま',
+    cuckoo: 'カッコウの なかま',
     parrot: 'インコの なかま',
     toucan: 'オオハシの なかま',
     emu: 'エミューの なかま',

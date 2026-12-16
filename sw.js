@@ -107,6 +107,8 @@ const PRECACHE = [
   './js/zukan/catalog/bird12.js',
   './js/zukan/catalog/bird13.js',
   './js/zukan/catalog/bird14.js',
+  './js/zukan/catalog/bird15.js',
+  './js/zukan/catalog/bird16.js',
   './js/zukan/catalog/fresh.js',
   './js/zukan/catalog/fresh2.js',
   './js/zukan/catalog/fresh3.js',
