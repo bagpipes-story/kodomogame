@@ -3,10 +3,12 @@
 // 1,000種を こえても はじめの 画面が 重く ならない ように するため。読むのは アプリの 中の ファイルだけ（外部通信では ない）。
 // まだ ずかん画に なって いない なかまは null（なまえあては いままでの つみきの 絵を 使う）。
 
-// むしは 絵の ファイルを 3つに 分けて ある（insect.js = はじめの 30種と 描く 型、insect2.js = v0.19.10 の 30種、insect3.js = v0.19.12 の 30種）
+// むしは 絵の ファイルを 6つに 分けて ある（insect.js = はじめの 30種と 描く 型、insect2.js = v0.19.10 の 30種、insect3.js = v0.19.12 の 30種、
+//   insect4〜insect6.js = v0.38.0 の 30種（こうちゅう・チョウ ガ／ハチ アリ・カメムシ・トンボ ほか／バッタ・カマキリ・ほかの むし）
 const LOADERS = {
-  insect: () => Promise.all([import('./catalog/insect.js'), import('./catalog/insect2.js'), import('./catalog/insect3.js'), import('../i18n/zukan/insect.js')])
-    .then(([a, b, c, words]) => [mergeCatalogs(a, b, c), words]),
+  insect: () => Promise.all([import('./catalog/insect.js'), import('./catalog/insect2.js'), import('./catalog/insect3.js'),
+    import('./catalog/insect4.js'), import('./catalog/insect5.js'), import('./catalog/insect6.js'), import('../i18n/zukan/insect.js')])
+    .then(([a, b, c, d, e, f, words]) => [mergeCatalogs(a, b, c, d, e, f), words]),
   // うみ: sea.js = はじめの 30種と 描く 部品（v0.20.0）、sea2〜sea4.js = v0.20.6 の 30種（さかな／ほにゅうるい・とり・カメ／エビ カニ・かい ほか）、
   //   sea5・sea6.js = v0.32.0 の 20種（さかな・イッカク／セイウチ・カメ・エビ カニ・かい・イソギンチャク サンゴ）、
   //   sea7・sea8.js = v0.33.0 の 20種（さかな・スナメリ・マナティー／ゾウアザラシ・カメ・エビ カニ・かい・ホヤ・クラゲ）

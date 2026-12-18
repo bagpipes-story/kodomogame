@@ -15,16 +15,23 @@ import {
 
 // GROUPS = 科（か）くらいの なかま、ORDERS = 目（もく）。図鑑と 同じ 2だんで ならべる（v0.19.4。ずかんの タブ＝目、タブの 中の 見出し＝科）。
 // カブトムシ・クワガタムシも こうちゅう（甲虫目）、セミは カメムシ目、カマキリと ナナフシは べつの 目
-export const GROUPS = ['kabuto', 'stag', 'beetle', 'butterfly', 'moth', 'bee', 'ant', 'cicada', 'waterbug', 'dragonfly', 'damselfly', 'grasshopper', 'mantis', 'stick'];
+// v0.38.0: カメムシ・イトトンボの なかまと、目が まざる 2つの タブ（ほかの 目の こんちゅう／こんちゅう では ない むし）を 足した。
+// この 2つの タブの 種類は、文字（i18n/zukan/insect.js）に 種類ごとの order（目）を 書く
+export const GROUPS = [
+  'kabuto', 'stag', 'beetle', 'butterfly', 'moth', 'bee', 'ant', 'cicada', 'waterbug', 'shieldbug', 'dragonfly', 'damselfly', 'narrowWing', 'grasshopper', 'mantis', 'stick',
+  'fly', 'earwig', 'antlion', 'pillBug', 'spider', 'snail',
+];
 export const ORDERS = [
   { key: 'coleoptera', groups: ['kabuto', 'stag', 'beetle'] },
   { key: 'lepidoptera', groups: ['butterfly', 'moth'] },
   { key: 'hymenoptera', groups: ['bee', 'ant'] },
-  { key: 'hemiptera', groups: ['cicada', 'waterbug'] },
-  { key: 'odonata', groups: ['dragonfly', 'damselfly'] },
+  { key: 'hemiptera', groups: ['cicada', 'waterbug', 'shieldbug'] },
+  { key: 'odonata', groups: ['dragonfly', 'damselfly', 'narrowWing'] },
   { key: 'orthoptera', groups: ['grasshopper'] },
   { key: 'mantodea', groups: ['mantis'] },
   { key: 'phasmatodea', groups: ['stick'] },
+  { key: 'otherInsects', groups: ['fly', 'earwig', 'antlion'] },
+  { key: 'notInsect', groups: ['pillBug', 'spider', 'snail'] },
 ];
 
 // ---------- 甲虫（真上から） ----------

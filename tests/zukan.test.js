@@ -9,6 +9,9 @@ import { loadZukanSet, makeSet, hasZukanArt, mergeCatalogs } from '../js/zukan/r
 import * as insectCatalog1 from '../js/zukan/catalog/insect.js';
 import * as insectCatalog2 from '../js/zukan/catalog/insect2.js';
 import * as insectCatalog3 from '../js/zukan/catalog/insect3.js';
+import * as insectCatalog4 from '../js/zukan/catalog/insect4.js';
+import * as insectCatalog5 from '../js/zukan/catalog/insect5.js';
+import * as insectCatalog6 from '../js/zukan/catalog/insect6.js';
 import { ZUKAN_TEXT as insectText } from '../js/i18n/zukan/insect.js';
 import * as seaCatalog1 from '../js/zukan/catalog/sea.js';
 import * as seaCatalog2 from '../js/zukan/catalog/sea2.js';
@@ -227,12 +230,23 @@ function checkArt(id, art) {
 
 assert.ok(hasZukanArt('insect'));
 assert.ok(!hasZukanArt('pref'), 'ちずは ずかん画に しない');
-// むしは 絵の ファイルが 3つ（v0.19.10・v0.19.12）。同じ ID が 2つの ファイルに ない こと
-for (const id of Object.keys(insectCatalog2.SPECIES)) assert.ok(!insectCatalog1.SPECIES[id], `insect2 の ${id} が insect と かさなる`);
-for (const id of Object.keys(insectCatalog3.SPECIES)) assert.ok(!insectCatalog1.SPECIES[id] && !insectCatalog2.SPECIES[id], `insect3 の ${id} が ほかの ファイルと かさなる`);
-const insectCatalog = mergeCatalogs(insectCatalog1, insectCatalog2, insectCatalog3);
+// むしは 絵の ファイルが 6つ（v0.19.10・v0.19.12・v0.38.0）。同じ ID が 2つの ファイルに ない こと
+{
+  const seen = new Set();
+  for (const [file, cat] of [['insect', insectCatalog1], ['insect2', insectCatalog2], ['insect3', insectCatalog3], ['insect4', insectCatalog4], ['insect5', insectCatalog5], ['insect6', insectCatalog6]]) {
+    for (const id of Object.keys(cat.SPECIES)) {
+      assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
+      seen.add(id);
+    }
+  }
+}
+const insectCatalog = mergeCatalogs(insectCatalog1, insectCatalog2, insectCatalog3, insectCatalog4, insectCatalog5, insectCatalog6);
 const n = checkSet('insect', insectCatalog, insectText);
-assert.strictEqual(n, 90);
+assert.strictEqual(n, 120); // v0.38.0 で 120種（insect4〜insect6 に 30種）
+// 目が まざる 2つの タブ（v0.38.0）は 種類ごとに 目を 書く
+for (const [id, sp] of Object.entries(insectCatalog.SPECIES)) {
+  if (['fly', 'earwig', 'antlion', 'pillBug', 'spider', 'snail'].includes(sp.group)) assert.ok(insectText.species[id].order, `${id}: 目が まざる タブの 種類は order を 書く`);
+}
 // 文字だけ あって 絵が ない 種類が ない こと
 for (const id of Object.keys(insectText.species)) assert.ok(insectCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
