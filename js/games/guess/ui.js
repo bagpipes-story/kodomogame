@@ -37,7 +37,7 @@ import { boundsOf } from '../balance/kit.js';
 import { hasZukanArt, loadZukanSet } from '../../zukan/registry.js';
 import { openZukanView } from './zukanView.js';
 import { text } from '../../i18n.js';
-import { playTap, playMatch, playFlutter } from '../../sound.js';
+import { playTap, playMatch, playFlutter, playBuzzer } from '../../sound.js';
 import { sayJa, cancelSpeech } from '../../speech.js';
 import { resetPraise, emitPraise, recordPlay } from '../../praise.js';
 import { loadStats, saveStats } from '../../storage.js';
@@ -47,6 +47,7 @@ const CALL_MS = 1400;      // 「おなまえ な〜んだ？」を 見せてか
 const DISSOLVE_MS = 900;   // 正解で のこりの かげが サーっと とける 時間
 const TILE_FADE = 0.07;    // マス1つが うすく なる 長さ（見えて くる 時間の わりあい）
 const GRID = 9;            // かげを 9×9 の マスに わける
+const BUZZ_MS = 900;       // まちがえた ときの「ぶぶー！」を 見せる 時間（v0.37.2）
 const NEXT_WAIT_MS = 900;  // 正解の あと「つぎ！」を 出すまで
 const ROUND_END_MS = 1500; // さいごの 問題の あと 結果を 出すまで
 const FIT = 0.84;          // 絵を キャンバスの 何わりの 大きさに 描くか
@@ -118,6 +119,16 @@ export function mount(root, config, { onExit, onBack }) {
   let newInZukan = 0;    // この ラウンドで ずかんに のった かず
   let completedZukan = false;
 
+  // 「ぶぶー！」を 絵の 上に ぽんっと 出して すぐ 消す。つづけて まちがえても 毎回 出なおす（class を 外して 1回 レイアウトを 読んでから つけなおす）
+  let buzzTimer = 0;
+  function showBuzz() {
+    buzzEl.classList.remove('is-on');
+    void buzzEl.offsetWidth;
+    buzzEl.classList.add('is-on');
+    if (buzzTimer) { clearTimeout(buzzTimer); timers.delete(buzzTimer); }
+    buzzTimer = later(() => { buzzTimer = 0; buzzEl.classList.remove('is-on'); }, BUZZ_MS);
+  }
+
   function later(fn, ms) {
     const id = setTimeout(() => {
       timers.delete(id);
@@ -162,6 +173,11 @@ export function mount(root, config, { onExit, onBack }) {
   callEl.textContent = text.guessCall;
   const nameEl = document.createElement('p');
   nameEl.className = 'kgb-guess-name';
+  // まちがえた ときの「ぶぶー！」（v0.37.2。開発者の 指示: まちがえた ことが わかりにくい。ボタンが 灰色に なるだけでは 気づきにくかった）
+  const buzzEl = document.createElement('p');
+  buzzEl.className = 'kgb-guess-buzz';
+  buzzEl.textContent = text.guessBuzz;
+  buzzEl.setAttribute('aria-hidden', 'true');
   const nextHint = document.createElement('span');
   nextHint.className = 'kgb-guess-next-hint';
   nextHint.textContent = text.ewNext;
@@ -174,7 +190,7 @@ export function mount(root, config, { onExit, onBack }) {
   qRight.className = 'kgb-guess-q is-right';
   qRight.textContent = '?';
   qRight.setAttribute('aria-hidden', 'true');
-  stage.append(canvas, qLeft, qRight, nameEl, nextHint);
+  stage.append(canvas, qLeft, qRight, nameEl, nextHint, buzzEl);
 
   // 時間の バー（しょうぶ）: CSS transition の scaleX で へっていく
   const timerBar = document.createElement('div');
@@ -464,6 +480,7 @@ export function mount(root, config, { onExit, onBack }) {
     renderChoices(q);
     nameEl.textContent = '';
     nameEl.classList.remove('is-on');
+    buzzEl.classList.remove('is-on');
     stage.classList.remove('is-pop', 'is-done');
     nextButton.classList.add('is-off');
     setStatus('');
@@ -495,14 +512,16 @@ export function mount(root, config, { onExit, onBack }) {
       // まちがい（かんたん・ふつう）: その ボタンを 灰色に（えらびなおせる。かげは そのまま 見えつづける）
       button.classList.add('is-wrong');
       button.disabled = true;
-      playFlutter();
+      playBuzzer();
+      showBuzz();
       setStatus(text.guessWrong);
       return;
     }
     if (!result.correct) {
       // まちがい（しょうぶ）: その問題は おわり。正解を 見せて つぎへ
       button.classList.add('is-wrong');
-      playFlutter();
+      playBuzzer();
+      showBuzz();
       endQuestion(result, now, elapsed, `${text.guessAnswerIs}${nameOf(state.current.answer)}${text.guessAnswerSuffix}`);
       return;
     }
@@ -733,6 +752,7 @@ export function mount(root, config, { onExit, onBack }) {
     nameEl.textContent = '';
     nameEl.classList.remove('is-on');
     callEl.classList.remove('is-on');
+    buzzEl.classList.remove('is-on');
     stage.classList.remove('is-pop', 'is-done');
     nextButton.classList.add('is-off');
     setStatus('');

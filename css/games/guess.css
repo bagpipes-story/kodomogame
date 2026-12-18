@@ -685,3 +685,42 @@ button.kgb-guess-zukan-cell:active {
     line-height: 52px;
   }
 }
+
+/* まちがえた ときの「ぶぶー！」（v0.37.2）: 絵の まんなかに ぽんっと 出て、すこし ゆれて 消える。
+   見せるのは transform と opacity だけ。かげを かくしすぎない ように 0.9びょうで 消す */
+.kgb-guess-buzz {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: #e8584a;
+  color: var(--kgb-white);
+  font-size: 40px;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(150, 50, 40, 0.5);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  pointer-events: none;
+}
+
+.kgb-guess-buzz.is-on {
+  animation: kgb-guess-buzz 0.9s ease-out forwards;
+}
+
+@keyframes kgb-guess-buzz {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  25% { transform: translate(-56%, -50%) scale(1); }
+  35% { transform: translate(-44%, -50%) scale(1); }
+  45% { transform: translate(-53%, -50%) scale(1); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgb-guess-buzz.is-on { animation: none; opacity: 1; transform: translate(-50%, -50%); }
+}

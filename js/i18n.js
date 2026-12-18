@@ -562,6 +562,7 @@ export const text = {
   guessCallSpeak: 'おなまえ なーんだ？', // 読み上げ用（「〜」は へんに 読まれるので のばし棒）
   guessCorrect: 'せいかい！',
   guessEarly: 'すこし みえた だけで わかったね！',
+  guessBuzz: 'ぶぶー！', // v0.37.2 まちがえた とき 絵の 上に 大きく 出す（開発者の 指示）
   guessWrong: 'おしい！ もういちど よく みてね',
   guessLook: 'よーく みて えらんでね',
   guessEarlyLabel: 'はやわかり',
