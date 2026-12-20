@@ -21,6 +21,8 @@ import * as seaCatalog5 from '../js/zukan/catalog/sea5.js';
 import * as seaCatalog6 from '../js/zukan/catalog/sea6.js';
 import * as seaCatalog7 from '../js/zukan/catalog/sea7.js';
 import * as seaCatalog8 from '../js/zukan/catalog/sea8.js';
+import * as seaCatalog9 from '../js/zukan/catalog/sea9.js';
+import * as seaCatalog10 from '../js/zukan/catalog/sea10.js';
 import { ZUKAN_TEXT as seaText } from '../js/i18n/zukan/sea.js';
 import * as animalCatalog1 from '../js/zukan/catalog/animal.js';
 import * as animalCatalog2 from '../js/zukan/catalog/animal2.js';
@@ -254,16 +256,16 @@ for (const id of Object.keys(insectText.species)) assert.ok(insectCatalog.SPECIE
 assert.ok(hasZukanArt('sea'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['sea', seaCatalog1], ['sea2', seaCatalog2], ['sea3', seaCatalog3], ['sea4', seaCatalog4], ['sea5', seaCatalog5], ['sea6', seaCatalog6], ['sea7', seaCatalog7], ['sea8', seaCatalog8]]) {
+  for (const [file, cat] of [['sea', seaCatalog1], ['sea2', seaCatalog2], ['sea3', seaCatalog3], ['sea4', seaCatalog4], ['sea5', seaCatalog5], ['sea6', seaCatalog6], ['sea7', seaCatalog7], ['sea8', seaCatalog8], ['sea9', seaCatalog9], ['sea10', seaCatalog10]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const seaCatalog = mergeCatalogs(seaCatalog1, seaCatalog2, seaCatalog3, seaCatalog4, seaCatalog5, seaCatalog6, seaCatalog7, seaCatalog8);
+const seaCatalog = mergeCatalogs(seaCatalog1, seaCatalog2, seaCatalog3, seaCatalog4, seaCatalog5, seaCatalog6, seaCatalog7, seaCatalog8, seaCatalog9, seaCatalog10);
 const nSea = checkSet('sea', seaCatalog, seaText);
-assert.strictEqual(nSea, 100); // v0.33.0 で 100種（sea7・sea8 に 20種）
+assert.strictEqual(nSea, 120); // v0.39.0 で 120種（sea9・sea10 に 20種）
 for (const id of Object.keys(seaText.species)) assert.ok(seaCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(seaCatalog, seaText).taxOrderOf('tuna'), 'スズキ');
 assert.strictEqual(makeSet(insectCatalog, insectText).taxOrderOf('ladybug'), 'コウチュウ');
@@ -417,7 +419,7 @@ assert.strictEqual(a.name('ladybug'), 'ナナホシテントウ');
 assert.strictEqual(await loadZukanSet('pref'), null);
 
 assert.strictEqual((await loadZukanSet('sea')).name('whale'), 'シロナガスクジラ');
-assert.strictEqual((await loadZukanSet('sea')).ids.length, 100);
+assert.strictEqual((await loadZukanSet('sea')).ids.length, 120);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
