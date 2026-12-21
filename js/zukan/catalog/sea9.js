@@ -877,9 +877,9 @@ const japaneseSeaperch = {
 const GZ_SPINE = [[-70, 1], [-56, 0.2], [-38, -0.4], [-16, 0], [8, 0.6], [30, 1], [50, 1.4], [68, 2]];
 // あたまの すぐ うしろが いちばん ふとく（ずんぐり）、そこから おへ ほそく なる
 const GZ_W = [16, 23, 23.6, 21.4, 18.4, 14, 9.2, 4.6, 1.4];
-// lw = りんかくの 線の ふとさの かけ算（ゴンズイだまの 小さな さかなは ほそく。こい 線で かこむと シールに 見えた）。far = おくの さかな（はいいろがかって くらい）
+// lw = りんかくの 線の ふとさの かけ算（ゴンズイだまの 小さな さかなは ほそく。こい 線で かこむと シールに 見えた）。far = おくの さかな（くろに ちかく、すじも くすんだ きいろ。はいいろだと おくの 子が すけて 見え、まるみが 出なかった）
 function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
-  const edge = far ? '#2e2620' : '#140e08';
+  const edge = far ? '#0a0604' : '#140e08';
   const M = (pts) => pts.map(([x, y, k]) => (k ? [...T(x, y), k] : T(x, y)));
   const B = snake(GZ_SPINE, GZ_W, full ? 56 : 28);
   const n = B.c.length;
@@ -910,7 +910,7 @@ function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
   finPts.push([c[n - 1][0] + (tx / tl) * 3.4 * sc, c[n - 1][1] + (ty / tl) * 3.4 * sc, 1]);
   for (let i = n - 1; i > b; i--) finPts.push(off(down, i, ramp(i, b, h)));
   finPts.push([...off(down, b, -0.6 * sc), 1]);
-  const finCol = far ? '#3a332e' : '#3a2e24';
+  const finCol = far ? '#1e1610' : '#3a2e24';
   shape(ctx, finPts, finCol, edge, full ? 0.45 : 0.35 * lw);
   if (full) {
     within(ctx, finPts, () => {
@@ -930,7 +930,7 @@ function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
   // からだ: こい ちゃいろ。おなかは あかるい
   const [x0, y0, x1, y1] = bbox(outline);
   // ゴンズイだまの てまえの 子は くろに ちかい こげちゃ（あかるい ちゃいろだと きいろい すじと あわせて てんぷらや バナナに 見えた）
-  const body = far ? ['#2e2824', '#3e3630', '#6a625a'] : full ? ['#2a1c12', '#3e2c1e', '#5a4432', '#a08a6c'] : ['#140e0a', '#20160e', '#30241a', '#6a5a48'];
+  const body = far ? ['#0c0806', '#140e0a', '#261c14'] : full ? ['#2a1c12', '#3e2c1e', '#5a4432', '#a08a6c'] : ['#140e0a', '#20160e', '#30241a', '#6a5a48'];
   shape(ctx, outline, lgrad(ctx, ...T(0, -9), ...T(0, 9), body), null);
   within(ctx, outline, () => {
     // きいろい すじ 2本: 芯から 上へ ずらした 線（はばは おへ むかって ほそく）
@@ -946,7 +946,7 @@ function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
       return pts;
     };
     // すじは x = 40〜50 で うすれて きえ、おの さきは こい ちゃいろ だけ（おの 先まで 2本 とどくと けずった えんぴつに 見えた）
-    const yellow = (al) => (far ? `rgba(196,176,96,${0.85 * al})` : `rgba(242,204,58,${al})`);
+    const yellow = (al) => (far ? `rgba(172,140,52,${0.9 * al})` : `rgba(242,204,58,${al})`);
     const fade = lgrad(ctx, ...T(38, 0), ...T(50, 0), [yellow(1), yellow(0)]);
     const iEnd = Math.round(0.9 * (n - 1));
     for (const pts of [line(0.84, 0.7, 3.8, 1.6, 1, iEnd), line(0.4, 0.46, 3.8, 1.6, 0, iEnd)]) {
@@ -976,7 +976,8 @@ function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
   const [ex, ey] = T(-62.6, -2.8);
   if (full) eye(ctx, ex, ey, 1.7, { iris: '#c4a860', pupilR: 0.55 });
   else disc(ctx, ex, ey, 0.95 * sc, '#0c0804');
-  within(ctx, outline, () => stroke(ctx, M([[-77.4, 3.6], [-73, 4.8], [-68, 5]]), 'rgba(0,0,0,0.7)', full ? 0.6 : 0.4)); // 口は あたまの りんかくの 中で とめる
+  // 口は あたまの りんかくの 中で とめる。ゴンズイだまの 小さな さかなでは 見えない ほど 細いので 描かない（40ぴき ぶんの きりぬきで 描く 時間が のびた）
+  if (full) within(ctx, outline, () => stroke(ctx, M([[-77.4, 3.6], [-73, 4.8], [-68, 5]]), 'rgba(0,0,0,0.7)', 0.6));
   // ひげ 8本（4つい）: むこうがわの 4本は うすく、てまえの 4本は あかるく。はなの ひげ・上あごの ひげ・あごの 下の ひげ 2つい
   const barb = [
     [[-72.2, -4.8], [-79, -9], [-85.2, -11]], // はなの ひげ（ねもとは はなさきの りんかくの 上）
@@ -985,8 +986,8 @@ function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
     [[-70, 9.4], [-74, 14.4], [-76.6, 20]], // あごの 下（うしろ）
   ];
   const farB = barb.map((l) => l.map(([x, y], i) => [x + (i ? 2.4 : 0.6), y + (i ? -1.6 : -0.6)]));
-  for (const l of farB) stroke(ctx, M(l), far ? 'rgba(150,130,100,0.7)' : 'rgba(170,150,120,0.75)', (full ? 0.7 : 0.5) * Math.max(0.6, sc));
-  for (const l of barb) stroke(ctx, M(l), far ? 'rgba(220,206,170,0.9)' : '#eadcb8', (full ? 0.9 : 0.6) * Math.max(0.6, sc));
+  for (const l of farB) stroke(ctx, M(l), far ? 'rgba(110,96,72,0.7)' : 'rgba(170,150,120,0.75)', (full ? 0.7 : 0.5) * Math.max(0.6, sc));
+  for (const l of barb) stroke(ctx, M(l), far ? 'rgba(160,146,116,0.85)' : '#eadcb8', (full ? 0.9 : 0.6) * Math.max(0.6, sc));
 }
 const stripedCatfish = {
   group: 'catfish', level: 2, similar: ['eel', 'mudskipper'],
@@ -996,38 +997,81 @@ const stripedCatfish = {
   },
 };
 
-// 2まいめの 絵: ゴンズイだま（ちいさい ころ）。ちいさな ゴンズイが ぎゅっと あつまって ボールの ように なり、みんな 左へ およぐ。
-// 1ぴきずつ ひげ・きいろい すじ・とがった おを 見せる（まるい かたまりに 毛を はやすと 毛玉や たべものに 見えるので、からだの 形を ちゃんと 描く）。
-// さかなの かずは 20ぴき あまりに しぼり、1ぴきを 大きめに する（40ぴきを 小さく つめると、きいろと くろの しまの つぶが
-// ハチの むれや 毛虫の 山に 見えた）。てまえの さかなは 1ぴきの 絵と 同じ こまかさで 描き、あたま・目・ひげ・おで さかなと わかる。
-// いきた むれに 見せる くふう: さかなの まんなかを まるの 中に ばらばらに おき（ひまわりの たねの ならびに ずれを 足す）、
-// 長さ（±10%）と むき（±20ど）と おの ふりを 1ぴきずつ かえる。ふちの さかなは あたまや おが まるの 外に はみだし、りんかくが でこぼこに なる。
-// （同じ 長さ・同じ むきで 段に つむと くしざしや ひもの、たるの 板に 見えた。おの 先を そろえると ほうきに 見えた）
-// おくの さかなは 小さく はいいろがかって くらく、線も ほそく。てまえを あとから かさねる
+// 2まいめの 絵: ゴンズイだま（ちいさい ころ）。3〜5センチの ちいさな ゴンズイが 40ぴき くらい ぎゅっと あつまって、
+// よこに すこし ながい まるい ボールに なり、みんな ほぼ 左を むいて うみの そこを ころがる ように すすむ。
+// 左の ふちに あたまと ひげ、右の ふちに とがった お が ならび、からだには きいろい すじが 2本ずつ 見える。
+// かたちの きめかた（前の 絵は さかなを よこに つみかさねた 山で、ハチの むれや バナナ・毛虫に 見えた）:
+// - さかなは まるの 中に 段（よこの れつ）で ならべ、れつの はばは まるの はば に あわせる。左はしの さかなの はなさきと
+//   右はしの さかなの おの 先を まるの ふちに そろえるので、そとがわの りんかくが まるく きれいに なる
+// - むきは 地球ぎの けいせん（左右の はしを むすぶ 線）に すこし そわせる。上の ふちの さかなは おが 下へ、下の ふちは 上へ まがり、
+//   ふちを なぞる（まんなかの さかなは ほぼ まっすぐ 左むき）
+// - おくの 段は くろに ちかい 色で 小さく、まんなかの てまえの さかなを いちばん あとに 描いて、まるみ（おくゆき）を 出す
+// - うしろに こい ちゃいろの まるい かげを しいて、すきまから 白が 見えない ように する（かげの 絵で まるい ボールと わかる）
+// - 長さ・むき・れつの ずれを 1ぴきずつ すこし かえる（そろえすぎると くしざしや たるの 板に 見えた）
+const GZB_RX = 33;
+const GZB_RY = 27;
 const gonzuiBall = {
-  box: [-38, -26, 39, 27],
+  box: [-38, -28, 37, 29],
   draw(ctx) {
-    const rnd = seeded(9612);
-    const N = 20;
+    const rnd = seeded(9619);
+    oval(ctx, 0.5, 0.5, GZB_RX * 0.9, GZB_RY * 0.88, rgrad(ctx, -8, -7, GZB_RX, ['#3a2a1c', '#21170f', '#120c07']));
     const fishes = [];
-    for (let i = 0; i < N; i++) {
-      const u = (i + 0.5) / N;
-      const r = Math.sqrt(u) * (0.92 + rnd() * 0.16);
-      const th = i * 2.39996 + (rnd() - 0.5) * 0.5;
-      // むれは よこに すこし ながい まる（たてに ながいと さかなを つみあげた 山や たばに 見えた）
-      const x = 3 + Math.cos(th) * r * 18;
-      const y = Math.sin(th) * r * 14.5;
-      const z = rnd() + (1 - r) * 0.35;
-      const far = z < 0.4 ? 1 : 0;
-      const sc = 0.15 * (0.9 + rnd() * 0.2) * (far ? 0.88 : 1);
-      fishes.push({ x, y, z, s: sc, ang: (rnd() - 0.5) * 0.9 + (y / 14.5) * 0.25, far, bend: (rnd() - 0.5) * 2 });
-    }
-    // むれから すこし はなれた 2ひき（1ぴきの さかなの 形が まるごと 見え、まるい かたまりが さかなの むれだと すぐ わかる）
-    fishes.push({ x: -22, y: -20, z: 1.5, s: 0.15, ang: 0.3, far: 0, bend: -0.8 });
-    fishes.push({ x: 26, y: 21, z: 1.6, s: 0.145, ang: -0.25, far: 0, bend: 0.9 });
-    // 見分けポイントの しるしを のせる てまえの 2ひき（まんなかで すじ、左の ふちで ひげを 見せる）
-    fishes.push({ x: 6, y: 2, z: 2, s: 0.165, ang: -0.04, far: 0, bend: 0.7 });
-    fishes.push({ x: -12, y: 9, z: 2.1, s: 0.16, ang: 0.07, far: 0, bend: -0.6 });
+    // 1つの 層（rows = れつの かず）。far = おくの 層、s = さかなの 大きさ（1ぴきの 絵の 何ばいか）
+    const layer = (rows, s0, far, shrink, gap) => {
+      for (let r = 0; r < rows; r++) {
+        const v = ((2 * r + 1) / rows - 1) * shrink;
+        const w = GZB_RX * Math.sqrt(1 - v * v);
+        const s = s0 * (Math.abs(v) > 0.8 ? 0.9 : 1);
+        // あたまの 先（ひげの ねもと）〜 おの 先 は およそ -76s 〜 +72s。左はしは ひげが、右はしは とがった おの 先が ふちから すこし 出る
+        // （おが まるの 中に しずむと 右がわが ただの くろい まるに なり、さかなの むれに 見えなかった）
+        const a = -w + 1 + 74 * s;
+        const b = w + 1.5 - 72 * s;
+        // れつごとに かずを 1ぴき かえて、たての 列が そろわない ように する（そろうと こうしや たなに 見えた）
+        const k = Math.max(1, Math.round((b - a) / (148 * s * gap)) + 1 + (r % 2 && b - a > 30 && !far ? 1 : 0));
+        const off = (rnd() - 0.5) * 3;
+        for (let i = 0; i < k; i++) {
+          const x = (k === 1 ? (a + b) / 2 : a + ((b - a) * i) / (k - 1)) + (i ? off : 0) + (rnd() - 0.5) * 3;
+          const y = v * GZB_RY + (rnd() - 0.5) * 1.8;
+          const [jS, jA, jB, jZ] = [rnd(), rnd(), rnd(), rnd()];
+          const make = (x) => {
+            const u = Math.max(-0.9, Math.min(0.9, x / GZB_RX));
+            const vv = y / GZB_RY;
+            // けいせんの かたむき（上の ふちの 右がわは お が 下がる）。そのままだと レモンの 形に なるので 7わり
+            const slope = (-vv * u * (GZB_RY / GZB_RX)) / Math.max(0.35, 1 - u * u);
+            return {
+              // まんなかの てまえの さかなは すこし 大きく（ボールの まえに ふくらむ ぶん。ふちと 同じ 大きさだと たいらな 板に 見えた）
+              x, y, s: s * (0.93 + jS * 0.14) * (far ? 1 : 0.94 + 0.14 * Math.max(0, 1 - u * u - vv * vv)), far,
+              ang: Math.atan(slope) * 0.7 + (jA - 0.5) * 0.2,
+              bend: -vv * 0.55 * Math.abs(vv) + (jB - 0.5) * 0.5,
+              z: (far ? 0 : 1 + (1 - u * u - vv * vv)) + jZ * 0.3,
+            };
+          };
+          // れつの はしの さかなは、かたむけた あとの はなさき（左）・おの 先（右）が まるの ふちに のる ように よこへ ずらす
+          // （まん中で かたむけるだけだと、上下の ふちの おが 内がわへ 入り、うしろが とがった レモンの 形に なった）
+          let f = make(x);
+          if (k > 1 && (i === 0 || i === k - 1)) {
+            for (let it = 0; it < 3; it++) {
+              const cx = f.x;
+              const cs = Math.cos(f.ang);
+              const sn = Math.sin(f.ang);
+              const yy = f.bend * 27;
+              const [px, py, R] = i === 0
+                ? [cx - 74 * f.s * cs, y - 74 * f.s * sn, -1]
+                : [cx + f.s * (72 * cs - yy * sn), y + f.s * (72 * sn + yy * cs), 1.5];
+              const ry = GZB_RY + R;
+              const ex = (i === 0 ? -1 : 1) * (GZB_RX + R) * Math.sqrt(Math.max(0, 1 - (py / ry) ** 2));
+              // ずらすのは よこだけ・4まで（かたむきは もとの 場所の まま。かたむきも つけなおすと はしの さかなが どんどん 外へ にげた）
+              f.x = Math.max(x - 4, Math.min(x + 4, cx + ex - px));
+            }
+          }
+          fishes.push(f);
+        }
+      }
+    };
+    // おくの 層の 7れつは てまえの 8れつの ちょうど あいだに くる（てまえの すきまから くすんだ すじが のぞき、おくにも さかなが つまって いると わかる。
+    // ずれて いると すきまが ただの くろい あなに 見えた）
+    layer(7, 0.16, 1, 0.8, 0.9);
+    layer(8, 0.178, 0, 0.91, 0.8);
     fishes.sort((p, q) => p.z - q.z);
     for (const f of fishes) {
       const cs = Math.cos(f.ang);
@@ -1447,4 +1491,4 @@ for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id
 
 // 2まいめの 絵（ずかんの 詳細ページ）。marks は [見分けポイントの 番号（0から）, x, y]
 barredKnifejaw.alt = { ...kuchiguro, marks: [[1, -57, 3.6], [2, 0, 0], [3, 22, -36]] };
-stripedCatfish.alt = { ...gonzuiBall, marks: [[0, 3, 1], [1, -25, 9.2]] };
+stripedCatfish.alt = { ...gonzuiBall, marks: [[0, 2, 3], [1, -34, 4]] };
