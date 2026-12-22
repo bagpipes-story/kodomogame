@@ -19,16 +19,18 @@ export const GROUPS = [
   // v0.28.0 で 足した 見出し
   'smelt', 'sunfish', 'snakehead', 'characin', 'electricEel', 'livebearer', 'cichlid', 'gar', 'waterFlea',
   // v0.40.0 で 足した 見出し
-  'stickleback', 'snail', 'tadpoleShrimp', 'flatworm',
+  'stickleback', 'snail', 'tadpoleShrimp',
+  // v0.40.1 で 足した 見出し（プラナリアの 見出しは 種類を 外したので なくした）
+  'sturgeon', 'archerfish',
 ];
 export const ORDERS = [
   { key: 'trout', groups: ['salmon', 'ayu', 'smelt'] },
   { key: 'carp', groups: ['carp', 'loach', 'catfish', 'medaka'] },
   { key: 'otherFish', groups: ['goby', 'sculpin', 'stickleback', 'eel', 'lamprey', 'sunfish', 'snakehead'] },
   // v0.28.0: せかいの さかな（アロワナの なかまも ここへ うつした）
-  { key: 'world', groups: ['arowana', 'characin', 'electricEel', 'livebearer', 'cichlid', 'gar'] },
+  { key: 'world', groups: ['arowana', 'characin', 'electricEel', 'livebearer', 'cichlid', 'gar', 'sturgeon', 'archerfish'] },
   { key: 'amphibian', groups: ['salamander', 'newt', 'frog', 'turtle'] },
-  { key: 'small', groups: ['crab', 'snail', 'clam', 'waterInsect', 'waterFlea', 'tadpoleShrimp', 'flatworm'] },
+  { key: 'small', groups: ['crab', 'snail', 'clam', 'waterInsect', 'waterFlea', 'tadpoleShrimp'] },
 ];
 
 export const SPECIES = {};
