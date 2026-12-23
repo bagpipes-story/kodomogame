@@ -430,6 +430,9 @@
   margin: 0;
   font-size: 26px;
   font-weight: bold;
+  /* 長い 名前は ことばの とちゅうで なく「（」の まえで おりかえす（ハエトリソウ（ハエトリグ／サ） に なって いた。v0.43.0） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .kgb-guess-zukan-book {
@@ -441,6 +444,9 @@
 
 .kgb-guess-zukan-caution {
   /* きょうりゅうの ずかんの よくりゅう・くびながりゅう などに「きょうりゅう では ない」と 出す（v0.30.0） */
+  /* 文は ことばの あいだに 空白が あるので、空白の ところで おりかえす（v0.43.0） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   display: inline-block;
   margin: 6px 0 0;
   padding: 4px 12px;
