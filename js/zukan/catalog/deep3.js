@@ -90,7 +90,7 @@ const turner = (cx, cy, ang, ox = 0, oy = 0) => {
 // ひれは 小さく、せびれ・しりびれは うしろの はしに ちぢこまる。むなびれは 小さな うちわ。はらびれは ない。おびれは おうぎ形。
 // 口は すこし ひらく だけ（おそいかかる すがたに しない）
 const anglerfish = {
-  group: 'angler', level: 1, similar: ['fangtooth', 'gulperEel', 'viperfish'],
+  group: 'angler', level: 1, similar: ['humpbackAngler', 'fangtooth', 'gulperEel'],
   box: [-62, -50, 61, 35],
   draw(ctx) {
     const edge = '#0e0a08';
@@ -400,7 +400,7 @@ const fangtooth = {
 // うろこは 大きく うすくて はがれやすい（あみに かかると はだかに なる）。せびれは まんなか、その うしろに あぶらびれ。
 // からだの 下がわと おなかに 小さな まるい ひかる 点が ならび、目の 前にも 1つ
 const lanternfish = {
-  group: 'lanternfish', level: 2, similar: ['hatchetfish', 'viperfish', 'barreleye'],
+  group: 'lanternfish', level: 2, similar: ['greeneye', 'hatchetfish', 'viperfish', 'barreleye'],
   box: [-59, -26, 65, 23],
   draw(ctx) {
     const edge = '#10161c';
@@ -528,7 +528,7 @@ const hatchetfish = {
 // はだは あかちゃいろ〜えんじ。はがれやすく、むけた ところは 白い（とれた ものの すがた）。ひかる ところは ない。
 // 長い しょくわんは まっすぐだと 絵に 入らないので、1本は 右上へ・1本は 胴の 下を 左へ ゆるく まがる（カードを うめる）
 const giantSquid = {
-  group: 'squid', level: 1, similar: ['vampireSquid', 'flapjackOctopus', 'nautilus'],
+  group: 'squid', level: 1, similar: ['ghostSquid', 'vampireSquid', 'flapjackOctopus'],
   box: [-68, -48, 61, 43],
   draw(ctx) {
     const edge = '#3c0e0a';

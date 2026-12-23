@@ -18,6 +18,14 @@ const MARK_R = 11; // 番号の まるの 半径（CSS px）
 //            second?: { art, points }（2まいめの 絵。v0.33.2）, views?: [1まいめの 見出し, 2まいめの 見出し] },
 //   onTap(), onClose(), signal
 // }
+// 長い 名前（ミツクリエナガチョウチンアンコウ など）は 小さい 絵の はばに 入らず、となりの 名前と 重なって いた。
+// 9文字 より 長い ことばに「おりかえして よい ところ」（見えない しるし U+200B）を 入れる。
+// 小さい「ョ」「ン」「ー」や とじかっこの 前では 切らない。はじめと おわりの 3文字は はなさない（1文字だけ のこると 読みにくい）
+function softBreaks(name) {
+  return name.replace(/[^\s（]{9,}/g, (word) => [...word].map((ch, i, all) => (
+    i >= 3 && all.length - i >= 3 && !/[ァィゥェォッャュョヮンー）]/.test(ch) ? `\u200b${ch}` : ch)).join(''));
+}
+
 export function openZukanView(overlay, opts) {
   const ctrl = new AbortController();
   const signal = ctrl.signal;
@@ -53,7 +61,7 @@ export function openZukanView(overlay, opts) {
       c.dataset.action = 'detail';
       c.dataset.id = id;
     }
-    c.append(canvas, el('span', 'kgb-guess-zukan-name', has ? opts.nameOf(id) : text.guessZukanUnknown));
+    c.append(canvas, el('span', 'kgb-guess-zukan-name', has ? softBreaks(opts.nameOf(id)) : text.guessZukanUnknown));
     return c;
   }
 

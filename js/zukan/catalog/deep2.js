@@ -146,7 +146,7 @@ function bender(f) {
 const GOBLIN_TOP = [[-88.4, -1.4], [-86.8, -2.9], [-82, -3.7], [-77, -4.4], [-73, -5.2], [-69, -6.6], [-64, -8.6], [-58, -10.4], [-48, -12.1], [-36, -12.8], [-24, -12.9], [-12, -12.4], [0, -11.4], [12, -9.8], [22, -8.0], [30, -6.6], [36, -6.2], [46, -8.0], [58, -10.4], [72, -13.2], [84, -15.6], [90.6, -16.8, 1]];
 const GOBLIN_BOT = [[89.6, -14.6], [87.2, -13.0, 1], [86.0, -11.4], [78, -8.6], [66, -5.2], [54, -1.8], [45, 1.8], [39, 4.2], [33, 4.6], [28, 5.4], [20, 7.6], [10, 10.8], [-2, 13.4], [-14, 14.6], [-26, 14.6], [-38, 13.4], [-48, 10.6], [-56, 9.2], [-62, 8.6], [-68, 8.0], [-73, 6.4], [-76.2, 4.2], [-77.4, 1.8], [-80, 0.9], [-84, 0.6], [-87.2, -0.1]];
 const goblinShark = {
-  group: 'shark', level: 2, similar: ['frilledShark', 'megamouth', 'chimaera'],
+  group: 'shark', level: 2, similar: ['frilledShark', 'megamouth', 'chimaera', 'sawShark'],
   box: [-90, -30, 92, 25],
   draw(ctx) {
     const B = bender((x) => (x > -14 ? -12 * ((x + 14) / 104) ** 2 : 1.6 * ((-14 - x) / 74) ** 2));
@@ -257,7 +257,7 @@ const frillTooth = (u, v, h, dir, w = 0.8) => {
   return [[u - w * 0.4, v - dir * 0.25, 1], at(-w * 0.36, 0.7), at(-w * 0.12, 0.42), at(0, 1), at(w * 0.12, 0.42), at(w * 0.36, 0.7), [u + w * 0.4, v - dir * 0.25, 1]];
 };
 const frilledShark = {
-  group: 'shark', level: 2, similar: ['goblinShark', 'gulperEel', 'oarfish'],
+  group: 'shark', level: 2, similar: ['sixgillShark', 'goblinShark', 'gulperEel', 'oarfish'],
   box: [-90, -21, 91, 29],
   draw(ctx) {
     const P = FRILL;
@@ -466,7 +466,7 @@ const megamouth = {
 const CHIM_TOP = [[-89.0, 1.0], [-88.4, -3.0], [-86.6, -6.8], [-83.4, -10.2], [-79.0, -13.0], [-73.0, -15.4], [-66.0, -17.0], [-58.0, -18.0], [-52.0, -18.2], [-44.0, -17.6], [-36.0, -16.2], [-28.0, -14.4], [-16.0, -11.6], [-4.0, -9.0], [8.0, -6.6], [20.0, -4.4], [32.0, -2.8], [42.0, -1.8], [50.0, -1.2], [58.0, -0.6], [66.0, -0.2, 1]];
 const CHIM_BOT = [[66.0, 0.6], [58.0, 1.0], [50.0, 1.6], [42.0, 2.4], [32.0, 3.6], [20.0, 5.2], [8.0, 7.0], [-4.0, 9.0], [-16.0, 10.8], [-28.0, 12.2], [-40.0, 13.0], [-52.0, 13.0], [-60.0, 12.2], [-66.0, 10.8], [-72.0, 8.8], [-77.0, 7.4], [-81.0, 6.6], [-84.6, 5.4], [-87.4, 3.6]];
 const chimaera = {
-  group: 'chimaera', level: 2, similar: ['goblinShark', 'coelacanth', 'snailfish'],
+  group: 'chimaera', level: 2, similar: ['longnoseChimaera', 'goblinShark', 'coelacanth'],
   box: [-90, -42, 92, 26],
   draw(ctx) {
     const edge = '#3a3238';
@@ -1021,7 +1021,7 @@ const GULP_UJ = gulpRod([-88.6, -13.6], 2.2, (t) => 0.9 + 1.9 * Math.exp(-(((t -
 const GULP_LJ = gulpRod([-85.4, 9.6], -1.0, () => 0.85, () => 0.85);
 const GULP_EYE = [GULP_UJ.c[2][0] + 0.3, GULP_UJ.c[2][1] - 1.3];
 const gulperEel = {
-  group: 'gulper', level: 2, similar: ['frilledShark', 'oarfish', 'snailfish'],
+  group: 'gulper', level: 2, similar: ['snipeEel', 'frilledShark', 'oarfish'],
   box: [-90, -20, 77, 46],
   draw(ctx) {
     const B = GULP;
@@ -1122,7 +1122,7 @@ const gulperEel = {
 const SNAIL_TOP = [[-86, 0], [-85.4, -5.0], [-83.2, -10.0], [-79.2, -14.4], [-73.4, -17.8], [-66, -20.0], [-58, -20.8], [-50, -20.4], [-42, -19.0], [-34, -16.6], [-24, -13.4], [-12, -10.2], [0, -7.6], [14, -5.4], [28, -3.8], [42, -2.6], [56, -1.8], [68, -1.2], [78, -0.8], [84, -0.4], [86.6, 0.2, 1]];
 const SNAIL_BOT = [[84, 1.0], [78, 1.6], [68, 2.4], [56, 3.6], [42, 5.4], [28, 7.8], [14, 10.6], [0, 13.6], [-12, 16.0], [-24, 18.0], [-36, 19.2], [-48, 19.2], [-58, 18.0], [-66, 15.6], [-73, 12.4], [-79, 8.6], [-83.4, 4.6]];
 const snailfish = {
-  group: 'snailfish', level: 3, similar: ['gulperEel', 'giantSlickhead', 'chimaera'],
+  group: 'snailfish', level: 3, similar: ['whiskerSnailfish', 'gulperEel', 'giantSlickhead'],
   box: [-88, -22, 92, 31],
   draw(ctx) {
     const edge = '#a87a7c';

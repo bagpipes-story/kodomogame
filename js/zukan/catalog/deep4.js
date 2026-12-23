@@ -74,7 +74,7 @@ function pincer(ctx, pts, w, len, tone, edge, { open = 0.22, spot = null, seed =
 // うすい ふじ色がかった はいいろ〜クリーム色。上から 見ると 左右対称の 生きもの（そのまま 対称に 描く）
 const isoHW = (x) => 25 * Math.sqrt(Math.max(0.06, 1 - ((x + 2) / 66) ** 2));
 const giantIsopod = {
-  group: 'isopod', level: 1, similar: ['spiderCrab', 'yetiCrab', 'scalyFoot'],
+  group: 'isopod', level: 1, similar: ['japaneseIsopod', 'spiderCrab', 'yetiCrab'],
   box: [-70, -37, 70, 37],
   draw(ctx) {
     const edge = '#4a4054';
@@ -536,7 +536,7 @@ const SCALY_SPIRAL = (() => {
   return out;
 })();
 const scalyFoot = {
-  group: 'snail', level: 3, similar: ['giantIsopod', 'yetiCrab', 'spiderCrab'],
+  group: 'snail', level: 3, similar: ['slitShell', 'giantIsopod', 'yetiCrab'],
   box: [-55, -36, 51, 32],
   draw(ctx) {
     const edge = '#0c0c10';
@@ -760,7 +760,7 @@ const swimmingSeaCucumber = {
 // 資料の 数字: くき 40cm くらい、うでは その 半分。くきは ふしが あり、ところどころに かぎの ような 巻枝（まきえだ）が 5本ずつ わに なって つく。
 // かんむりは 口の まわりに 羽の ような うでが たくさん（40〜60本）。おわんの ように ひらき、ながれへ むけて かたむける。クリーム色〜うすい きいろ。動物
 const seaLily = {
-  group: 'seaLily', level: 2, similar: ['glassSponge', 'predatoryTunicate', 'crownJelly'],
+  group: 'seaLily', level: 2, similar: ['redCoral', 'glassSponge', 'predatoryTunicate'],
   box: [-46, -68, 42, 68],
   draw(ctx) {
     const edge = '#7a6630';
@@ -935,7 +935,7 @@ const glassSponge = {
 // 資料の 数字: かさ 15cm くらい。平たい 円ばんに ふかい わの みぞ（かんむりの よう）。ふちに まるい ひだ（縁弁）の わ。
 // 触手は ふつう 22本で かたく 外へ のび、1本だけ ずっと 長く 太い。こい あか〜あかむらさきで まんなかが いちばん こく、ふちは うすく すきとおる
 const crownJelly = {
-  group: 'jelly', level: 3, similar: ['predatoryTunicate', 'swimmingSeaCucumber', 'seaPig'],
+  group: 'jelly', level: 3, similar: ['redLanternJelly', 'predatoryTunicate', 'swimmingSeaCucumber'],
   box: [-56, -36, 56, 64],
   draw(ctx) {
     const edge = '#4a0c2e';
