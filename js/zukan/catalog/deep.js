@@ -2,7 +2,8 @@
 // むずかしい・おとなの なまえあてと その ずかんで 使う。かんたん・ふつうは いままでの つみきの 絵。
 // この ファイルは なかま（GROUPS）と タブ（ORDERS）だけ。絵は deep2.js〜deep4.js。
 // v0.29.0 で 足した 20種（ずかん画 だけ。つみきには ない）は deep5.js（サメ・さかな 10）と deep6.js（イカ・タコ・エビ・カニ・ほか 10）。
-// v0.41.0 で 足した 20種（ずかん画 だけ）は deep7.js（サメ・ギンザメと さかな 10）と deep8.js（さかな・イカ・かい・エビ・カニ・クラゲ・サンゴ 10）。
+// v0.41.0 で 足した 20種（ずかん画 だけ）は deep7.js（サメ・ギンザメと さかな 10）と deep8.js（さかな・イカ・かい・エビ・カニ・クラゲ・サンゴ 9。オオグソクムシは v0.42.0 で 外した）。
+// v0.42.0 で 足した 11種（ずかん画 だけ）は deep9.js（オロシザメと さかな 5）と deep10.js（イカ・エビ・カニの なかま・クラゲ 6）。
 // きまり（ほかの なかまと 同じ）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイントを 先に 決めて その とおりに 描く。こわい すがたの 魚も 実物どおりに（ただし おどかす 絵には しない）
 // - さかなは 真横から（左むき）。描き方は うみの さかな（sea.js の fish）と 同じ 部品を 使い、りんかくは 種類ごとに 点を 決める
@@ -19,12 +20,14 @@ export const GROUPS = [
   'tripodfish', 'alfonsino', 'blobfish', 'hagfish', 'telescopefish', 'lumpsucker', 'seaSpider', 'tubeWorm', 'basketStar', 'ventCrab',
   // v0.41.0 で 足した 見出し
   'greeneye', 'seabass', 'rockfish', 'eel', 'cod', 'coral',
+  // v0.42.0 で 足した 見出し
+  'snipefish', 'opah', 'swallower', 'amphipod',
 ];
 export const ORDERS = [
   { key: 'shark', groups: ['shark', 'chimaera'] },
-  { key: 'fish', groups: ['angler', 'coelacanth', 'oarfish', 'slickhead', 'barreleye', 'gulper', 'dragonfish', 'fangtooth', 'lancetfish', 'lanternfish', 'hatchetfish', 'snailfish', 'tripodfish', 'alfonsino', 'blobfish', 'hagfish', 'telescopefish', 'lumpsucker', 'greeneye', 'seabass', 'rockfish', 'eel', 'cod'] },
+  { key: 'fish', groups: ['angler', 'coelacanth', 'oarfish', 'opah', 'slickhead', 'barreleye', 'gulper', 'dragonfish', 'fangtooth', 'lancetfish', 'lanternfish', 'hatchetfish', 'snailfish', 'tripodfish', 'alfonsino', 'blobfish', 'hagfish', 'telescopefish', 'lumpsucker', 'greeneye', 'seabass', 'rockfish', 'eel', 'cod', 'snipefish', 'swallower'] },
   { key: 'mollusc', groups: ['squid', 'octopus', 'nautilus', 'snail'] },
-  { key: 'crab', groups: ['isopod', 'crab', 'ventCrab'] },
+  { key: 'crab', groups: ['isopod', 'crab', 'ventCrab', 'amphipod'] },
   { key: 'other', groups: ['seaCucumber', 'seaLily', 'sponge', 'jelly', 'tunicate', 'seaSpider', 'tubeWorm', 'basketStar', 'coral'] },
 ];
 

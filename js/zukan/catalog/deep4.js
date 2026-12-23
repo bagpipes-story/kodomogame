@@ -308,7 +308,7 @@ function tkChela(ctx, a0, a, w, len, C, curl) {
 }
 
 const spiderCrab = {
-  group: 'crab', level: 1, similar: ['yetiCrab', 'giantIsopod', 'scalyFoot'],
+  group: 'crab', level: 1, similar: ['carrierCrab', 'redSnowCrab', 'yetiCrab'],
   box: [-80, -68, 79, 55],
   draw(ctx) {
     const C = {
@@ -760,7 +760,7 @@ const swimmingSeaCucumber = {
 // 資料の 数字: くき 40cm くらい、うでは その 半分。くきは ふしが あり、ところどころに かぎの ような 巻枝（まきえだ）が 5本ずつ わに なって つく。
 // かんむりは 口の まわりに 羽の ような うでが たくさん（40〜60本）。おわんの ように ひらき、ながれへ むけて かたむける。クリーム色〜うすい きいろ。動物
 const seaLily = {
-  group: 'seaLily', level: 2, similar: ['redCoral', 'glassSponge', 'predatoryTunicate'],
+  group: 'seaLily', level: 2, similar: ['giantHydroid', 'redCoral', 'glassSponge'],
   box: [-46, -68, 42, 68],
   draw(ctx) {
     const edge = '#7a6630';
@@ -935,7 +935,7 @@ const glassSponge = {
 // 資料の 数字: かさ 15cm くらい。平たい 円ばんに ふかい わの みぞ（かんむりの よう）。ふちに まるい ひだ（縁弁）の わ。
 // 触手は ふつう 22本で かたく 外へ のび、1本だけ ずっと 長く 太い。こい あか〜あかむらさきで まんなかが いちばん こく、ふちは うすく すきとおる
 const crownJelly = {
-  group: 'jelly', level: 3, similar: ['redLanternJelly', 'predatoryTunicate', 'swimmingSeaCucumber'],
+  group: 'jelly', level: 3, similar: ['redLanternJelly', 'bigRedJelly', 'predatoryTunicate'],
   box: [-56, -36, 56, 64],
   draw(ctx) {
     const edge = '#4a0c2e';
@@ -1008,7 +1008,7 @@ const PT_SAC = [
 const PT_LIP_UP = [[-42, -9.8], [-32, -9.4], [-20, -8.8], [-9, -9.6], [-1, -11.8]];
 const PT_LIP_LO = [[-1, -11.8], [-7, -5.4], [-17, -0.2], [-29, 2.4], [-38, 2.2], [-42.4, 0.2]];
 const predatoryTunicate = {
-  group: 'tunicate', level: 2, similar: ['crownJelly', 'glassSponge', 'seaPig'],
+  group: 'tunicate', level: 2, similar: ['crownJelly', 'giantHydroid', 'glassSponge'],
   box: [-48, -40, 41, 63],
   draw(ctx) {
     const edge = '#6c8098';

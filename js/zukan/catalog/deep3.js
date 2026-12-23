@@ -268,7 +268,7 @@ const barreleye = {
 // 下あごの 長い きばは 口を とじても 外へ はみ出し、目の 前まで とどく。せびれの 1本目の すじが むちの ように 長く のび、先が ひかる。
 // おなかに ひかる 点の 列。うしろに 小さな あぶらびれ。おびれは 小さく ふたまた
 const viperfish = {
-  group: 'dragonfish', level: 3, similar: ['fangtooth', 'lancetfish', 'lanternfish'],
+  group: 'dragonfish', level: 3, similar: ['stalkeyeDragonfish', 'fangtooth', 'lancetfish'],
   box: [-79, -33, 81, 18],
   draw(ctx) {
     const edge = '#0a1016';
@@ -528,7 +528,7 @@ const hatchetfish = {
 // はだは あかちゃいろ〜えんじ。はがれやすく、むけた ところは 白い（とれた ものの すがた）。ひかる ところは ない。
 // 長い しょくわんは まっすぐだと 絵に 入らないので、1本は 右上へ・1本は 胴の 下を 左へ ゆるく まがる（カードを うめる）
 const giantSquid = {
-  group: 'squid', level: 1, similar: ['ghostSquid', 'vampireSquid', 'flapjackOctopus'],
+  group: 'squid', level: 1, similar: ['ghostSquid', 'bigfinSquid', 'vampireSquid'],
   box: [-68, -48, 61, 43],
   draw(ctx) {
     const edge = '#3c0e0a';

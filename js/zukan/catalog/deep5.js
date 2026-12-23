@@ -148,7 +148,7 @@ const COOK = handBody({
   bot: [[89.4, -18.8], [86.6, -14.6], [83.4, -9.4], [80.2, -4.0], [78.8, -0.6, 1], [80.0, 3.6], [82.2, 8.6], [84.6, 14.4, 1], [79.6, 12.6], [72, 9.4], [64, 6.4], [56, 4.8], [50, 4.8], [42, 5.8], [32, 7.6], [20, 9.6], [8, 11.0], [-6, 11.8], [-20, 12.2], [-34, 12.2], [-48, 12.0], [-60, 11.6], [-70, 10.6], [-77, 9.0], [-82.6, 6.8], [-86.8, 4.8], [-89.6, 3.0]],
 });
 const cookiecutterShark = {
-  group: 'shark', level: 2, similar: ['lanternShark', 'greenlandShark', 'frilledShark'],
+  group: 'shark', level: 2, similar: ['lanternShark', 'roughShark', 'greenlandShark'],
   box: [-91, -23, 92, 21],
   draw(ctx) {
     const edge = '#2a1a12';
@@ -347,7 +347,7 @@ const greenlandShark = {
 // おびれは 大きく ふかく きれこみ、上下の 葉は とがる（ながさは SL の 0.33）。うろこは ざらざら（こまかく）。
 // 色: あざやかな あか（ひれも ぜんぶ あか）。わきは ぎんいろがかった ピンクで、おなかは うすい。オニキンメ（くろく みじかく きばが ある）と まちがえない ように
 const alfonsino = {
-  group: 'alfonsino', level: 1, similar: ['rosySeabass', 'kinki', 'fangtooth'],
+  group: 'alfonsino', level: 1, similar: ['rosySeabass', 'kinki', 'opah'],
   box: [-87, -47, 87, 39],
   draw(ctx) {
     const edge = '#6a1210';

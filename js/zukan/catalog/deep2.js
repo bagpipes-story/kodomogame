@@ -728,7 +728,7 @@ const OAR_OARS = [[0, 0], [5, -3]].map(([dx, dy], j) => {
   return [[bx, by], [bx + 4 + dx, by + 12 + dy], [bx + 10 + dx, by + 24 + dy], [bx + 18 + dx * 1.6, by + 34 + dy * 1.6], [bx + 27 + dx * 2, by + 41 + dy * 2]];
 });
 const oarfish = {
-  group: 'oarfish', level: 1, similar: ['frilledShark', 'lancetfish', 'gulperEel'],
+  group: 'oarfish', level: 1, similar: ['opah', 'lancetfish', 'frilledShark'],
   box: [-88, -61, 91, 36],
   draw(ctx) {
     const P = OAR;
@@ -1021,7 +1021,7 @@ const GULP_UJ = gulpRod([-88.6, -13.6], 2.2, (t) => 0.9 + 1.9 * Math.exp(-(((t -
 const GULP_LJ = gulpRod([-85.4, 9.6], -1.0, () => 0.85, () => 0.85);
 const GULP_EYE = [GULP_UJ.c[2][0] + 0.3, GULP_UJ.c[2][1] - 1.3];
 const gulperEel = {
-  group: 'gulper', level: 2, similar: ['snipeEel', 'frilledShark', 'oarfish'],
+  group: 'gulper', level: 2, similar: ['snipeEel', 'blackSwallower', 'frilledShark'],
   box: [-90, -20, 77, 46],
   draw(ctx) {
     const B = GULP;

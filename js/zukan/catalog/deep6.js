@@ -330,7 +330,7 @@ const FF_ARMS = [
 ];
 const FF_W = [3.8, 3.4, 2.9, 2.3, 1.7, 1.15, 0.7];
 const fireflySquid = {
-  group: 'squid', level: 1, similar: ['bobtailSquid', 'giantSquid', 'colossalSquid'],
+  group: 'squid', level: 1, similar: ['bobtailSquid', 'strawberrySquid', 'giantSquid'],
   box: [-70, -18, 63, 18],
   draw(ctx) {
     const edge = '#6e2a26';
@@ -721,7 +721,7 @@ const RSC_LEGS = [
 ];
 const RSC_TWEAK = [[0, -3, 4, 7, 8], [0, 3, -4, -5, -7], [0, -2, 4, 6, 5], [0, 3, -3, -5, -6]];
 const redSnowCrab = {
-  group: 'crab', level: 2, similar: ['chestnutKingCrab', 'spiderCrab', 'yetiCrab'],
+  group: 'crab', level: 2, similar: ['carrierCrab', 'spiderCrab', 'chestnutKingCrab'],
   box: [-106, -52, 108, 63],
   draw(ctx) {
     const C = {
@@ -973,7 +973,7 @@ const ventCrab = {
 // からだは すきとおり、赤い 小さな 点（色素）が びっしり あって さくら色に 見える（あたまと あしは こい あか）。
 // おなかがわに 発光器が 160こ くらい → 小さな うすい あおの 点を おなかに そって ならべる（同じ 間かくに しない）
 const sakuraShrimp = {
-  group: 'crab', level: 1, similar: ['scampi', 'yetiCrab', 'redSnowCrab'],
+  group: 'crab', level: 1, similar: ['scampi', 'barrelShrimp', 'yetiCrab'],
   box: [-63, -31, 96, 33],
   draw(ctx) {
     const edge = '#a8404a';
@@ -1646,7 +1646,7 @@ const pyroW = (u) => {
   return base * Math.sqrt(Math.min(1, u / 9)) ** 0.9;
 };
 const pyrosome = {
-  group: 'tunicate', level: 3, similar: ['predatoryTunicate', 'crownJelly'],
+  group: 'tunicate', level: 3, similar: ['predatoryTunicate', 'barrelShrimp', 'crownJelly'],
   box: [-73, -38, 79, 29],
   draw(ctx) {
     const edge = '#a8707c';

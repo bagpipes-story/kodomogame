@@ -516,7 +516,7 @@ function drawLanternShark(ctx, night) {
   smoothFin(ctx, [[1.4, 7.0], [5.6, 10.4], [10.4, 13.2], [14.2, 13.8], [15.6, 11.8], [16.0, 8.8], [16.6, 6.0]], C.fin, C.edge, { root: night ? '10,15,28' : '25,22,29', rootW: 2.4, rim: night ? 'rgba(90,150,230,0.3)' : ivory, rimAt: [3, 6], rimW: 0.7, w: 0.5 });
 }
 const lanternShark = {
-  group: 'shark', level: 2, similar: ['cookiecutterShark', 'sixgillShark'],
+  group: 'shark', level: 2, similar: ['cookiecutterShark', 'sixgillShark', 'roughShark'],
   box: [-92, -24, 92, 18],
   draw(ctx) {
     drawLanternShark(ctx, false);
@@ -1192,7 +1192,7 @@ const MEL_LOWER = [MEL_L, [-48.4, -17.6], [-40, -9.6], [-28, -1.6], [-19, 2.6], 
 const MEL_BACK = [[-23.4, -35.6], [-16, -37], [-6, -36.8], [4, -34.4], [14, -29.6], [24, -22.6], [32, -15.8], [38, -10.8], [43, -7.8], [47, -6.7], [50.0, -4.6]];
 const MEL_BELLY = [[50.0, 4.4], [47, 6.4], [43, 7.6], [37, 11.0], [28, 18.6], [16, 26.6], [2, 32.2], [-12, 34.2], [-26, 32.6], [-38, 26.6], [-47, 16.6], [-52.6, 4.4], [-55.6, -8], [-56.4, -18], [-55.6, -23.6]];
 const humpbackAngler = {
-  group: 'angler', level: 2, similar: ['anglerfish', 'seaDevil'],
+  group: 'angler', level: 2, similar: ['anglerfish', 'seaDevil', 'blackSwallower'],
   box: [-59, -72, 73, 36],
   draw(ctx) {
     const edge = '#05070b';
@@ -1847,7 +1847,7 @@ function snipePec(ctx, M, k) {
 const SNP_KEYS = [[0, 8.5], [0.013, 7.8], [0.026, 7.0], [0.05, 5.4], [0.09, 4.3], [0.25, 3.9], [0.4, 3.5], [0.55, 2.9], [0.7, 2.2], [0.82, 1.5], [0.92, 0.85], [1, 0.3]];
 const SNP_SPINE = [[-33.2, -38.8], [-18.6, -38.6], [-2, -36.0], [18, -31.0], [38, -29.6], [57, -34], [74, -36], [86.6, -28], [87, -13], [73, -2], [50, 1.6], [24, -3], [-4, -6.4], [-32, -2], [-58, 7.4], [-78, 20], [-84, 35], [-70, 46], [-46, 44.6], [-20, 35], [7, 28.6], [32, 33.6], [54, 44.6], [74, 49.4], [91, 44.6]];
 const snipeEel = {
-  group: 'eel', level: 2, similar: ['gulperEel', 'hagfish'],
+  group: 'eel', level: 2, similar: ['gulperEel', 'stalkeyeDragonfish', 'hagfish'],
   box: [-92, -50, 93, 54],
   draw(ctx) {
     snipeBody(ctx, SNP_SPINE, SNP_KEYS, 230, { fin: [2.7, 3.2] });

@@ -166,7 +166,7 @@ const GREN_D1 = [[-48, -10], ...GREN_RAYS.flatMap(([, x, y], i) => {
   return q ? [[x, y, 1], [(x + q[1]) / 2 - 0.5, (y + q[2]) / 2 + 1]] : [[x, y, 1]];
 }), [-31, -11.4], [-31.4, -10]];
 const grenadier = {
-  group: 'cod', level: 3, similar: ['longnoseChimaera', 'chimaera'],
+  group: 'cod', level: 3, similar: ['longnoseChimaera', 'chimaera', 'snipefish'],
   box: [-93, -34, 114, 28],
   draw(ctx) {
     const edge = '#3a322e';
@@ -415,7 +415,7 @@ const whiskerSnailfish = {
 // - 白い カードで きえない ように、はいいろがかった むらさきの ふちと かげ。おばけの はなしの ような 顔や 白い ぬのは 描かない
 const GHOST_T = turner(0, 0, -0.52, 0, 0); // どうの むき（30°くらい 右上）
 const ghostSquid = {
-  group: 'squid', level: 2, similar: ['giantSquid', 'fireflySquid', 'colossalSquid'],
+  group: 'squid', level: 2, similar: ['bigfinSquid', 'giantSquid', 'fireflySquid'],
   box: [-87, -48, 82, 82],
   draw(ctx) {
     const T = GHOST_T;
@@ -590,7 +590,7 @@ const BOB = (() => {
   return P;
 })();
 const bobtailSquid = {
-  group: 'squid', level: 3, similar: ['fireflySquid', 'flapjackOctopus'],
+  group: 'squid', level: 3, similar: ['fireflySquid', 'strawberrySquid', 'flapjackOctopus'],
   box: [-81, -71, 78, 61],
   draw(ctx) {
     const P = BOB;
@@ -1587,7 +1587,7 @@ function lanternJelly(ctx, bag) {
 }
 
 const redLanternJelly = {
-  group: 'jelly', level: 2, similar: ['crownJelly', 'pyrosome'],
+  group: 'jelly', level: 2, similar: ['crownJelly', 'bigRedJelly', 'pyrosome'],
   box: [-55, -69, 77, 101],
   draw(ctx) { lanternJelly(ctx, longBag); },
 };
