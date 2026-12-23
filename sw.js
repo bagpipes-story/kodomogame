@@ -130,6 +130,8 @@ const PRECACHE = [
   './js/zukan/catalog/deep4.js',
   './js/zukan/catalog/deep5.js',
   './js/zukan/catalog/deep6.js',
+  './js/zukan/catalog/deep7.js',
+  './js/zukan/catalog/deep8.js',
   './js/zukan/catalog/dino.js',
   './js/zukan/catalog/dino2.js',
   './js/zukan/catalog/dino3.js',
