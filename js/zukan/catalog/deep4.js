@@ -74,7 +74,7 @@ function pincer(ctx, pts, w, len, tone, edge, { open = 0.22, spot = null, seed =
 // うすい ふじ色がかった はいいろ〜クリーム色。上から 見ると 左右対称の 生きもの（そのまま 対称に 描く）
 const isoHW = (x) => 25 * Math.sqrt(Math.max(0.06, 1 - ((x + 2) / 66) ** 2));
 const giantIsopod = {
-  group: 'isopod', level: 1, similar: ['japaneseIsopod', 'spiderCrab', 'yetiCrab'],
+  group: 'isopod', level: 1, similar: ['spiderCrab', 'yetiCrab', 'scalyFoot'],
   box: [-70, -37, 70, 37],
   draw(ctx) {
     const edge = '#4a4054';

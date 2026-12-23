@@ -80,6 +80,8 @@ import * as deepCatalog5 from '../js/zukan/catalog/deep5.js';
 import * as deepCatalog6 from '../js/zukan/catalog/deep6.js';
 import * as deepCatalog7 from '../js/zukan/catalog/deep7.js';
 import * as deepCatalog8 from '../js/zukan/catalog/deep8.js';
+import * as deepCatalog9 from '../js/zukan/catalog/deep9.js';
+import * as deepCatalog10 from '../js/zukan/catalog/deep10.js';
 import { ZUKAN_TEXT as deepText } from '../js/i18n/zukan/deep.js';
 import * as dinoCatalog1 from '../js/zukan/catalog/dino.js';
 import * as dinoCatalog2 from '../js/zukan/catalog/dino2.js';
@@ -331,16 +333,16 @@ for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[
 assert.ok(hasZukanArt('deep'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4], ['deep5', deepCatalog5], ['deep6', deepCatalog6], ['deep7', deepCatalog7], ['deep8', deepCatalog8]]) {
+  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4], ['deep5', deepCatalog5], ['deep6', deepCatalog6], ['deep7', deepCatalog7], ['deep8', deepCatalog8], ['deep9', deepCatalog9], ['deep10', deepCatalog10]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4, deepCatalog5, deepCatalog6, deepCatalog7, deepCatalog8);
+const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4, deepCatalog5, deepCatalog6, deepCatalog7, deepCatalog8, deepCatalog9, deepCatalog10);
 const nDeep = checkSet('deep', deepCatalog, deepText);
-assert.strictEqual(nDeep, 70); // v0.41.0 で 70種（deep7・deep8 に 20種）。v0.29.0 は 50種（足した 種類は ずかん画 だけ）
+assert.strictEqual(nDeep, 80); // v0.42.0 で 80種（deep9・deep10 に 11種。オオグソクムシは 外した）。v0.41.0 は 70種。v0.29.0 は 50種（足した 種類は ずかん画 だけ）
 for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // きょうりゅう（v0.25.0）: 30種（バランスゲームと 同じ ID）。dino.js は なかま・タブと 描く 部品、絵は dino2〜dino5.js
