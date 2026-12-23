@@ -599,6 +599,9 @@ button.kgb-guess-zukan-cell:active {
 
 .kgb-guess-zukan-facts dd {
   margin: 0;
+  /* 空白の ところで おりかえす（ことばの とちゅうで きれると 小さい子が よみにくい。v0.43.0） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .kgb-guess-zukan-sub {
@@ -644,6 +647,8 @@ button.kgb-guess-zukan-cell:active {
   list-style: none;
   font-size: 16px;
   line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .kgb-guess-zukan-marks li {
