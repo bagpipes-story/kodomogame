@@ -168,7 +168,7 @@ function azaleaSide(ctx, x, y, ang, s, sy) {
 }
 
 const azalea = {
-  group: 'azalea', level: 2, similar: ['cherry', 'camellia'],
+  group: 'azalea', level: 2, similar: ['hibiscus', 'cherry', 'camellia'],
   box: [-80, -58, 78, 58],
   draw(ctx) {
     const bark = ['#9a8468', '#62503e'];
@@ -254,7 +254,7 @@ function fujiRaceme(ctx, axis, seed, big) {
 }
 
 const wisteria = {
-  group: 'treeLegume', level: 2, similar: ['milkVetch'],
+  group: 'treeLegume', level: 2, similar: ['milkVetch', 'grapeVine'],
   box: [-66, -68, 74, 69],
   draw(ctx) {
     const bark = ['#9a8a74', '#5e4e40'];
@@ -486,7 +486,7 @@ const cedar = {
 // タケノコ: ふとい 円すい。こげちゃいろの かわ（毛が はえ、くろい はんてん）が たがいちがいに かさなり、かわの 先に 小さな みどりの は。
 // たけ: みどりの みきに ふしが あり、ふしの 下に 白っぽい わ。ふしから 出る ほそい えだに ささの は
 const bambooShoot = {
-  group: 'bamboo', level: 1, similar: ['corn', 'horsetail'],
+  group: 'bamboo', level: 1, similar: ['butterburBud', 'corn', 'horsetail'],
   box: [-67, -67, 92, 57],
   draw(ctx) {
     const q = seeded(15);
@@ -611,7 +611,7 @@ function kakiLeaf(ctx, x, y, ang, len, w, flip, tone) {
 }
 
 const persimmon = {
-  group: 'persimmon', level: 1, similar: ['tomato'],
+  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree'],
   box: [-95, -80, 84, 42],
   draw(ctx) {
     const bark = ['#8a7a6a', '#54463a'];

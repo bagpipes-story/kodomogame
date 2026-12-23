@@ -350,7 +350,7 @@ function purseFlowers(ctx, x, y, n, r, seed) {
 }
 
 const shepherdsPurse = {
-  group: 'mustard', level: 3, similar: ['speedwell'],
+  group: 'mustard', level: 3, similar: ['speedwell', 'rapeBlossom'],
   box: [-36, -58, 39, 55],
   draw(ctx) {
     const G = 40;

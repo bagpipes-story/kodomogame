@@ -260,7 +260,7 @@ function pinkLeaf(ctx, x, y, sg, len, droop, far = false) {
   return blade(ctx, pts, [3.4, 4, 3.4, 2.2, 0.6], far ? ['#84a898', '#6c9484'] : ['#b4d0c2', '#8cb4a2', '#74a090'], '#44705e', 'rgba(240,250,244,0.55)', 22);
 }
 const carnation = {
-  group: 'pink', level: 1, similar: ['roseFlower'],
+  group: 'pink', level: 1, similar: ['roseFlower', 'wildThistle'],
   box: [-36, -67, 33, 57],
   draw(ctx) {
     const G = 52;
@@ -643,7 +643,7 @@ const lilyOfValley = {
 // ふとい くきに ピンクの 小さな 花が つつの 形に びっしり。花は 6まいの 花びらが ほしの 形に ひらき、先が そりかえる（まんなかに こい すじ）。
 // はは ふとく あつく、つやが あり、みぞが ある。ねもとに きゅうこん（むらさきがかった ちゃいろの うすい かわ）
 const hyacinth = {
-  group: 'asparagus', level: 2, similar: ['lilyOfValley', 'tulip'],
+  group: 'asparagus', level: 2, similar: ['lilyOfValley', 'tulip', 'lavender'],
   box: [-42, -64, 42, 58],
   draw(ctx) {
     const G = 50;
@@ -743,7 +743,7 @@ function salviaFlower(ctx, x, y, ang, s, open, flip) {
   lines(ctx, [P([[1.4, -0.9], [8.6, -2.6]]), P([[1.4, 0.7], [8.4, 1.4]])], 'rgba(100,8,8,0.5)', 0.3);
 }
 const salvia = {
-  group: 'sage', level: 3, similar: ['balsam'],
+  group: 'sage', level: 3, similar: ['lavender', 'balsam'],
   box: [-40, -66, 40, 58],
   draw(ctx) {
     const G = 52;

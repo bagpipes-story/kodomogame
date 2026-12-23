@@ -66,7 +66,7 @@ function sakuraStem(ctx, from, to, r, showCalyx) {
 }
 
 const cherry = {
-  group: 'rose', level: 1, similar: ['ume'],
+  group: 'rose', level: 1, similar: ['ume', 'peachTree'],
   box: [-78, -56, 78, 52],
   draw(ctx) {
     const rnd = seeded(41);
@@ -149,7 +149,7 @@ function umeBud(ctx, x, y, r, dir) {
 }
 
 const ume = {
-  group: 'rose', level: 3, similar: ['cherry'],
+  group: 'rose', level: 3, similar: ['cherry', 'peachTree'],
   box: [-78, -60, 78, 52],
   draw(ctx) {
     const rnd = seeded(77);
@@ -210,7 +210,7 @@ function camelliaLeaf(ctx, x, y, ang, len, w, flip = 1) {
 }
 
 const camellia = {
-  group: 'camellia', level: 3, similar: ['hydrangea', 'ume'],
+  group: 'camellia', level: 3, similar: ['hydrangea', 'ume', 'hibiscus'],
   box: [-74, -62, 78, 58],
   draw(ctx) {
     const q = seeded(33);

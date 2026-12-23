@@ -234,7 +234,7 @@ function tomatoFlower(ctx, x, y, r, rot, tilt) {
 }
 
 const tomato = {
-  group: 'nightshade', level: 1, similar: ['strawberry'],
+  group: 'nightshade', level: 1, similar: ['strawberry', 'appleTree', 'chineseLantern'],
   box: [-62, -66, 62, 62],
   draw(ctx) {
     const G = 56;
@@ -547,7 +547,7 @@ function heartLeaf(ctx, x, y, ang, len, w, far, seed) {
 }
 
 const sweetPotato = {
-  group: 'cropBindweed', level: 2, similar: ['morningGlory'],
+  group: 'cropBindweed', level: 2, similar: ['potato', 'peanut', 'morningGlory'],
   box: [-64, -50, 64, 60],
   draw(ctx) {
     const q = seeded(1101);

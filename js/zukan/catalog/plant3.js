@@ -560,7 +560,7 @@ function narcissusFlower(ctx, from, x, y, r, rot, sq, tilt, seed) {
   spots(ctx, el(r * 0.09).filter((_, i) => i % 6 === 0), r * 0.045, '#f8e27a');
 }
 const narcissus = {
-  group: 'gardenAmaryllis', level: 2, similar: ['tulip', 'spiderLily'],
+  group: 'gardenAmaryllis', level: 2, similar: ['tulip', 'spiderLily', 'japaneseIris'],
   box: [-46, -60, 46, 56],
   draw(ctx) {
     const G = 52;

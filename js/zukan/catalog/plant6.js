@@ -136,7 +136,7 @@ function violetSide(ctx, x, y, r, dir, tilt = 0) {
 }
 
 const violet = {
-  group: 'fieldViolet', level: 2, similar: ['pansy', 'speedwell'],
+  group: 'fieldViolet', level: 2, similar: ['pansy', 'speedwell', 'japaneseIris'],
   box: [-52, -52, 54, 50],
   draw(ctx) {
     const G = 44;
@@ -208,7 +208,7 @@ function vetchWheel(ctx, cx, cy, n, L, seed) {
 }
 
 const milkVetch = {
-  group: 'fieldLegume', level: 2, similar: ['whiteClover', 'vetch'],
+  group: 'fieldLegume', level: 2, similar: ['whiteClover', 'vetch', 'sensitivePlant'],
   box: [-60, -50, 62, 42],
   draw(ctx) {
     const G = 34;
@@ -266,7 +266,7 @@ function tendril(p, a, len, dir, turns = 1.6, r0 = 3) {
 }
 
 const vetch = {
-  group: 'fieldLegume', level: 3, similar: ['milkVetch'],
+  group: 'fieldLegume', level: 3, similar: ['milkVetch', 'sensitivePlant'],
   box: [-55, -66, 45, 52],
   draw(ctx) {
     const G = 45;
@@ -606,7 +606,7 @@ function bur(ctx, x, y, a, L, W, seed) {
 }
 
 const cocklebur = {
-  group: 'fieldAster', level: 2, similar: ['chestnut'],
+  group: 'fieldAster', level: 2, similar: ['chestnut', 'wildThistle'],
   box: [-64, -58, 64, 56],
   draw(ctx) {
     const stemFill = ['#b0c078', '#86985a'];
