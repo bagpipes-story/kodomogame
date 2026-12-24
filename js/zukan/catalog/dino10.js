@@ -7,7 +7,7 @@
 // 色は 化石から わからない ので、おちついた 色の 中から ほかの 種類と かさならない 色を えらんだ（ボレアロペルタの あかちゃ色だけは 研究に もとづく）
 
 import {
-  PI, ell, shape, stroke, within, vgrad, lgrad, rgrad, seeded, volume, blob, chain, bbox, resample, snake,
+  PI, ell, shape, stroke, trace, within, vgrad, lgrad, rgrad, seeded, volume, blob, chain, bbox, resample, snake,
 } from '../draw.js';
 import { G, groundShadow, baseFill, bulge, ikLeg, pebbles, dinoEye, mv } from './dino.js';
 
@@ -159,21 +159,6 @@ function horn(ctx, spine, ws, tones, edge, { rings = 0, n = 20, ew = 0.5, light 
   else if (from) stroke(ctx, pts.slice(out, pts.length - out), edge, ew);
   else stroke(ctx, pts.slice(bare, -bare), edge, ew);
   return pts;
-}
-
-// りんかくの うち、ok(点) が なりたつ ところだけに ふちの 線を 引く（ほかの 部分に つづく ところは 線を 出さない）
-function openLines(ctx, pts, ok, color, w) {
-  const start = pts.findIndex((p, i) => ok(p) && !ok(pts[(i - 1 + pts.length) % pts.length]));
-  if (start < 0) return;
-  let run = [];
-  for (let i = 0; i <= pts.length; i++) {
-    const p = pts[(start + i) % pts.length];
-    if (i < pts.length && ok(p)) run.push(p);
-    else {
-      if (run.length > 1) stroke(ctx, run, color, w);
-      run = [];
-    }
-  }
 }
 
 // よろいの いた（まるみの ある 三角の ような いた。まんなかに すじの やま）。1つずつ 形を すこし かえる（同じ まるを ならべると ボタンや ビーズに 見える）。
@@ -445,256 +430,616 @@ const pentaceratops = {
   },
 };
 
-// ---------- コスモケラトプス（からだは 真横・左むき、あたまを 3ぶんの1 ほど 手前へ むける。2まいめは 顔の 正面） ----------
+// ---------- コスモケラトプス（からだは 真横・左むき、あたまは こちらを ふりむく。2まいめは 顔の 正面） ----------
 // 資料の 数字（全長 4.5m を 165 として 描く。1m ≒ 36）: あたまは えりかざり まで L の 0.35 くらい。えりかざりは みじかく よこに ひろい（はば ≒ 長さの 2ばい）。
-// つのと とげは ぜんぶで 15: はな 1（ひくく 平たい）・目の 上 2（よこへ 出て、先が 下へ さがる）・ほお 2・えりかざりの ふち 10（なかの 8本は 前へ
-// たれて まえがみの ように かぶさり、はしの 2本は よこを むく）。8と 2の 分けかたは 文の 資料から。
-// 真横から だけだと よこへ のびる つのも まえがみも 見えない ので あたまを 手前へ むけた。1まいめと 2まいめで 数や 形が ずれない ように、
-// あたまは 立体の 点（x = 前、y = 上、z = どうぶつの 左）で 1つだけ 作り、むき（turn）を かえて 平らな 絵に うつして いる
-// turn = 手前へ むける 角度（0 = 真横、90 = 正面）、pitch = はなさきを 下げる 角度（えりかざりが 立って 前の 面が 見える）
-function khView(turn, pitch, ox, oy, k = 1) {
-  const c = Math.cos((turn * PI) / 180);
-  const s = Math.sin((turn * PI) / 180);
-  const cp = Math.cos((pitch * PI) / 180);
-  const sp = Math.sin((pitch * PI) / 180);
+// つのと とげは ぜんぶで 15: はな 1（ひくく 長い いた。上が 平ら）・目の 上 2（よこへ 出て、先が スイギュウの ように 下へ さがる）・ほお 2・
+// えりかざりの ふち 10（なかの 8本は 前へ おれて まえがみの ように かぶさり、はしの 2本は 長く よこを むく）。8と 2の 分けかたは 文の 資料から。
+// まえの 絵は とげを 1本ずつ こい 線で かこんだ ので バナナや 歯の 列に 見え、えりかざりは だいだいの はこに 見えた。そこで あたまを
+// 立体の あみ（x = 前、y = 上、z = どうぶつの 左）で 作り、面の むきで あかるさを 決めて うつす。線は 形の はしだけに 出る ので、
+// とげの つけねは えりかざりに とけ、えりかざりは ずがいこつと くびに つづく。1まいめと 2まいめは 同じ あみなので 数も 形も ずれない。
+// 手本は バイソンと スイギュウ: おもい はだの しわ、半分 とじた おだやかな 目、つやの ない すりへった つの
+const KM_EDGE = '#262a26';
+const KM_SKIN = ['#3c514d', '#587069', '#86988c', '#c3c5ae'];
+const KM_C = {
+  skin: [92, 118, 111], roof: [70, 92, 87], pale: [172, 178, 156], rust: [146, 88, 60], rustDark: [96, 56, 42], rim: [170, 120, 84],
+  horn: [186, 166, 130], tip: [222, 208, 176], root: [140, 126, 100], beak: [74, 66, 54], beakLight: [122, 116, 96],
+};
+const mix3 = (a, b, t) => { const k = t < 0 ? 0 : t > 1 ? 1 : t; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+const ramp = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit3 = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const flipZ = ([x, y, z]) => [x, y, -z];
+// ならんだ 点の 列（それぞれ 数の 組）を なめらかに つないだ ときの t（0〜列の 長さ−1）の 値
+function curveAt(list, t) {
+  const i = Math.max(0, Math.min(list.length - 2, Math.floor(t)));
+  const f = t - i;
+  const [a, b, c, d] = [list[Math.max(0, i - 1)], list[i], list[i + 1], list[Math.min(list.length - 1, i + 2)]];
+  return b.map((v, j) => 0.5 * (2 * v + (c[j] - a[j]) * f + (2 * a[j] - 5 * v + 4 * c[j] - d[j]) * f * f + (3 * v - a[j] - 3 * c[j] + d[j]) * f * f * f));
+}
+// むき: turn = 手前へ むける 角度（0 = 真横、90 = 正面）、pitch = はなさきを 下げる 角度。返す 点は [画面の x, 画面の y, 手前への 近さ]
+function kmView(turn, pitch, ox, oy, k) {
+  const [c, s] = [Math.cos((turn * PI) / 180), Math.sin((turn * PI) / 180)];
+  const [cp, sp] = [Math.cos((pitch * PI) / 180), Math.sin((pitch * PI) / 180)];
   return ([x, y, z]) => {
     const fx = x * cp + y * sp;
-    return [ox + k * (z * s - fx * c), oy - k * (y * cp - x * sp)];
+    return [ox + k * (z * s - fx * c), oy - k * (y * cp - x * sp), k * (z * c + fx * s)];
   };
 }
-const flipZ = ([x, y, z]) => [x, y, -z];
-// ずがいこつ（玉を つないだ つつ: [点, 半径, 点, 半径]）。両がわ に ある ものは KH_SIDE
-const KH_SKULL = [
-  [[-6, 0, 0], 8.4, [6, -1, 0], 7.4],
-  [[6, -1, 0], 7.4, [17, -4.4, 0], 5.4],
-  [[17, -4.4, 0], 5.4, [23, -6.4, 0], 4.2],
-  [[-2, -8, 0], 5, [18, -10.6, 0], 3.2],
-];
-const KH_SIDE = [
-  [[-2, -3, 4], 5, [-6, -10, 9.4], 3.6], // ほお
-  [[1, 5, 3.6], 4, [2, 6.4, 5.4], 3.6], // 目の 上の つのの つけね
-];
-// 正面だけの はなさき: 真上に 近い 細い くちばしの まま だと 針の ように とがり、仮面や こまに 見えた ので、まるい U の 字の 先と 下あごの はばを 見せる
-const KH_BEAK_FRONT = [[[21.4, -5.4, 0], 4.8, [27, -8.2, 0], 4.7], [[27, -8.2, 0], 4.7, [27.6, -10.4, 0], 4.2], [[27.6, -10.4, 0], 4, [29.4, -13.4, 0], 1.3]];
-const KH_JAW_FRONT = [[0, -11, 4.4], 4.2, [12, -12, 2.9], 3.7];
-const KH_BEAK = [[[23, -5.8, 0], 4.2, [28.6, -8.2, 0], 2.3], [[28.6, -8.2, 0], 2.3, [30.6, -11.6, 0], 0.6], [[20.6, -11, 0], 2.6, [28.4, -11.6, 0], 1.5]];
-// えりかざりの ふち（左半分。下の つけね → よこの かど → 上の まんなか）
-const KH_FRILL = [[-6, -8, 9], [-9.4, -6, 14], [-14.4, -1.6, 18.4], [-20, 4.4, 21.6], [-24.6, 10, 22.4], [-27, 13.6, 19.4], [-28, 15.6, 13.4], [-27.8, 16, 7], [-27, 15, 0]];
-// まえがみの とげ 8本: [ふちの 場所 z, 長さ, はばの 半分]。まんなかほど 長く、左右で 長さを すこし かえる（おなじ 形が ならぶと クレヨンや 歯に 見えた）。
-// 1本ずつ べつの まがった つのに すると からまった バナナや 指に 見えた ので、えりかざりの 上の ふちが そのまま 前へ おれて、
-// 下の ふちが 8つの 三角に さけた「1まいの まえがみ」に した（化石でも とげの つけねは となりと くっついて いる）
-const KH_HOOKS = [[-18, 9.6, 2.5], [-13, 12.6, 2.6], [-7.8, 14.6, 2.6], [-2.6, 15.6, 2.6], [2.6, 16.8, 2.6], [7.8, 14, 2.6], [13, 13.4, 2.6], [18, 10.4, 2.5]];
-const KH_TOP = [[[0, -27], [7, -27.8], [13.4, -28], [20.6, -26.6]], [[0, 15], [7, 16], [13.4, 15.6], [20.6, 12.8]]]; // えりかざりの 上の ふちの x と y（|z| → 値）
-// まえがみの 上の 点: z = よこの 場所、d = ふちから 前・下へ たれた 長さ、u = えりかざりの 面から うく 高さ
-const khFold = (z, d, u) => [look(KH_TOP[0], Math.abs(z)) + 0.82 * d + 0.57 * u, look(KH_TOP[1], Math.abs(z)) - 0.57 * d + 0.82 * u, z];
-// とげ 1本の 形: 先へ ほそく なる はば（つけねで となりと つながる）と、外がわへ すこし ひらく むき
-const KH_TAPER = [[0, 1.02], [0.2, 1.02], [0.3, 0.92], [0.55, 0.72], [0.8, 0.42], [0.94, 0.17], [1, 0]];
-const khTongue = ([z, len, hw], t, side, thick) => {
-  const out = z * 0.012 * len * t * t;
-  return khFold(z + side * hw * look(KH_TAPER, t) + out, 0.3 + t * len, look([[0, 2.6], [0.2, 3.4], [0.6, 2.8], [1, 1.2]], t) * thick);
-};
-const KH_CORNER = [[-17.6, 6, 15], [-22, 10, 23], [-22.6, 10.6, 30], [-20.4, 7.4, 35.6]]; // はしの 1本（よこへ）
-const KH_BROW = [[2, 3.4, 3], [2.6, 10.4, 8.6], [3, 13, 15.6], [3, 11.4, 23], [3.4, 5.4, 29]]; // 目の 上（よこへ 出て、先が さがる）
-const KH_CHEEK = [[-5, -8, 9], [-6.6, -12, 12.4], [-7.6, -17, 16.4], [-7.8, -18.8, 17.8]];
-const KH_TONE = { skin: ['#35564f', '#4c786e', '#7ba092', '#c6cfae'], edge: '#1c2a26', horn: ['#8c8a68', '#d2c49c', '#f0e6c8'], hook: ['#c89a50', '#e8d6a8', '#f6ecd0'] };
 
-function kosmoHead(ctx, turn, pitch, ox, oy, k) {
-  const V = khView(turn, pitch, ox, oy, k);
-  const { skin, edge } = KH_TONE;
-  const front = turn > 80;
-  const P = (l) => l.map(V);
-  const W = (ws) => ws.map((w) => w * k);
-  const caps = (l) => l.map(([a, ra, b, rb]) => ({ c: [...V(a), ra * k, ...V(b), rb * k], k: 3.4 * k }));
-  // えりかざりの うしろに つけねが かくれる もの: はしの とげ・ほおの むこうがわ
-  for (const m of [(p) => p, flipZ]) horn(ctx, P(KH_CORNER.map(m)), W([5.4, 5.2, 3.8, 0.6]), KH_TONE.hook, edge);
-  // えりかざりの いた
-  const half = KH_FRILL.slice(0, -1).flatMap((p, i) => [0, 1 / 3, 2 / 3].map((t) => p.map((v, j) => v + (KH_FRILL[i + 1][j] - v) * t)));
-  half.push(KH_FRILL[KH_FRILL.length - 1]);
-  const rim = P([...half, ...half.slice(0, -1).reverse().map(flipZ)]);
-  const [cx, cy] = V([-8, 2, 0]);
-  const top = V([-27, 15, 0]);
-  shape(ctx, rim, lgrad(ctx, cx, cy, ...top, ['#8a6a34', '#c88c34', '#dca648', '#e6bc68']), null);
-  within(ctx, rim, () => {
-    // ふちの こい だいだい・ひろがる すじ・まだら
-    for (const w of [9, 5.4, 2.4]) stroke(ctx, rim, 'rgba(158,78,24,0.2)', w * k);
-    const r = seeded(10201);
-    for (let i = 3; i < rim.length - 3; i += 2) {
-      const [x, y] = rim[i];
-      const t0 = 0.3 + r() * 0.2;
-      const t1 = 0.62 + r() * 0.24;
-      stroke(ctx, [[cx + (x - cx) * t0, cy + (y - cy) * t0], [cx + (x - cx) * t1, cy + (y - cy) * t1]], `rgba(150,72,22,${0.14 + r() * 0.16})`, (0.8 + r() * 1.5) * k);
-    }
-    bulge(ctx, top[0] + (front ? -8 : 4) * k, top[1] + 8 * k, 16 * k, 'rgba(255,250,226,0.26)');
-    ctx.fillStyle = rgrad(ctx, cx, cy, 20 * k, ['rgba(60,34,10,0.4)', 'rgba(60,34,10,0)']);
-    ctx.fillRect(cx - 20 * k, cy - 20 * k, 40 * k, 40 * k);
-  });
-  fineScales(ctx, rim, 10202, 260, 0.36 * k, 'rgba(255,250,226,0.16)', 'rgba(90,46,10,0.16)');
-  stroke(ctx, rim, edge, 0.55);
-  // まえがみの とげ 8本
-  // 正面では 白い 三角が 8つ まっすぐ ぶらさがる ので、歯や かんむりに 見えた。正面だけは すこし みじかくして えりかざりの 面を 広く 見せ、
-  // 色も えりかざりの だいだいから 先だけ うすく し、線を ほそい 茶色に して「えりかざりの ふちが 前へ おれた もの」に する
-  const T = [0, 0.1, 0.2, 0.3, 0.55, 0.8];
-  const [rise, hookLine, hookW] = front ? [0.62, '#5e3814', 0.36] : [1, edge, 0.5];
-  const hookTone = front ? ['#cf8f38', '#d39a44', '#dcae62', '#ead09a', '#f2e2bc'] : ['#dfa94e', '#d9a850', '#ecd3a0', '#f8efd6', '#f3e8cc'];
-  const tongues = KH_HOOKS.map(([z, len, hw]) => {
-    const h = front ? [z, len * 0.84, hw] : [z, len, hw];
-    const l = P(T.map((t) => khTongue(h, t, -1, 1)));
-    const m = P([...T, 1].map((t) => khTongue(h, t, 0, 1)));
-    const q = P(T.map((t) => khTongue(h, t, 1, 1)));
-    // 上の ふちは 1本ごとに すこし もりあげる（かげでも とげの 数だけ でこぼこに なる）
-    const crown = P([khFold(h[0] - h[2] * 0.96, 0, 1.9), khFold(h[0] - h[2] * 0.45, 0.2, 1.9 + 3 * rise), khFold(h[0] + h[2] * 0.45, 0.2, 1.9 + 2.8 * rise), khFold(h[0] + h[2] * 0.96, 0, 1.9)]);
-    return { l, m, q, crown, tip: [...m[m.length - 1], 1], pts: [...crown, ...q, [...m[m.length - 1], 1], ...l.slice().reverse()] };
-  });
-  // えりかざりに おちる かげ
-  within(ctx, rim, () => {
-    for (const { pts } of tongues) shape(ctx, pts.map(([x, y]) => [x + 0.7 * k, y + 1.7 * k]), 'rgba(70,34,8,0.3)', null);
-  });
-  // 下地（となりとの すきまに 白が 出ない ように、つけねの 帯を 先に ぬる）
-  const strip = [...tongues.flatMap(({ crown }) => crown), ...tongues.slice().reverse().flatMap(({ l, q }) => [q[2], l[2]])];
-  shape(ctx, strip, '#d49c44', null);
-  for (const { l, m, q, crown, tip, pts } of tongues) {
-    const [a, b] = [crown[1], m[m.length - 1]];
-    shape(ctx, pts, lgrad(ctx, ...a, ...b, hookTone), null);
-    within(ctx, pts, () => {
-      // まんなかの 山から 左が 明るい 面、右が 暗い 面（平たい 三角の いた）
-      shape(ctx, [...m.slice(1), ...q.slice(1).reverse()], 'rgba(96,56,14,0.22)', null);
-      stroke(ctx, m.slice(1), `rgba(255,252,236,${front ? 0.26 : 0.5})`, 0.7 * k);
-      stroke(ctx, [l[1], l[3], l[5]], `rgba(255,252,236,${front ? 0.16 : 0.25})`, 0.8 * k);
-    });
-  }
-  // ふちの 線: 上は でこぼこの ひとつづき、下は 三角の 列の ひとつづき。となりとの さかいは みじかい みぞだけ
-  stroke(ctx, tongues.flatMap(({ crown }) => crown), edge, 0.5);
-  tongues.forEach(({ l, q, crown, tip }, i) => {
-    stroke(ctx, [l[2], l[3], l[4], l[5], tip, q[5], q[4], q[3], q[2]], hookLine, hookW);
-    if (i) stroke(ctx, [crown[0], l[1], l[2]], 'rgba(96,52,12,0.55)', 0.45);
-    if (!i) stroke(ctx, [crown[0], l[0], l[1], l[2]], edge, 0.5);
-    if (i === 7) stroke(ctx, [crown[3], q[0], q[1], q[2]], edge, 0.5);
-  });
-  // むこうがわの つの・ほおの とげ（ずがいこつの うしろ）
-  const brow = (m) => horn(ctx, P(KH_BROW.map(m)), W([7.6, 6.6, 5.2, 3.6, 0.6]), ['rgba(111,138,116,0)', KH_TONE.horn[1], KH_TONE.horn[2]], edge, { rings: 3 });
-  const cheek = (m) => horn(ctx, P(KH_CHEEK.map(m)), W([6.4, 4.8, 2.4, 0.45]), ['rgba(110,140,120,0)', KH_TONE.horn[1], KH_TONE.horn[2]], edge, { bare: 4 });
-  if (!front) brow(flipZ); // むこうの ほおの とげは あごに かくれる（先だけ のぞくと、あごの 下の ごみに 見えた）
-  // ずがいこつ
-  const both2 = [...KH_SIDE, ...KH_SIDE.map(([a, ra, b, rb]) => [flipZ(a), ra, flipZ(b), rb])];
-  const beakPart = front ? KH_BEAK_FRONT : KH_BEAK;
-  if (front) both2.push(KH_JAW_FRONT, [flipZ(KH_JAW_FRONT[0]), KH_JAW_FRONT[1], flipZ(KH_JAW_FRONT[2]), KH_JAW_FRONT[3]]);
-  const skull = blob([...caps(KH_SKULL), ...caps(both2), ...caps(beakPart).map((c) => ({ ...c, k: (front ? 2.2 : 1.4) * k }))], { step: 0.8 });
-  const [, sy0, , sy1] = bbox(skull);
-  shape(ctx, skull, vgrad(ctx, sy0, sy1, skin), null);
-  const beak = blob(caps(beakPart), { step: 0.7 });
-  within(ctx, skull, () => {
-    // 目の まわりの くぼみ・はなすじの 光・ほおの まるみ
-    for (const s of front ? [1, -1] : [1]) {
-      const [ex, ey] = V([3, 0, 7.4 * s]);
-      bulge(ctx, ex, ey, 6 * k, 'rgba(18,34,30,0.3)');
-      const [jx, jy] = V([-3, -9, 9 * s]);
-      bulge(ctx, jx, jy, 6 * k, 'rgba(255,250,226,0.24)');
-    }
-    const [nx, ny] = V([10, 5, 2]);
-    bulge(ctx, nx, ny, 7 * k, 'rgba(255,250,226,0.2)');
-    const r = seeded(10203);
-    for (let i = 0; i < 9; i++) {
-      const [x, y] = V([-6 + r() * 16, 5 + r() * 3, (r() - 0.5) * 12]);
-      shape(ctx, ell(x, y, (1 + r() * 1.6) * k, (0.6 + r() * 0.8) * k, 9, r()), 'rgba(18,38,34,0.24)', null);
-    }
-    // 正面では くちばしの さやが まるごと こちらを むく。ぜんぶを こい 色で ぬると、鳥の くちばしや 大きな はなに 見えた ので、上は はだの 色へ ぼかして 先だけ こくする
-    if (front) {
-      const [y0, y1] = [V([22, -3.4, 0])[1], V([28, -13, 0])[1]];
-      shape(ctx, beak, vgrad(ctx, y0, y1, ['rgba(104,104,80,0)', 'rgba(104,100,76,0.75)', '#6a644a', '#4a4634', '#332f24']), null);
-      stroke(ctx, [V([24, -4, -0.6]), V([28, -8, -0.8]), V([29.4, -11.6, -0.4])], 'rgba(255,248,226,0.26)', 1.1);
-    } else shape(ctx, beak, vgrad(ctx, V([22, -1, 0])[1], V([27, -13, 0])[1], ['#4a4c3e', '#5e5a44', '#2c2a20']), 'rgba(18,22,16,0.55)', 0.45 * k);
-    if (!front) stroke(ctx, P([[25.4, -2.6, 1.4], [28.4, -6, 1], [29.8, -9, 0.6]]), 'rgba(255,248,226,0.24)', 0.9 * k); // さやの つや
-  });
-  pebbles(ctx, skull, 10204, { dens: front ? 120 : 90, r: 0.5 * k });
-  volume(ctx, skull, { dark: 0.2, wide: 3 * k, light: 0.08 });
-  return { V, P, W, skull, beak, brow, cheek, edge };
+// ずがいこつの わぎり: x ごとに [y, z] を 上の まんなか → 目の 上の ひさし → 目 → ほお → 口の はし → あご → 下の まんなか
+const KM_RINGS = [
+  [-10, [[4.6, 0], [4.2, 4.6], [1.6, 8], [-3, 10], [-8, 9.6], [-11.6, 6], [-12.6, 0]]],
+  [-5, [[6, 0], [6, 5], [3, 8.8], [-2, 10], [-8, 10.8], [-12.8, 6.8], [-14, 0]]],
+  [0, [[6.8, 0], [7.2, 5], [4, 9], [-1.6, 9], [-8, 10], [-13.4, 6.8], [-14.6, 0]]],
+  [5, [[6, 0], [6.4, 4.4], [3.4, 8], [-1.6, 7.8], [-7.6, 8.2], [-13.2, 5.8], [-14.4, 0]]],
+  [10, [[4.2, 0], [3.8, 3], [0.8, 5.6], [-3.2, 6.4], [-8, 6.6], [-12.6, 4.8], [-13.8, 0]]],
+  [15, [[2.8, 0], [2.2, 2.4], [-0.8, 4.6], [-4, 5.4], [-8.2, 5.2], [-12, 3.9], [-13.2, 0]]],
+  [20, [[1.6, 0], [1, 2.5], [-1.8, 4.9], [-5, 5.6], [-8.8, 5], [-12, 3.6], [-13, 0]]],
+  [24.5, [[-0.6, 0], [-1.2, 2.1], [-3.8, 3.8], [-6.6, 4.2], [-9.4, 3.8], [-11.8, 2.8], [-12.6, 0]]],
+  [27.2, [[-3, 0], [-3.6, 1.8], [-5.6, 3.1], [-8.2, 3.5], [-10.4, 3.2], [-12, 2.3], [-12.6, 0]]],
+  [29.4, [[-6.8, 0], [-7.2, 1.3], [-8.6, 2.2], [-10.2, 2.5], [-11.6, 2.1], [-12.8, 1.3], [-13.2, 0]]],
+  [30, [[-11, 0], [-11, 0], [-11, 0], [-11, 0], [-11, 0], [-11, 0], [-11, 0]]],
+];
+// ずがいこつの 面の 点: u = 後ろ → 前（0〜10）、q = 上 → 下（0〜6）、side = 左右
+const KM_X = KM_RINGS.map((l) => [l[0]]);
+const KM_COLS = KM_RINGS[0][1].map((_, j) => KM_RINGS.map((l) => l[1][j]));
+let kmRing = [NaN]; // さいごに つかった わぎり（同じ u が つづけて 来る ので、毎回 計算しない）
+function kmSkull(u, q, side = 1) {
+  if (kmRing[0] !== u) kmRing = [u, curveAt(KM_X, u)[0], KM_COLS.map((c) => curveAt(c, u))];
+  const x = kmRing[1];
+  const [y, z] = curveAt(kmRing[2], q);
+  return [x, y, Math.max(0, z) * side];
 }
-// かおの 前に かさなる もの（つの・目・口）。うしろの ふちを 出さない ところが 1まいめと 2まいめで ちがう ので、りんかくの あとに 描く
-function kosmoFace(ctx, H, turn, k) {
-  const { V, P, brow, cheek, edge } = H;
-  const skinLid = '#54796e';
-  const front = turn > 80;
-  const id = (p) => p;
-  if (front) { brow(flipZ); cheek(flipZ); }
-  cheek(id);
-  brow(id);
-  // はなの つの: ひくく 平たい いた。はなすじの 上に 立てて、四角い 先を かおの りんかくより 前へ 出す（かおの 中に ねかせると、馬の 白い もように 見えた）。
-  // 正面では いたの あつみだけの ほそい 山に なる。つけねは はだの 色へ ぼかし、線は はなすじに あたる ところで とめる
-  const nose = front
-    ? P([[21.6, 0, 2.5], [20.8, 3.4, 2], [18, 7.6, 1.6], [16.4, 9.2, 1.1], [16.2, 9.6, 0], [16.4, 9.2, -1.1], [18, 7.6, -1.6], [20.8, 3.4, -2], [21.6, 0, -2.5], [21.8, -2.6, 0]])
-    : P([[20.6, -0.6, 0], [21.6, 3, 0], [23, 6.8, 0], [21.4, 8, 0], [17.4, 9.6, 0], [15.2, 9.6, 0], [12.4, 7, 0], [10.4, 4, 0], [8, 0, 0], [13, -4, 0], [18, -5, 0]]);
-  const [n0, n1] = front ? [V([22, -1.6, 0]), V([17, 9, 0])] : [V([15, -0.4, 0]), V([19.4, 8.6, 0])];
-  shape(ctx, nose, lgrad(ctx, ...n0, ...n1, ['rgba(150,160,130,0)', '#c6b88e', '#dccfa8', '#efe6c8']), null);
-  within(ctx, nose, () => {
-    if (front) stroke(ctx, P([[17.6, 7.6, 0.4], [19.4, 4.6, 0.4], [20.6, 2, 0.4]]), 'rgba(255,252,236,0.55)', 0.8);
-    else {
-      stroke(ctx, P([[22.4, 5.4, 0], [20.2, 7, 0], [16.4, 8.4, 0]]), 'rgba(255,252,236,0.6)', 0.9 * k);
+// ずがいこつの 面が どれだけ こちらを むくか（1 = まっすぐ こちら、マイナス = うらがわ）。むこうがわの 口や はなの あなを 出さない ため
+function kmFacing(V, u, q, side) {
+  const [o, a, b] = [kmSkull(u, q, side), kmSkull(u + 0.1, q, side), kmSkull(u, q + 0.1, side)].map(V);
+  return unit3(cross3(sub3(a, o), sub3(b, o)))[2] * -side;
+}
+// えりかざりの ふち（左半分。上の まんなか → よこの かど → くびの 下）。上の ふちは くらの ように すこし へこむ
+const KM_RIM = [[-23.4, 18.6, 0], [-24.4, 19.6, 6.4], [-24.8, 19.6, 13], [-23.4, 16.8, 19.6], [-20, 11, 23.8], [-16.4, 4, 24.6], [-13.4, -2.6, 21.8], [-10.8, -8, 16.4], [-8.6, -11.6, 10]];
+const kmRim = (s) => { const p = curveAt(KM_RIM, Math.abs(s)); return s < 0 ? flipZ(p) : [p[0], p[1], Math.max(0, p[2])]; };
+// えりかざりの 面: s = ふちの 場所（−8〜8）、v = つけね（0）→ ふち（1）。まんなかに ひくい みね、その 両がわに 浅い くぼみ（ほねの あなを ひふが おおう ところ。あなは 見せない）
+function kmFrill(s, v) {
+  const r = kmRim(s);
+  const a = Math.abs(s);
+  const b = [-3 - a * 0.5, 5.4 - a * 1.5, Math.sign(s) * Math.min(7, a * 1.6)];
+  const sag = Math.sin(PI * v) * 1.7;
+  const ridge = 1.5 * Math.exp(-((r[2] * v) ** 2) / 9) - 1.5 * Math.exp(-((Math.abs(r[2] * v) - 9) ** 2) / 16 - ((v - 0.62) ** 2) / 0.05);
+  const up = ridge * Math.sin(PI * Math.min(1, v * 1.05)) - sag;
+  return [b[0] + (r[0] - b[0]) * v + up * 0.6, b[1] + (r[1] - b[1]) * v + up * 0.8, b[2] + (r[2] - b[2]) * v];
+}
+// まえがみの とげ 8本: [ふちの 場所 s, 長さ, はばの 半分, よこへの ながれ]。長さも むきも ふぞろいに（化石でも 左右で そろって いない）
+const KM_TONGUES = [[-3.02, 7.2, 3.1, -2.8], [-2.26, 8.6, 3.4, -2.6], [-1.42, 9.8, 3.6, -1.3], [-0.5, 7.4, 3.5, 1.3], [0.45, 8.2, 3.4, -0.7], [1.38, 9.4, 3.6, 1.5], [2.2, 8.8, 3.4, 2.4], [3, 7.2, 3.1, 2.8]];
+// とげの おれかた: ふちから まるく もりあがって 前へ たおれ、えりかざりの 面に そって 下りる。[ふちから 外への ずれ（長さの 倍）, 面から うく 高さ]
+const KM_FOLD = [[0.02, -0.4], [0.22, 0.4], [0.3, 1.9], [0.17, 3.1], [-0.1, 3.4], [-0.4, 2.9], [-0.68, 2.3], [-0.88, 1.7], [-1, 1.2]];
+const KM_WIDE = [[1.2], [1.18], [1.16], [1.1], [0.98], [0.82], [0.62], [0.39], [0.08]]; // つけねが いちばん ひろく、先へ ほそく（同じ はばの まま 丸く 終わると ゆびや ソーセージに 見えた）
+const KM_CORNER = [[-19.6, 10.4, 19.8], [-20.8, 12.6, 25.4], [-20.8, 14.4, 29.6], [-19.2, 13.2, 33.8], [-17.2, 9.8, 37]]; // はしの 1本（長く、よこへ）
+const KM_BROW = [[1.8, 3, 4.4], [1.6, 8.4, 7.6], [2, 11.8, 12], [3, 12.8, 17.4], [4.4, 11.2, 22.8], [5.8, 7.4, 27], [7, 2.4, 29.4]]; // 目の 上（よこへ 出て、先が さがる）
+const KM_CHEEK = [[-4.6, -7, 8.4], [-5.4, -9.8, 11.8], [-6.2, -13, 15], [-6.6, -16.6, 17.4]];
+
+// 立体の あみを 画面へ うつす。あかるさは 左上から。返すのは 奥から 手前へ ならべた「ぬる 四角」と「はしの 線」
+function kosmoMesh(turn, pitch, ox, oy, k) {
+  const V = kmView(turn, pitch, ox, oy, k);
+  const L = unit3([-0.5, -0.74, 0.62]);
+  const items = [];
+  const lit = (c, l) => {
+    // かげは 青み、光は きいろみ（灰色で くらく すると プラスチックに 見えた）
+    const f = l < 0 ? 0 : l;
+    return [c[0] * f * (0.94 + f * 0.06), c[1] * f, c[2] * f * (1.06 - f * 0.06)].map((v) => Math.min(255, v) | 0);
+  };
+  // grid[i][j] = 立体の 点。loop = j が ひとまわり する（つの・ずがいこつ）、sheet = うすい いた（うらも ぬる。cull なら おもてだけ）、
+  // line(i, j, どの辺) = あみの はしに 線を 出すか、fold(i) = 見えなく なる さかいに 線を 出すか。
+  // 四角を 1つずつ 1色で ぬると 角ばった 積み木に 見え、数も ふえて おそかった。j の むきに つながる 6つ までを 1本の 帯に して、色の うつりかわりで ぬる
+  const mesh = (grid, color, { loop = false, sheet = false, cull = false, line = () => true, fold = () => true, lw = 0.46, bias = 0, lift = 1.8, ink = KM_EDGE, amb = 0.62, dif = 0.56 } = {}) => {
+    const [n, m] = [grid.length - 1, grid[0].length - (loop ? 0 : 1)];
+    const S = grid.map((row) => row.map(V));
+    const J = (j) => (loop ? (j + m) % m : j);
+    const nor = [];
+    for (let i = 0; i < n; i++) {
+      nor.push([]);
+      for (let j = 0; j < m; j++) nor[i].push(unit3(cross3(sub3(S[i + 1][J(j + 1)], S[i][j]), sub3(S[i][J(j + 1)], S[i + 1][j]))));
     }
+    const sign = cull && nor[n >> 1][m >> 1][2] < 0 ? -1 : 1;
+    const face = nor.map((row) => row.map((v) => v[2] * sign > 0));
+    const N = nor.map((row) => row.map((v) => (sheet && v[2] < 0 ? v.map((h) => -h) : v)));
+    const seen = (i, j) => (sheet && !cull) || face[i][j];
+    // 帯の まんなかの 高さで、j の さかいの 色（となりの 面と むきを ならす）
+    const tone = (i, j) => {
+      let v = [0, 0, 0];
+      for (const [di, dj, g] of [[0, 0, 2], [0, -1, 2], [1, 0, 1], [1, -1, 1], [-1, 0, 1], [-1, -1, 1]]) {
+        const o = N[i + di]?.[loop ? J(j + dj) : j + dj];
+        if (o && (sheet || o[2] > -0.3)) v = v.map((h, q) => h + o[q] * g);
+      }
+      v = unit3(v);
+      const l = amb + dif * Math.max(-0.45, v[0] * L[0] + v[1] * L[1] + v[2] * L[2]) - 0.16 * (1 - Math.max(0, v[2])) ** 2;
+      const [c, mul = 1, melt = 1] = color((i + 0.5) / n, j / m);
+      return melt < 1 ? [...lit(c, l * mul), melt.toFixed(2)] : lit(c, l * mul); // melt = すきとおり具合（つのの つけねを 顔の はだへ とかす）
+    };
+    const band = (i, a, b, C) => {
+      const P = (h, j) => S[h][J(j)];
+      const mid = (j) => [(P(i, j)[0] + P(i + 1, j)[0]) / 2, (P(i, j)[1] + P(i + 1, j)[1]) / 2];
+      const [p, q] = [mid(a), mid(b)];
+      const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+      const d = Math.hypot(dx, dy) || 1e-6;
+      const stops = [];
+      let last = -1e-3;
+      for (let j = a; j <= b; j++) {
+        const o = mid(j);
+        const t = ((o[0] - p[0]) * dx + (o[1] - p[1]) * dy) / d / d;
+        if (t < last && b - a > 1) { const h = (a + b) >> 1; band(i, a, h, C.slice(0, h - a + 1)); band(i, h, b, C.slice(h - a)); return; }
+        last = t;
+        stops.push([Math.max(0, Math.min(1, t)), `${C[j - a].length > 3 ? 'rgba' : 'rgb'}(${C[j - a]})`]);
+      }
+      const flat = [0, 1, 2].every((h) => { const v = C.map((c) => c[h]); return Math.max(...v) - Math.min(...v) < 10; }); // ほとんど 同じ 色なら 1色で ぬる
+      let z = 0;
+      const [up, lo] = [[], []];
+      for (let j = a; j <= b; j++) {
+        const [u, v] = [P(i, j), P(i + 1, j)];
+        z += (u[2] + v[2]) / 2 / (b - a + 1);
+        const h = Math.hypot(u[0] - v[0], u[1] - v[1]) || 1;
+        const e = j === a ? -0.16 : j === b ? 0.16 : 0; // すこし ひろげて、となりとの すきまに 白い 筋を 出さない
+        const [gx, gy] = [((u[0] - v[0]) / h) * 0.2, ((u[1] - v[1]) / h) * 0.2];
+        up.push([u[0] + gx + (dx / d) * e, u[1] + gy + (dy / d) * e]);
+        lo.unshift([v[0] - gx + (dx / d) * e, v[1] - gy + (dy / d) * e]);
+      }
+      items.push({ z: z + bias, q: [...up, ...lo], ends: [p[0], p[1], q[0], q[1]], stops: flat ? [stops[stops.length >> 1]] : stops, solid: flat || d < 0.25 });
+    };
+    const lines = new Map();
+    const link = (z, p, r, w) => {
+      const c = lines.get(p);
+      if (c && c.q.length < 6) { c.q.push(r); c.z = Math.max(c.z, z); lines.delete(p); lines.set(r, c); return; }
+      const o = { z, q: [p, r], stops: ink, w };
+      items.push(o);
+      lines.set(r, o);
+    };
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < m; j++) {
+        if (!seen(i, j)) continue;
+        let e = j;
+        while (e < m && e - j < 6 && seen(i, e)) e++;
+        band(i, j, e, Array.from({ length: e - j + 1 }, (_, h) => tone(i, j + h)));
+        j = e - 1;
+      }
+      for (let j = 0; j < m; j++) {
+        if (!seen(i, j)) continue;
+        const [a, b, c, d] = [S[i][j], S[i + 1][j], S[i + 1][J(j + 1)], S[i][J(j + 1)]];
+        const z = (a[2] + b[2] + c[2] + d[2]) / 4 + bias;
+        const w = typeof lw === 'number' ? lw : lw(i / n);
+        for (const [f, p, r, k0] of [[face[i][J(j - 1)], a, b, 0], [face[i][J(j + 1)], d, c, 1], [face[i - 1]?.[j], a, d, 2], [face[i + 1]?.[j], b, c, 3]]) {
+          if (f === undefined ? line(i / n, k0) : f !== face[i][j] && (!sheet || face[i][j]) && fold(i / n)) link(z + (sheet && f !== undefined ? 3 : loop || cull ? lift : 0.7), p, r, w);
+        }
+      }
+    }
+  };
+  const grid = (n, m, f) => Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => f(i / n, j / m)));
+  const noise = (x, y) => Math.sin(x * 1.31 + Math.sin(y * 0.93) * 1.7) * Math.sin(y * 1.17 + Math.sin(x * 0.71) * 1.9);
+
+  // えりかざり: つけねは はだの 色、ふちへ むかって さびた 茶色に。まえがみの 下は かげ
+  mesh(grid(48, 12, (a, v) => kmFrill(-8 + a * 16, v)), (a, v) => {
+    const s = -8 + a * 16;
+    const p = kmFrill(s, v);
+    const low = ramp(Math.abs(s), 5.2, 7.8);
+    const wob = noise(p[2] * 0.4, v * 3);
+    const t = ramp(v + wob * 0.07, 0.16, 0.62) * (1 - low * 0.95);
+    let c = mix3(mix3(KM_C.skin, KM_C.roof, 0.4), KM_C.rust, t);
+    c = mix3(c, KM_C.rustDark, t * Math.max(0, noise(p[2] * 0.4 + 4, v * 4)) * 0.6);
+    c = mix3(c, KM_C.rim, ramp(v, 0.8, 1) * (1 - low) * 0.55);
+    let sh = 1;
+    for (const [ts, len] of KM_TONGUES) {
+      const near = Math.max(0, 1 - Math.abs(s - ts) / 0.62);
+      sh = Math.min(sh, 1 - 0.5 * ramp(v, 1.02 - (len / 24) * (0.8 + near * 0.5), 1.02 - (len / 24) * 0.55));
+    }
+    sh = Math.max(sh, ramp(Math.abs(s), 2.5, 3.7));
+    return [c, sh * (1 - 0.3 * (1 - ramp(v, 0.1, 0.4)) * (1 - low))];
+  }, { line: (i, w) => w === 1 && i > 0.03 && i < 0.96 && (i < 0.17 || i > 0.788), sheet: true, lw: (i) => 0.55 * ramp(Math.min(i, 1 - i), 0.03, 0.2), bias: -3 });
+
+  // まえがみの とげ
+  KM_TONGUES.forEach(([s0, len, hw, lean], n) => {
+    const mid = kmRim(s0);
+    const T = unit3(sub3(kmRim(s0 + 0.06), kmRim(s0 - 0.06))); // ふちに そう むき
+    const O = unit3(sub3(mid, kmFrill(s0, 0.72))); // そとむき
+    let N = unit3(cross3(O, T)); // 面から うく むき
+    if (N[0] < 0) N = N.map((v) => -v);
+    const step = Math.hypot(...sub3(kmRim(s0 + 0.06), kmRim(s0 - 0.06))) / 0.12; // ふちの 場所 1つぶんの 長さ
+    const at = (t, a) => {
+      const w = curveAt(KM_WIDE, t * 8)[0] * hw;
+      const [o, h] = curveAt(KM_FOLD, t * 8);
+      const crown = ((1 - a * a) * 1.5 - 0.7) * (1 - t ** 5); // まんなかが すこし 高い 平たい いた
+      const side = a * w + lean * t * t;
+      const out = o * len;
+      const root = kmRim(s0 + side / step); // つけねは ふちの まがりに そわせる（まっすぐ 出すと、かどで はねの ように はみ出した）
+      return [0, 1, 2].map((j) => root[j] + O[j] * out + N[j] * (h + crown));
+    };
+    const wear = 0.5 + 0.5 * Math.sin(n * 2.3 + 1);
+    mesh(grid(16, 6, (t, b) => at(t, b * 2 - 1)), (t, b) => {
+      const a = b * 2 - 1;
+      let c = mix3(mix3(KM_C.rust, KM_C.rim, ramp(t, 0.05, 0.45)), KM_C.horn, 0.62 * ramp(t + noise(a * 2 + n * 1.7, t * 3 + n) * 0.16, 0.36, 1));
+      c = mix3(c, KM_C.tip, ramp(t, 0.8, 1) * (0.15 + wear * 0.35));
+      const groove = 1 - 0.1 * Math.max(0, Math.sin(a * 9 + n * 2 + t * 2)) ;
+      const gap = 1 - 0.34 * ramp(Math.abs(a), 0.72, 1) * (1 - ramp(t, 0.5, 0.8)); // となりとの みぞ
+      return [c, groove * gap];
+    }, { sheet: true, cull: turn > 65, fold: (t) => t < 0.5, line: (t, w) => w < 2 && t > (n === (w ? 7 : 0) ? 0.34 : 0.52), lw: (t) => (t > 0.4 ? 0.3 : 0.42), ink: '#3a2a20', bias: 1 });
   });
-  stroke(ctx, front ? nose.slice(1, 8) : nose.slice(0, 8), edge, 0.5);
-  // 口の 線・はなの あな・目
-  for (const s of front ? [1, -1] : [1]) {
-    const f = s < 0 ? flipZ : id;
-    // 正面では 口の 線は 引かない（りんかくの 外へ はみ出した きれはしに 見えた）
-    if (!front) stroke(ctx, P([[28.6, -12, 0.6], [23, -10.2, 2.8], [15, -10.2, 4.6], [8, -10, 6.4], [4, -9.2, 7.6]].map(f)), 'rgba(14,20,16,0.85)', 0.5 * k);
-    const [x, y] = V(f([18.6, -3.4, 4.8]));
-    shape(ctx, front ? ell(x, y, 1.5, 0.8, 12, s * 0.9) : ell(x, y, 1.1 * k, 0.85 * k, 10), 'rgba(14,18,14,0.9)', null);
-    const [ex, ey] = V(f([3.4, 0.6, front ? 7.6 : 8.2]));
-    if (!front) dinoEye(ctx, ex, ey, 1.35 * k, { iris: '#b8862e', brow: 'rgba(14,26,22,0.45)' });
-    else {
-      // 正面では 目は かおの よこに ある ので ほそく 見える。上まぶたを かぶせて おだやかに（まんまるに すると フクロウに 見えた）
-      shape(ctx, ell(ex, ey, 1.35 * k, 1.5 * k, 14), 'rgba(16,24,20,0.9)', null);
-      shape(ctx, ell(ex + s * 0.1, ey + 0.2 * k, 0.95 * k, 1.1 * k, 14), '#a87a30', null);
-      shape(ctx, ell(ex + s * 0.25, ey + 0.2 * k, 0.6 * k, 0.8 * k, 12), '#120c06', null);
-      shape(ctx, [[ex - 1.9 * k, ey + 0.1 * k], [ex - 1.2 * k, ey - 1.7 * k], [ex + 1.2 * k, ey - 1.7 * k], [ex + 1.9 * k, ey + 0.1 * k], [ex, ey - 0.55 * k]], skinLid, null);
-      stroke(ctx, [[ex - 1.7 * k, ey + 0.1 * k], [ex, ey - 0.55 * k], [ex + 1.7 * k, ey + 0.1 * k]], 'rgba(14,24,20,0.9)', 0.4 * k);
+
+  // つの: 芯に そった つつ。flat = [はば, あつさ] の 列、dir = はばの むき
+  const tube = (spine, flat, dir, color, opt = {}) => {
+    const [n, m] = [opt.n ?? 20, 16];
+    const P = (t) => curveAt(spine, t * (spine.length - 1));
+    const g = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const T = unit3(sub3(P(Math.min(1, t + 0.02)), P(Math.max(0, t - 0.02))));
+      const B = unit3(cross3(T, dir));
+      const A = unit3(cross3(B, T));
+      const [wa, wb] = curveAt(flat, t * (flat.length - 1));
+      const c = P(t);
+      g.push(Array.from({ length: m }, (_, j) => {
+        const an = (j / m) * PI * 2;
+        const [ca, sb] = [Math.cos(an) * wa / 2, Math.sin(an) * wb / 2];
+        return [0, 1, 2].map((h) => c[h] + A[h] * ca + B[h] * sb);
+      }));
+    }
+    return [g, color, { loop: true, line: () => false, amb: 0.72, dif: 0.46, ...opt }];
+  };
+  // 左右を うつすと 面の 表うらが 入れかわる ので、輪を さかさに まわす
+  const put = (sg, [g, color, opt], rev = false) => {
+    const h = g.map((row) => { const r = sg < 0 ? row.map(flipZ) : row; return (sg < 0) !== rev ? r.slice().reverse() : r; });
+    mesh(h, color, opt);
+  };
+  const hornTone = (rootLen, rings, seed, melt, bright = 0) => (t, b) => {
+    const wob = noise(b * 6 + seed, t * 9) * 0.05;
+    let c = mix3(KM_C.skin, KM_C.root, ramp(t, 0.09, rootLen + wob));
+    c = mix3(c, KM_C.horn, ramp(t + wob, rootLen * 0.8, 0.46 - bright));
+    c = mix3(c, KM_C.tip, ramp(t, 0.55, 0.95) * 0.75);
+    const ring = rings && t > rootLen * 0.7 && t < 0.6 ? 0.16 * Math.max(0, Math.sin(t * rings * 6.28 + noise(b * 3, seed) * 1.2)) * (1 - t * 1.4) : 0;
+    return [c, 1 - ring - 0.09 * Math.max(0, Math.sin(b * 25 + seed + t * 3)), ramp(t, ...melt)];
+  };
+  const side = [];
+  for (const sg of [1, -1]) {
+    side.push([sg, tube(KM_CORNER, [[8.8, 3.8], [7.6, 3.4], [5.7, 2.8], [3.6, 2], [0.4, 0.3]], [-0.5, 0.8, 0], (t, b) => {
+      const c = mix3(mix3(KM_C.rust, KM_C.rim, ramp(t, 0, 0.3)), KM_C.horn, 0.8 * ramp(t + noise(b * 6 + sg, t * 6) * 0.06, 0.3, 0.85));
+      return [mix3(c, KM_C.tip, ramp(t, 0.75, 1) * 0.4), 1 - 0.1 * Math.max(0, Math.sin(b * 25 + t * 4)), turn > 65 ? ramp(t, 0.02, 0.2) : 1]; // ななめからは つけねの うしろが 白い 紙なので すかさない
+    }, { bias: 0, fold: (t) => t > 0.16, lw: (t) => 0.46 * ramp(t, 0.1, 0.36) })]);
+    side.push([sg, tube(KM_BROW, [[9, 8.2], [7.4, 6.8], [6.2, 5.7], [5.2, 4.8], [3.9, 3.7], [2.2, 2], [0.4, 0.4]], [1, 0, 0], hornTone(0.26, 15, sg + 2, [0.02, 0.16]), { n: 26, bias: 2, fold: (t) => t > 0.08, lw: (t) => 0.46 * ramp(t, 0.06, 0.3) })]);
+    side.push([sg, tube(KM_CHEEK, [[8.6, 6.6], [6.4, 4.8], [3.8, 3], [0.5, 0.4]], [1, 0, 0], hornTone(0.46, 0, sg + 5, [0.06, 0.4], 0.06), { n: 18, bias: 3, fold: (t) => t > 0.24, lw: (t) => 0.44 * ramp(t, 0.22, 0.56) })]);
+  }
+  for (const [sg, t] of side) put(sg, t);
+
+  // ずがいこつ
+  const skullTone = (u9, q, [x, y, z]) => {
+    let c = mix3(KM_C.roof, KM_C.skin, ramp(q, 0.4, 2));
+    c = mix3(c, KM_C.pale, ramp(q + noise(x * 0.3, q) * 0.2, 3, 5) * 0.85);
+    c = mix3(c, KM_C.rust, 0.5 * ramp(-u9, -2.6, -0.6) * (1 - ramp(q, 3.6, 5)) * (0.7 + noise(x * 0.36 + z * 0.3, y * 0.4) * 0.5)); // えりかざりの 色が 目の うしろまで にじむ
+    c = mix3(c, KM_C.rustDark, 0.26 * Math.max(0, noise(x * 0.34 + 2 + z * 0.2, y * 0.36 + 1 + z * 0.3)));
+    // くちばし: うしろの ふちは 口の 上で ななめに さがる
+    const bk = ramp(x + y * 0.24 + noise(y * 0.7, 1) * 0.5, 22, 24);
+    c = mix3(c, mix3(KM_C.beakLight, KM_C.beak, ramp(x - y * 0.2, 25, 32)), bk);
+    return c;
+  };
+  const MOUTH = [[1.6, 4.2], [3, 4.12], [4.4, 3.95], [5.6, 3.75], [6.8, 3.6], [7.8, 3.7], [8.5, 4], [9.2, 4.4]]; // 口の 線（u, q）
+  const mouthAt = (u) => look(MOUTH, u);
+  const half = (b) => (b < 0.5 ? [b * 12, -1] : [12 - b * 12, 1]);
+  const skull = grid(44, 40, (a, b) => { const [q, sg] = half(b); return kmSkull(a * 10, q, sg); }).map((r) => r.slice(0, -1));
+  mesh(skull, (a, b) => {
+    const [u, [q]] = [a * 10, half(b)];
+    const p = kmSkull(u, q, 1);
+    const eye = 1 - 0.34 * Math.exp(-((p[0] - 5) ** 2) / 9 - ((p[1] - 0.8) ** 2) / 6); // 目の くぼみ
+    const lip = u > 1.6 ? 1 - 0.3 * Math.exp(-((q - mouthAt(u) - 0.22) ** 2) / 0.05) : 1;
+    return [skullTone(u, q, p), eye * lip];
+  }, { loop: true, line: () => false, fold: (i) => i > 0.2, lw: (i) => 0.55 * ramp(i, 0.2, 0.36), bias: 1.4, lift: 5, amb: 0.72, dif: 0.48 });
+  // はなの つの: はなすじに 長く ついた ひくい いた。上は つぶれて 平ら
+  const NOSE = [[0, 5.4, 20.4, 5], [1.7, 7.8, 20.6, 3.7], [3.4, 10, 20.7, 2.9], [5.2, 11.8, 20.6, 2.5], [7, 12.6, 20.2, 2.3], [8, 13.3, 19.6, 1.7], [8.5, 14.6, 18.4, 0.7], [8.6, 16.2, 17, 0.1]];
+  const roofY = (x) => look([[5, 5.8], [10, 4], [15, 2.6], [20, 1.2], [24, -1.2]], x);
+  const nose = [];
+  for (let i = 0; i <= 20; i++) {
+    const [h, x0, x1, w] = curveAt(NOSE, (i / 20) * 7);
+    nose.push(Array.from({ length: 16 }, (_, j) => {
+      const an = (j / 16) * PI * 2;
+      const x = (x0 + x1) / 2 + (Math.cos(an) * (x1 - x0)) / 2;
+      return [x, roofY(x) * (1 - i / 30) + roofY(17) * (i / 30) + h - 1.6, Math.sign(Math.sin(an)) * Math.abs(Math.sin(an)) ** 0.75 * w / 2];
+    }));
+  }
+  put(1, [nose, (t, b) => [mix3(mix3(mix3(KM_C.skin, KM_C.root, ramp(t, 0.16, 0.42)), KM_C.horn, ramp(t, 0.34, 0.66)), KM_C.tip, ramp(t, 0.7, 1) * 0.6), 1 - 0.13 * Math.max(0, Math.sin(b * 31 + t * 2)), ramp(t, 0.06, 0.34)], { loop: true, line: () => false, bias: 6.4, fold: (t) => t > 0.16, lw: (t) => 0.44 * ramp(t, 0.08, 0.3), amb: 0.84, dif: 0.3 }]);
+
+  // 口の 線
+  for (const sg of [1, -1]) {
+    let prev = null;
+    for (let u = 2.5; u <= 9.2; u += 0.25) {
+      const p = V(kmSkull(u, mouthAt(u), sg));
+      if (prev && kmFacing(V, u, mouthAt(u), sg) > 0.12) items.push({ z: p[2] + 2.4, q: [prev, p], stops: '#1c1c18', w: 0.55 * k * ramp(u, 2.3, 4) + 0.1 });
+      prev = p;
     }
   }
+  // はだの つぶ（平たい うろこ）: 面の 上に おき、奥ゆきも 面と いっしょに ならべる ので、つのや とげの 下に かくれる
+  const r = seeded(10203);
+  const bump = (f, a, b, size, bias) => {
+    const [o, pa, pb] = [f(a, b), f(a + 0.06, b), f(a, b + 0.06)];
+    const [ea, eb] = [unit3(sub3(pa, o)), unit3(sub3(pb, o))];
+    const N = cross3(sub3(V(pa), V(o)), sub3(V(pb), V(o)));
+    if (Math.abs(unit3(N)[2]) < 0.35 || (bias > 0.8 && V([0, 0, Math.sign(o[2])])[2] - V([0, 0, 0])[2] < 0.1 * k)) return;
+    const a0 = r() * 6;
+    const hex = (g, dx, dy) => Array.from({ length: 6 }, (_, j) => { const [c, s] = [Math.cos(a0 + j * 1.047) * size * g, Math.sin(a0 + j * 1.047) * size * g]; const p = V([0, 1, 2].map((h) => o[h] + ea[h] * c + eb[h] * s)); return [p[0] + dx, p[1] + dy]; });
+    const z = V(o)[2] + bias;
+    items.push({ z, q: hex(1, 0.12 * k, 0.16 * k), stops: 'rgba(24,24,20,0.18)' }, { z: z + 0.01, q: hex(0.8, -0.04, -0.06), stops: 'rgba(236,226,200,0.12)' });
+  };
+  for (let i = 0; i < 56; i++) bump(kmFrill, (r() - 0.5) * 12, 0.25 + r() * 0.7, 0.24 + r() ** 3 * 0.4, 0.2);
+  for (const sg of [1, -1]) for (let i = 0; i < 56; i++) bump((u, q) => kmSkull(u, q, sg), 1 + r() * 5.4, 0.5 + r() * 4.6, 0.22 + r() ** 3 * 0.42, 1.9);
+  items.sort((a, b) => a.z - b.z);
+  return { V, items };
+}
+const KM_CACHE = new Map(); // 立体の 計算は 重い ので、むきごとに 1回だけ（blob と 同じ やりかた）
+function kosmoHead(ctx, turn, pitch, ox, oy, k) {
+  const key = [turn, pitch, ox, oy, k].join();
+  if (!KM_CACHE.has(key)) KM_CACHE.set(key, kosmoMesh(turn, pitch, ox, oy, k));
+  const { V, items } = KM_CACHE.get(key);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const { q, stops, ends, solid, w } of items) {
+    let paint = stops;
+    if (ends) {
+      if (solid) paint = stops[0][1];
+      else {
+        paint = ctx.createLinearGradient(...ends);
+        for (const [t, c] of stops) paint.addColorStop(t, c);
+      }
+    }
+    ctx.beginPath();
+    ctx.moveTo(q[0][0], q[0][1]);
+    for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]);
+    if (w) {
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = w;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = paint;
+      ctx.fill();
+    }
+  }
+  // 面の 上の 点（目・はなの あな・しわを 顔の まるみに そって おく）: 面の 上の u, v を 画面の むきに ゆがめる
+  const patch = (o, eu, ev) => ([a, b, c]) => {
+    const p = V([0, 1, 2].map((h) => o[h] + eu[h] * a + ev[h] * b));
+    return c ? [p[0], p[1], 1] : [p[0], p[1]];
+  };
+  for (const sg of turn > 65 ? [-1, 1] : [1]) {
+    // はなの あな（大きく 前に ある）
+    if (kmFacing(V, 6.05, 2.5, sg) > 0.3) {
+      const n = patch(kmSkull(6.05, 2.5, sg), [0.92, -0.2, -0.2 * sg], [0.1, 0.94, -0.3 * sg]);
+      shape(ctx, [[-2, -0.6], [-1.2, 0.9], [0.6, 1.3], [2, 0.6], [1.8, -0.5], [0.2, -0.9]].map(n), 'rgba(24,26,22,0.82)', null);
+      stroke(ctx, [[-2.2, -0.2], [-1.2, 1.3], [0.6, 1.8], [2.2, 1]].map(n), 'rgba(200,208,186,0.18)', 0.5 * k);
+    }
+    // 目: おもい 上まぶたが 半分 かぶさる。まぶたの しわを 上下に 重ねる（まるい 目を おくと おもちゃに 見えた）
+    const e = patch([4.8, 0.7, 8.3 * sg], [0.88, 0.1, -0.46 * sg], [0, 0.97, -0.2 * sg]);
+    const L = (pts, col, w) => stroke(ctx, pts.map(e), col, w * k);
+    shape(ctx, [[-2.7, -0.3], [-1.4, 1], [0.4, 1.2], [2.6, -0.3], [1, -1.3], [-1.2, -1.2]].map(e), '#1d1a14', null);
+    const ball = [[-1.7, -0.2], [-0.9, 0.8], [0.6, 0.9], [1.7, -0.1], [0.8, -1], [-0.8, -1]].map(e);
+    shape(ctx, ball, '#7a5226', null);
+    within(ctx, ball, () => {
+      shape(ctx, ell(0, -0.05, 0.72, 0.95, 12).map(e), '#0d0a06', null);
+      shape(ctx, [[-2, 1.4], [2, 1.4], [2, 0.35], [0, 0.6], [-2, 0.3]].map(e), 'rgba(10,8,4,0.6)', null);
+    });
+    shape(ctx, ell(-0.35 * (turn > 65 ? sg : -1), 0.12, 0.24, 0.24, 8).map(e), 'rgba(255,252,240,0.85)', null);
+    shape(ctx, [[-3.1, -0.1], [-1.6, 2], [0.4, 2.3], [2.9, 0.1], [1.6, 0.42], [0.2, 0.52], [-1.5, 0.4]].map(e), '#40534d', null);
+    L([[-3, -0.2], [-1.5, 0.4], [0.2, 0.52], [1.6, 0.42], [2.9, -0.1]], '#171a16', 0.42);
+    L([[-2.7, 1], [-1.4, 2.3], [0.5, 2.6], [2.6, 1.1]], 'rgba(24,30,26,0.6)', 0.34);
+    L([[-2.4, 0.7], [-1.3, 1.5], [0.4, 1.7], [2.2, 0.8]], 'rgba(214,222,200,0.22)', 0.4);
+    L([[-2.6, -1], [-1.1, -2], [0.9, -2], [2.5, -1]], 'rgba(24,30,26,0.5)', 0.34);
+    L([[-2.2, -2.2], [-0.7, -3], [1.3, -2.9]], 'rgba(24,30,26,0.32)', 0.32);
+    L([[-3.4, 0.2], [-4.8, 0.5], [-6, 0.1]], 'rgba(24,30,26,0.4)', 0.34);
+    L([[-3.4, -0.8], [-4.6, -1], [-5.6, -1.9]], 'rgba(24,30,26,0.34)', 0.32);
+  }
+  return V;
 }
 const KOSMO = (() => {
-  const nearF = ikLeg([-31, 8, 7.2], [14.4, 11.6, 4.2], [5.4, 4.3, 4.1], -27, -8, 1);
-  const farF = ikLeg([-27, 7, 6.4], [14.4, 11.6, 4.2], [4.9, 3.9, 3.7], -41, 7, 1);
-  const nearH = ikLeg([14, -2, 9.8], [21.6, 17, 5], [6.8, 5.2, 4.9], 7, -7, -1);
-  const farH = ikLeg([18, -3, 9], [21.6, 17, 5], [6.2, 4.8, 4.5], 30, 13, -1);
+  // 手前の まえあしは 前へ、うしろあしは 後ろへ（むこうの 2本は その あいだ）。4本を そろえて 立たせると テーブルに 見えた
+  const nearF = ikLeg([-29, 4, 9.8], [14.4, 14, 5], [6.5, 4.5, 4.1], -36, -4, 1);
+  const farF = ikLeg([-25, 5, 8], [14.4, 14, 5], [5.8, 4.1, 3.8], -15.4, 12, 1);
+  const nearH = ikLeg([19, -6, 12], [21, 19, 6.6], [7.6, 4.8, 4.6], 25.6, -13, -1);
+  const farH = ikLeg([15, -4, 10], [21, 19, 6.4], [6.8, 4.5, 4.3], 5, -20, -1);
+  // ゆびは 1本ずつ ひろげる（まえあしは 小さく まるく、うしろあしは 大きく 前へ 長い）
+  const hand = (J, s) => { const [x, y, r] = J[3]; return [{ e: [x - 0.4, G - 2.9, 5 * s, 3], k: 2 }, { c: [x - 1, y, r * 0.8, x - 5 * s, G - 1.7, 1.7], k: 1.2 }, { c: [x + 1, y, r * 0.7, x + 3.6 * s, G - 1.6, 1.6], k: 1.2 }]; };
+  const foot = (J, s) => { const [x, y, r] = J[3]; return [{ e: [x - 0.6, G - 3, 6.2 * s, 3.1], k: 2.2 }, { c: [x - 1, y, r * 0.8, x - 6.6 * s, G - 1.9, 1.9], k: 1.4 }]; };
   return {
     nearF, farF, nearH, farH,
     body: [
-      { e: [-3, 1, 29, 16.6, -0.07] }, // どう
-      { e: [15, -5, 14.4, 13], k: 9 }, // こし
-      { e: [-28, 5, 12.8, 13], k: 8 }, // かた・むね
-      { e: [-4, 9, 22, 9.8], k: 7 }, // おなか
-      ...chain([[-36, 5, 10], [-52, 5, 8.6]], 5), // くび（あたまの うしろに かくれる）
-      { c: [25, -5, 9.8, 41, -2.4, 6.8], k: 8 }, // しっぽ
-      ...chain([[41, -2.4, 6.8], [54, 1.4, 4.2], [65, 5, 2.2], [75, 7.8, 0.5]], 0.8),
-      ...chain(nearF, 4), padFoot(nearF, 5.8, 3.3),
-      ...chain(nearH, 4), padFoot(nearH, 6.6, 3.3),
-      { e: [nearH[1][0] + 3, nearH[1][1] - 2, 8.2, 11.8, -0.3], k: 6 }, // もも
+      { e: [-4, 0.6, 30, 16, -0.08] }, // どう（ろっこつの たる）
+      { e: [17, -7.4, 16, 13.6], k: 13 }, // こし（いちばん 高い）
+      { e: [-28, 1.4, 13.4, 14.6, 0.2], k: 8 }, // かた・むね
+      { e: [-4, 8, 19, 10.4], k: 7 }, // おなか
+      { c: [-29, -3, 12.4, -46, 0, 12.4], k: 6 }, // くび: 重い あたまを ささえる ふとい 肉が えりかざりの 下を とおって かたへ つづく
+      ...chain([[-46, 2, 11], [-54, 4, 9]], 6),
+      { c: [-38, 9, 6.6, -52, 11.4, 5.4], k: 6 }, // のどの たるみ（あごの 下から むねへ つづく）
+      { c: [25, -7, 12.4, 42, -2.2, 8.6], k: 9 }, // しっぽ（ねもとは 肉で ふとく、先は まるく たれる）
+      ...chain([[42, -2.2, 8.6], [54, 2.4, 5.8], [65, 7, 3.5], [74.4, 11.2, 1.9]], 1.2),
+      ...chain(nearF, 4), ...hand(nearF, 1),
+      ...chain(nearH, 4), ...foot(nearH, 1),
+      { e: [nearH[1][0] + 5.6, nearH[1][1] - 6, 9.4, 14.6, -0.3], k: 6 }, // もも
+      { c: [nearH[1][0] + 4, nearH[1][1] + 6, 5.4, nearH[2][0], nearH[2][1] - 4, 4.2], k: 3 }, // ふくらはぎ
       FLAT,
     ],
-    far: [...chain(farF, 3), padFoot(farF, 5.3, 3.2), ...chain(farH, 3), padFoot(farH, 6.2, 3.2), FLAT],
+    far: [...chain(farF, 3), ...hand(farF, 0.94), ...chain(farH, 3), ...foot(farH, 0.94), FLAT],
   };
 })();
-const KOSMO_HEAD = [48, 17, -60, 4.4, 1.16]; // あたまの むき（48度 手前へ・17度 下へ）・場所・大きさ
+// ふちの ぼけた 光・かげ（よこに 長い だえん）。l = [x, y, よこ, たて, こさ]
+function kosmoSoft(ctx, l, rgb) {
+  for (const [x, y, rx, ry, a] of l) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / rx);
+    ctx.fillStyle = rgrad(ctx, 0, 0, rx, [`rgba(${rgb},${a})`, `rgba(${rgb},${a * 0.7})`, `rgba(${rgb},${a * 0.24})`, `rgba(${rgb},0)`]);
+    ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+    ctx.restore();
+  }
+}
+// うろこの モザイク: 小さな 角ばった うろこを せなかの まがりに そった 列に しきつめる。せなかは 大きく、おなか・あし・しっぽの 先へ 小さく なる。
+// まるい つぶを ばらばらに おくと 水てきや 小石を はりつけた ように 見えた。線は 1本の パスに まとめて 1回で ひく。場所の 計算は からだごとに 1回だけ
+const KOSMO_MOSAIC = new Map();
+function kosmoMosaic(ctx, body, seed, [x0, x1, y1], a = 1) {
+  if (!KOSMO_MOSAIC.has(seed)) {
+    const r = seeded(seed);
+    const top = [];
+    for (let x = x0 - 4; x <= x1 + 4; x += 3) top.push([x, topAt(body, x)]);
+    const out = { small: [], big: [] };
+    const at = (x, d) => d + look(top, x) * Math.exp(-d / 22);
+    for (let d = 1, n = 0; d < y1; d += 1.02, n++) {
+      for (let x = x0, k = 0; x < x1; k++) {
+        const s = Math.max(0.42, (1 - (look(top, x) / 22) * Math.exp(-d / 22)) * 0.53);
+        const [px, py] = [x + (r() - 0.5) * 0.6, at(x, d) + (r() - 0.5) * 0.5];
+        x += k || n % 2 ? s * 2.1 : s * 1.05; // 1列おきに 半分 ずらす
+        if (r() < 0.3 + 0.44 * Math.sin(x * 0.31 + d * 0.2) * Math.sin(d * 0.44 - x * 0.1) || !insideOf(body, [px, py])) continue;
+        const j = () => 1 + (r() - 0.5) * 0.5;
+        out.small.push([[px - s * j(), py - s * 0.2], [px - s * 0.62, py + s * 0.6 * j()], [px + s * 0.6, py + s * 0.62 * j()], [px + s * j(), py - s * 0.3]]);
+      }
+    }
+    // 大きな うろこは ゆるい 3本の 列に。せなかの 近くほど 大きい
+    for (const [d, step, s0] of [[4.4, 6.6, 1.3], [8.6, 5.8, 1.1], [13.4, 7.6, 0.95], [18, 9, 0.8]]) {
+      for (let x = x0 + 6 + r() * 5; x < x1 - 8; x += step * (0.7 + r() * 0.7)) {
+        const [px, py] = [x, at(x, d + (r() - 0.5) * 3.6)];
+        if (py > 5) continue; // うすい おなかに おくと くろい しみに 見えた
+        const s = s0 * (0.75 + r() * 0.45) * look([[x0, 1], [x1 - 30, 1], [x1, 0.45]], x);
+        const a0 = r() * 6;
+        out.big.push(Array.from({ length: 7 }, (_, j) => [px + Math.cos(a0 + j * 0.898) * s * (1 + r() * 0.24), py + Math.sin(a0 + j * 0.898) * s * 0.8]));
+      }
+    }
+    KOSMO_MOSAIC.set(seed, out);
+  }
+  const { small, big } = KOSMO_MOSAIC.get(seed);
+  const lines = (list, dx, dy, color, w, close) => {
+    ctx.beginPath();
+    for (const l of list) {
+      ctx.moveTo(l[0][0] + dx, l[0][1] + dy);
+      for (let i = 1; i < l.length; i++) ctx.lineTo(l[i][0] + dx, l[i][1] + dy);
+      if (close) ctx.closePath();
+    }
+    if (w) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); } else { ctx.fillStyle = color; ctx.fill(); }
+  };
+  lines(small, 0, 0, `rgba(16,28,25,${0.17 * a})`, 0.24);
+  lines(big, 0.14, 0.24, `rgba(16,26,23,${0.22 * a})`, 0, true);
+  lines(big, 0, 0, `rgba(134,152,140,${0.4 * a})`, 0, true);
+}
+// せなかの まだら: でこぼこの 形を 2まい かさねて ふちを ぼかす。せなかから わきへ たれる みだれた おびに ならべ、おなかへ うすく きえる
+// （同じ だえんを ちらすと、スタンプを おした ように 見えた）。bands = [x, うしろへの ながれ, 長さ, 太さ]
+function kosmoBands(ctx, body, seed, bands) {
+  const r = seeded(seed);
+  const layers = [[], [], []]; // こさ 3だんに 分けて まとめて ぬる（1つずつ ぬると おそく、かさなった ところが 黒い しみに なった）
+  for (const [x0, slant, len, w] of bands) {
+    const y0 = topAt(body, x0);
+    for (let d = 0; d < len; d += w * 1.15) {
+      const f = d / len;
+      if (r() < 0.16) continue; // ところどころ とぎれる
+      const [x, y] = [x0 + slant * f + (r() - 0.5) * w, y0 + 1 + d];
+      const [p, q] = [r() * 6.3, r() * 6.3];
+      const z = w * (1.1 - f * 0.55) * (0.7 + r() * 0.5);
+      const ring = Array.from({ length: 11 }, (_, i) => { const t = (i / 11) * PI * 2; const g = 0.84 + 0.24 * Math.sin(t * 2 + p) + 0.14 * Math.sin(t * 3 + q); return [Math.cos(t) * g * z, Math.sin(t) * g * z * 0.8]; });
+      layers[Math.min(2, Math.floor(f * 3))].push([x, y, ring]);
+    }
+  }
+  layers.forEach((list, i) => {
+    for (const k of [1.25, 0.75]) {
+      ctx.beginPath();
+      for (const [x, y, ring] of list) trace(ctx, ring.map(([u, v]) => [x + u * k, y + v * k]));
+      ctx.fillStyle = `rgba(18,32,30,${0.17 - i * 0.045})`;
+      ctx.fill();
+    }
+  });
+}
+// りんかくの 線: 光の 当たる 左上は 細く 色つき、かげの 下がわは 太く こい（どこも 同じ 太さだと シールに 見えた）
+function kosmoInk(ctx, pts, light = '#46564e') {
+  shape(ctx, pts, null, light, 0.4);
+  const n = pts.length;
+  let run = [];
+  let turn = 0; // りんかくが どちら まわりか（まわりかたで 外むきが ぎゃくに なる）
+  for (let i = 0, j = n - 1; i < n; j = i++) turn += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+  const flush = () => { if (run.length > 1) for (const w of [0.42, 0.66]) stroke(ctx, w > 0.5 ? run.slice(1, -1) : run, KM_EDGE, w); run = []; };
+  for (let i = 0; i <= n; i++) {
+    const [p, q] = [pts[(i + n - 1) % n], pts[(i + 1) % n]];
+    const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+    const dir = Math.sign(turn) * (dy * -0.5 + -dx * -0.86) / (Math.hypot(dx, dy) || 1);
+    if (dir < 0.25) run.push(pts[i % n]); else flush();
+  }
+  flush();
+}
+// しわ: くらい みぞの すぐ 下に うすい 光を そえ、両はしを 細く きえさせる（同じ 太さの 線だけだと ひっかききずに 見えた）
+const crease = (ctx, pts, a = 0.34, w = 0.6) => {
+  stroke(ctx, pts.map(([x, y]) => [x - 1.1, y + 0.3]), `rgba(20,30,26,${a * 0.24})`, w * 4);
+  stroke(ctx, pts.map(([x, y]) => [x + 0.7, y + 0.4]), `rgba(222,226,204,${a * 0.3})`, w * 1.4);
+  stroke(ctx, pts, `rgba(20,30,26,${a * 0.5})`, w * 0.9);
+  if (pts.length > 3) stroke(ctx, pts.slice(1, -1), `rgba(20,30,26,${a * 0.7})`, w * 0.6);
+};
+// ひづめ: [まんなかの x, はば]。前の ゆびほど こちらを むき、うしろは 細く 見える
+function kosmoHoofs(ctx, list, y, fill) {
+  for (const [x, w, up = 0.86] of list) {
+    shape(ctx, [[x - w * 0.52, y], [x - w * 0.42, y - w * 0.6], [x - w * 0.04, y - w * up], [x + w * 0.38, y - w * 0.6], [x + w * 0.5, y]], fill, 'rgba(26,22,14,0.62)', 0.32);
+    stroke(ctx, [[x - w * 0.24, y - w * 0.56], [x - w * 0.02, y - w * 0.66]], 'rgba(236,228,204,0.26)', 0.3);
+  }
+}
+// 足の すぐ 下の こい かげ（うすい だえん 1つだけだと 紙の 上に ういて 見えた）
+const kosmoContact = (ctx, list) => kosmoSoft(ctx, list.map(([x, y, r]) => [x, y, r, r * 0.17, 0.5]), '52,44,34');
+const KOSMO_HEAD = [49, 17, -61.6, 0.6, 1.1]; // あたまの むき（手前へ・下へ）・場所・大きさ
 const kosmoceratops = {
   group: 'cerato', level: 3, similar: ['triceratops', 'pentaceratops', 'styracosaurus'],
-  box: [-91, -29, 76, 42],
+  box: [-94, -32, 78, 42],
   draw(ctx) {
-    const { edge, skin } = KH_TONE;
+    const { nearF, nearH, farF, farH, body: parts, far } = KOSMO;
+    const [xf, xh, gf, gh] = [nearF, nearH, farF, farH].map((J) => J[3][0]);
     groundShadow(ctx, -48, 40);
-    paintQuad(ctx, KOSMO, {
-      edge, far: ['#2e4640', '#273c36', '#20322d'], skin,
-      belly: [6, 24, '222,222,190'], muscle: [[14, 1, 14], [-27, 7, 11]], dark: [-6, 17, 21], shade: '12,26,22', glow: 'rgba(214,236,206,0.2)',
-      seed: 10205, dens: 46, pr: 0.75, nail: '#39423a', farNail: '#242e28', nailW: 2.6,
-    }, (body) => {
-      backBlotches(ctx, body, 10206, 22, -30, 68, 11, 'rgba(16,36,34,0.3)');
-      ctx.fillStyle = rgrad(ctx, -40, 2, 24, ['rgba(10,22,18,0.4)', 'rgba(10,22,18,0)']); // あたまと えりかざりが くびに おとす かげ
-      ctx.fillRect(-64, -22, 48, 48);
+    kosmoContact(ctx, [[xf, G + 0.3, 9], [xh, G + 0.3, 10], [gf, G, 7.6], [gh, G, 8.6]]);
+    // むこうの あし: 手前と 同じ 色を くらく あおく。前の ふちに 光、下に じめんの 照りかえし（まっ黒だと 切りぬいた 紙に 見えた）
+    for (const lg of blob(far, { all: true })) {
+      shape(ctx, lg, vgrad(ctx, 8, G, ['#2a3a36', '#384b46', '#475a53']), null);
+      within(ctx, lg, () => {
+        stroke(ctx, lg.map(([x, y]) => [x + 2.4, y + 0.4]), 'rgba(16,24,24,0.24)', 3.4);
+        for (const J of [farF, farH]) {
+          kosmoSoft(ctx, [[J[1][0] - 2, J[1][1] + 2, 5, 7, 0.2], [J[3][0] - 1.6, J[3][1] - 3, 3, 5, 0.16]], '176,192,176');
+          for (const [dy, a] of [[-4.6, 0.3], [-1.4, 0.24]]) stroke(ctx, [[J[3][0] - 2.6, J[3][1] + dy - 0.6], [J[3][0], J[3][1] + dy], [J[3][0] + 2.8, J[3][1] + dy - 1]], `rgba(14,22,20,${a})`, 0.4);
+        }
+      });
+      shape(ctx, lg, null, KM_EDGE, 0.45);
+    }
+    kosmoHoofs(ctx, [[gf - 4.2, 2.5], [gf - 1.6, 2.5], [gf + 0.8, 2]], G, '#37392f');
+    kosmoHoofs(ctx, [[gh - 6, 2.8], [gh - 3, 2.9], [gh, 2.6], [gh + 2.4, 1.8]], G, '#37392f');
+
+    const body = blob(parts);
+    baseFill(ctx, body, KM_SKIN);
+    within(ctx, body, () => {
+      ctx.fillStyle = vgrad(ctx, 4, 25, ['rgba(208,204,178,0)', 'rgba(208,204,178,0.46)', 'rgba(208,204,178,0)']);
+      ctx.fillRect(-60, 4, 150, 21);
+      kosmoBands(ctx, body, 10206, [[-24, 3, 14, 2.6], [-15.4, 1.6, 20, 3.4], [-7.4, 3, 11, 2.4], [1, 2, 21, 3.3], [9.6, 4, 15, 2.6], [18, 3.4, 20, 3.2], [27.4, 5, 13, 2.8], [36, 4, 13, 2.5], [44, 3.4, 9, 2.2], [52, 3, 8, 1.8], [59.4, 2, 5, 1.4]]);
+      // かたの ほね・ろっこつ・もも を ひろい かたまりで。光は 左上から
+      const [E, K, A] = [nearF[1], nearH[1], nearH[2]];
+      kosmoSoft(ctx, [
+        [-17.6, 3, 5, 15, 0.34], [E[0] + 5, E[1] + 1, 5, 7, 0.34], // かたと ひじの うしろ
+        [K[0] - 8.6, K[1] - 3, 5, 12, 0.36], // ももの まえ
+        [-4, 17, 20, 5, 0.3], [32, 6, 10, 7, 0.34], [56, 9.4, 16, 5, 0.26], // どうの 下・しりと しっぽの 下
+        [K[0] + 12, K[1] + 3, 5, 10, 0.34], [A[0] + 4, A[1] - 6, 3, 8, 0.3], [nearF[2][0] + 3.6, nearF[2][1] - 3, 3, 9, 0.28], // あしの うしろがわ
+      ], '16,28,26');
+      kosmoSoft(ctx, [
+        [-27, -5, 8, 11, 0.24], [E[0] - 3, E[1] - 3, 5, 7, 0.24], // かた・二のうで
+        [-6, -7, 15, 8, 0.2], [18, -12, 13, 7, 0.24], [K[0] + 3, K[1] - 9, 8, 11, 0.24], [44, -5, 14, 4, 0.18], // わき・こし・もも・しっぽ
+        [K[0] - 1, K[1] + 1, 4.6, 5, 0.26], [nearF[2][0] - 1.6, nearF[2][1] - 5, 2.6, 7, 0.24], [A[0] - 1.6, A[1] - 5, 2.8, 8, 0.24],
+      ], '226,232,208');
+      kosmoSoft(ctx, [[-4, 19.4, 17, 2.4, 0.3]], '222,206,172'); // じめんの 照りかえし
+      kosmoMosaic(ctx, body, 10207, [-46, 76, 40]);
+      // ひだは 関節の まわりだけ。長さも むきも そろえない
+      for (const [p, a] of [
+        [[[-20, 2], [-18.6, 7], [-19, 12], [-21.6, 16.6]], 0.42], [[[-17, 6], [-16, 10], [-16.8, 14]], 0.22], // わき
+        [[[K[0] + 1, K[1] - 14], [K[0] - 4.6, K[1] - 8], [K[0] - 6.4, K[1] - 2], [K[0] - 6, K[1] + 3]], 0.42], [[[K[0] - 8, K[1] - 5], [K[0] - 9.4, K[1] - 1], [K[0] - 9, K[1] + 3]], 0.2], // ももの まえ
+        [[[33.4, 5.4], [35.8, 2], [36.4, -2.4]], 0.24], // しっぽの つけね
+        [[[-34, -13], [-31, -7], [-31.4, -1], [-33.6, 4]], 0.26], // くびの つけね
+        [[[-42, 14.6], [-37.4, 13.8], [-33.6, 11]], 0.24], // のど
+        [[[E[0] - 4, E[1] + 4.4], [E[0] - 0.4, E[1] + 5.6], [E[0] + 3, E[1] + 4.4]], 0.24], // ひじの うち
+        [[[xf - 3.4, G - 9.6], [xf - 0.6, G - 8.6], [xf + 2.4, G - 9.4]], 0.34], [[[xf - 2.4, G - 12.2], [xf, G - 11.6], [xf + 1.6, G - 12]], 0.2],
+        [[[xh - 3, G - 10.6], [xh, G - 9.2], [xh + 3.4, G - 9.8]], 0.34], [[[xh - 1.6, G - 13.6], [xh + 1, G - 12.4], [xh + 4, G - 13]], 0.24], [[[xh - 4, G - 7.4], [xh - 1.6, G - 6.6]], 0.2],
+      ]) crease(ctx, p, a);
+      // ゆびの あいだ
+      for (const [x, d] of [[xf - 2.9, 3.8], [xf - 0.1, 4.2], [xh - 4.4, 4], [xh - 1.4, 4.6], [xh + 1.5, 4]]) stroke(ctx, [[x + 0.7, G - d - 1.6], [x + 0.1, G - d + 0.6], [x, G - 1.4]], 'rgba(18,28,24,0.34)', 0.42);
+      kosmoSoft(ctx, [[-41, 1, 26, 26, 0.56]], '12,20,18'); // あたまと えりかざりが くびと かたに おとす かげ
     });
-    const H = kosmoHead(ctx, ...KOSMO_HEAD);
-    // あたまの りんかく: うしろ（くびへ つづく ところ）には 線を 出さない
-    const [bx, by] = H.V([-6, -7, 9]);
-    openLines(ctx, H.skull, (p) => p[0] < bx + 3.4 || p[1] < by, edge, 0.55);
-    kosmoFace(ctx, H, KOSMO_HEAD[0], KOSMO_HEAD[4]);
+    volume(ctx, body, { dark: 0.12, wide: 3, light: 0.08 });
+    kosmoInk(ctx, body);
+    kosmoHoofs(ctx, [[xf - 4.6, 2.7], [xf - 1.6, 2.8], [xf + 1.1, 2.3]], G, '#56513f');
+    kosmoHoofs(ctx, [[xh - 6.2, 3], [xh - 2.9, 3.2], [xh + 0.2, 2.8], [xh + 2.8, 2]], G, '#56513f');
+    kosmoHead(ctx, ...KOSMO_HEAD);
   },
 };
 
@@ -1119,7 +1464,7 @@ export const SPECIES = {
 // （コスモケラトプスの ほおは、1まいめだと 線が くちばしと 口を よこぎる ので 2まいめだけ）
 export const MARK_POINTS = {
   pentaceratops: [[-32, -25], [-74, -16], [-55.4, 19.4], [-51, -40.2]],
-  kosmoceratops: [[-54.5, -21], [-77, -7.6], [-76.4, 3.6], null],
+  kosmoceratops: [[-61.4, -26.4], [-83, -12], [-73.6, -1.2], null],
   gastonia: [[35.6, 18.4], [-16.6, 1.6], [32, 1.4], [100, 6.8]],
   borealopelta: [[-21, -6.6], [24, 16], [-8, 5], [96, 5.6]],
   scelidosaurus: [[-27, 3], [106, 1.4], [-54.4, 13]],
@@ -1127,71 +1472,85 @@ export const MARK_POINTS = {
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 
 // ---------- 2まいめの 絵（詳細ページだけ） ----------
-// 顔の 正面: 1まいめと 同じ 立体の あたまを まっすぐ 前から 見る。15の つのと とげを ぜんぶ かぞえられる。
-// からだも まっすぐ 正面に すると、ずんぐりした おもちゃや 仮面・ウシに 見えた ので、からだは ななめ 右うしろへ のびて、
-// どう・こし・うしろあし・しっぽが 見える（歩いて いる 恐竜が こちらを 向いた ところ）。長さは 1まいめを 50度 くらい 手前へ まわした めやす
+// 顔の 正面: 1まいめと 同じ 立体の あたまを、ほぼ まっすぐ 前から 見る（すこしだけ よこ。ぴったり 左右 おなじに すると 仮面に 見えた）。
+// 15の つのと とげを ぜんぶ かぞえられる。からだは あるいて いて こちらを 向いた ところで、ななめ 右うしろへ のびる。
+// かたまでで 切って 下を ぼかすと ふうせんの ように 見えた ので、あしと じめんまで 描く。大きさは 1まいめの からだを 55度 手前へ まわした めやす。
+// まえあしは 左が 前へ ふみだし、右が すこし うしろ。同じ 柱を 2本 ならべると つくえに 見えた ので、かたむきも 大きさも かえ、あいだに まるい むねを 下げる
 const KOSMO_TURN = (() => {
-  const nearH = ikLeg([39, 1, 9], [17, 14, 4.4], [6.2, 4.7, 4.4], 37, -8, -1, 31.8);
-  const farH = ikLeg([28, 3, 8], [16, 13, 4.2], [5, 4.2, 4], 25.6, -6, -1, 30.6);
+  const L = [[-9.4, 9, 10], [-14.4, 20.6, 7], [-11.6, 31, 4.6], [-12.4, 35.2, 4.4]];
+  const R = [[12, 10, 9.6], [18, 19.6, 6.3], [14.4, 29, 4.2], [14.6, 33, 4]];
+  const nearH = ikLeg([44, -3, 11.6], [18.4, 16.4, 5.6], [7.2, 4.7, 4.4], 44, -12, -1, 35.4);
+  const farH = ikLeg([31, 1, 9], [18, 15.4, 5.4], [5.8, 4.3, 4], 29.4, -10, -1, 33.6);
+  const ground = (y) => ({ p: [[-60, y], [110, y], [110, 70], [-60, 70]], cut: true, k: 0.4 });
   return {
-    far: [...chain(farH, 3), { e: [25, 28.2, 5.2, 2.7], k: 2 }, { p: [[-40, 30.6], [90, 30.6], [90, 60], [-40, 60]], cut: true, k: 0.4 }],
+    L, R, nearH, farH,
+    far: [...chain(farH, 3), { e: [28.6, 31, 5.4, 2.8], k: 2 }, ground(33.6)],
     body: [
-      { e: [0, 9, 14.6, 13.6] }, // むね
-      { e: [17, 3, 20, 13.6, -0.06], k: 7 }, // どう（ななめ うしろへ のびるので みじかく 見える）
-      { e: [36.6, 0.6, 13.4, 12.2], k: 8 }, // こし（いちばん 高い）
-      { c: [44, 1, 8.4, 54, 3, 5.4], k: 7 },
-      ...chain([[51.4, 2.2, 6.1], [61, 5, 3.9], [69.6, 7.8, 2], [77.4, 10, 0.4]], 0.8), // しっぽ
-      ...[1, -1].flatMap((s) => [{ c: [s * 8, 10, 8.4, s * 11.6, 20, 5.4], k: 5 }, { c: [s * 11.6, 20, 5.2, s * 11, 30, 4], k: 2 }, { e: [s * 11.4, 32.2, 5.4, 2.6], k: 2 }]), // まえあし
-      ...chain(nearH, 3.4), { e: [36.2, 29, 6, 2.9], k: 2.4 },
-      { p: [[-40, 34], [22, 34], [22, 31.8], [90, 31.8], [90, 60], [-40, 60]], cut: true, k: 0.4 },
+      { e: [2, 4, 18.6, 18] }, // むね
+      { e: [2, 12, 10.6, 15.4], k: 6 }, // まえあしの あいだに さがる むね
+      { e: [18, 0, 22, 17.4, -0.04], k: 8 }, // どう（ななめ うしろへ のびるので みじかく 見える）
+      { e: [39, -4.4, 14.4, 14.8], k: 8 }, // こし
+      { c: [46, -4.4, 10.6, 58, 0.4, 7.2], k: 7 },
+      ...chain([[56, -0.6, 7.8], [65, 4, 5.2], [73, 8.6, 3], [79.4, 12.4, 1.3]], 1), // しっぽ
+      ...chain(L, 3.4), { e: [-12.6, 35.6, 6.2, 3.1], k: 2 }, { c: [-10.4, 34, 3, -7.4, 36.6, 1.9], k: 1.2 },
+      ...chain(R, 3.4), { e: [14.8, 33.8, 5.8, 2.9], k: 2 },
+      ...chain(nearH, 3.6), { e: [43, 32.6, 6.4, 3], k: 2.2 }, { e: [nearH[1][0] + 4, nearH[1][1] - 5, 8.4, 12.6, -0.2], k: 5 }, // もも
+      { p: [[-60, 38.4], [3, 38.4], [3, 36.4], [28, 36.4], [28, 35.4], [110, 35.4], [110, 70], [-60, 70]], cut: true, k: 0.4 },
     ],
   };
 })();
 kosmoceratops.alt = {
-  box: [-37, -30, 78, 37],
+  box: [-38, -31, 82, 40],
   draw(ctx) {
-    const { edge, skin } = KH_TONE;
-    shape(ctx, ell(14, 32.6, 42, 3, 28), 'rgba(60,50,40,0.14)', null);
-    // まるい つめ（x = まんなか、y = じめん）
-    const toes = (x, y, w, col) => {
-      for (const d of [-1, 0, 1]) {
-        const cx = x + d * w * 0.98;
-        shape(ctx, [[cx - w * 0.46, y], [cx - w * 0.36, y - w * 0.6], [cx, y - w * 0.82], [cx + w * 0.36, y - w * 0.6], [cx + w * 0.46, y]], col, 'rgba(26,22,14,0.7)', 0.35);
-      }
-    };
-    for (const lg of blob(KOSMO_TURN.far, { all: true })) shape(ctx, lg, vgrad(ctx, 4, 31, ['#2e4640', '#273c36', '#20322d']), edge, 0.5);
-    toes(24, 30.6, 2.3, '#242e28');
-    const body = blob(KOSMO_TURN.body, { step: 0.9 });
-    baseFill(ctx, body, skin);
+    const { L, R, nearH, farH, far, body: parts } = KOSMO_TURN;
+    shape(ctx, ell(16, 36.4, 43, 3, 28), 'rgba(70,58,44,0.14)', null);
+    kosmoContact(ctx, [[-12, 38.5, 10], [14.8, 36.6, 9], [43.4, 35.6, 10], [28.6, 33.8, 8]]);
+    for (const lg of blob(far, { all: true })) {
+      shape(ctx, lg, vgrad(ctx, 4, 34, ['#26352f', '#33443f', '#445650']), null);
+      within(ctx, lg, () => {
+        stroke(ctx, lg.map(([x, y]) => [x + 2, y]), 'rgba(16,24,24,0.24)', 3);
+        kosmoSoft(ctx, [[farH[2][0] - 1.4, farH[2][1] - 1, 3, 7, 0.18]], '176,192,176');
+      });
+      shape(ctx, lg, null, KM_EDGE, 0.42);
+    }
+    kosmoHoofs(ctx, [[24.4, 2.4], [27.2, 2.6], [30, 2.5], [32.4, 1.8]], 33.6, '#37392f');
+    const body = blob(parts, { step: 0.9 });
+    baseFill(ctx, body, KM_SKIN);
     within(ctx, body, () => {
-      ctx.fillStyle = vgrad(ctx, 3, 20, ['rgba(222,222,190,0)', 'rgba(222,222,190,0.42)', 'rgba(222,222,190,0)']);
-      ctx.fillRect(-20, 3, 100, 17);
-      // こし・ももの まるみ（うしろに かげ、上に 光）
-      ctx.fillStyle = rgrad(ctx, 45, 8, 17, ['rgba(12,26,22,0.34)', 'rgba(12,26,22,0.16)', 'rgba(12,26,22,0)']);
-      ctx.fillRect(28, -9, 34, 34);
-      bulge(ctx, 35, -1, 12, 'rgba(214,236,206,0.26)');
-      for (const s of [1, -1]) {
-        bulge(ctx, s * 12.4, 14, 6, 'rgba(255,250,226,0.2)');
-        for (const y of [22.6, 24.8, 27]) stroke(ctx, [[s * 11.4 - 3, y], [s * 11.4, y + 0.9], [s * 11.4 + 3, y]], 'rgba(12,26,22,0.3)', 0.4);
-      }
-      for (const y of [22.4, 24.6]) stroke(ctx, [[34.4, y], [38, y + 0.9], [41.4, y]], 'rgba(12,26,22,0.3)', 0.4);
-      backBlotches(ctx, body, 10214, 12, 24, 68, 8, 'rgba(16,36,34,0.24)', 0.8);
-      ctx.fillStyle = rgrad(ctx, 24, 17, 13, ['rgba(8,20,16,0.36)', 'rgba(8,20,16,0)']); // まえあしと うしろあしの あいだの おなかの かげ
-      ctx.fillRect(11, 4, 26, 26);
-      ctx.fillStyle = rgrad(ctx, 3, 8, 30, ['rgba(8,20,16,0.6)', 'rgba(8,20,16,0.4)', 'rgba(8,20,16,0)']); // あたまと えりかざりが からだに おとす かげ
-      ctx.fillRect(-28, -22, 62, 60);
+      ctx.fillStyle = vgrad(ctx, 4, 26, ['rgba(208,204,178,0)', 'rgba(208,204,178,0.42)', 'rgba(208,204,178,0)']);
+      ctx.fillRect(-20, 4, 110, 22);
+      kosmoBands(ctx, body, 10214, [[23, 3, 14, 2.4], [30.4, 2.6, 19, 3.1], [38, 3.4, 13, 2.6], [45.4, 3.4, 16, 2.7], [53, 3, 10, 2.3], [60, 2.4, 8, 1.8], [67, 1.6, 5, 1.3]]);
+      const [K, A] = [nearH[1], nearH[2]];
+      kosmoSoft(ctx, [
+        [2, 24, 8, 8, 0.4], // まえあしの あいだ・むねの 下
+        [L[1][0] + 5.4, L[1][1] + 3, 3.6, 10, 0.3], [R[1][0] + 5, R[1][1] - 3, 4, 12, 0.4], [R[0][0] - 6, R[1][1] + 1, 3.4, 9, 0.26], // うでの かげ
+        [29, 14, 8, 9, 0.44], [52, 8, 10, 7, 0.32], [64, 10, 12, 4, 0.26], [A[0] + 4, A[1] - 6, 3, 8, 0.26], // おなか・しり・しっぽの 下・すね
+      ], '16,28,26');
+      kosmoSoft(ctx, [
+        [L[1][0] - 1.4, L[1][1] - 4, 5.4, 9, 0.26], [L[2][0] - 1, L[2][1] - 2, 3, 6, 0.22], [R[1][0] - 1.6, R[1][1] - 4, 4.6, 7, 0.22], [R[2][0] - 1, R[2][1] - 2, 2.6, 5, 0.2],
+        [27, -8, 12, 7, 0.2], [39, -11, 11, 6, 0.2], [K[0] + 3, K[1] - 9, 7, 10, 0.24], [A[0] - 1.4, A[1] - 4, 2.6, 7, 0.22], [58, -3, 11, 3.6, 0.16],
+      ], '226,232,208');
+      kosmoMosaic(ctx, body, 10211, [-21, 80, 40]);
+      for (const [p, a] of [
+        [[[K[0] + 1, K[1] - 13], [K[0] - 4, K[1] - 8], [K[0] - 5.6, K[1] - 2], [K[0] - 5, K[1] + 3]], 0.4], // ももの まえ
+        [[[52.6, 5.6], [54.8, 2.4], [55, -1.6]], 0.24], // しっぽの つけね
+        [[[-3.4, 20], [-0.6, 24], [2.4, 25.4], [6, 23.6]], 0.26], [[[-4.4, 14.4], [-5.4, 18.6], [-7.6, 22]], 0.26], [[[9, 14], [9.4, 18.4], [11.4, 22.6]], 0.26], // むね・わき
+        [[[L[1][0] - 3.6, 24], [L[1][0], 25.4], [L[1][0] + 3.6, 23.8]], 0.24], [[[R[1][0] - 3.4, 23], [R[1][0], 24], [R[1][0] + 2.6, 22.8]], 0.22], // ひじ
+        [[[-15, 31.4], [-12, 32.6], [-8.4, 31.4]], 0.32], [[[-14, 28.8], [-11.6, 29.6]], 0.2],
+        [[[11.6, 29.6], [14.4, 30.8], [17.6, 29.6]], 0.3], [[[13, 27.2], [16, 27.4]], 0.2],
+        [[[A[0] - 2, A[1] + 1], [A[0] + 1, A[1] + 2.2], [A[0] + 4, A[1] + 1.6]], 0.3],
+      ]) crease(ctx, p, a);
+      for (const [x, y] of [[-14.6, 38.4], [-11, 38.4], [13, 36.4], [16.4, 36.4], [41, 35.4], [44.2, 35.4]]) stroke(ctx, [[x + 0.2, y - 5.6], [x, y - 3.4], [x, y - 1.4]], 'rgba(18,28,24,0.32)', 0.42); // ゆびの あいだ
+      kosmoSoft(ctx, [[4, 1, 35, 31, 0.62]], '12,20,18'); // あたまと えりかざりが からだに おとす かげ
     });
-    fineScales(ctx, body, 10213, 600, 0.4, 'rgba(255,248,228,0.13)', 'rgba(12,26,22,0.16)');
-    pebbles(ctx, body, 10211, { dens: 60, r: 0.6, dark: 'rgba(12,26,22,0.26)' });
-    volume(ctx, body, { dark: 0.2, wide: 3.4, light: 0.07 });
-    shape(ctx, body, null, edge, 0.55);
-    for (const s of [1, -1]) toes(s * 11.4, 34, 2.9, '#39423a');
-    toes(35.2, 31.8, 2.7, '#39423a');
-    const H = kosmoHead(ctx, 90, 25, 0, 0, 1);
-    shape(ctx, H.skull, null, H.edge, 0.55);
-    kosmoFace(ctx, H, 90, 1);
+    volume(ctx, body, { dark: 0.12, wide: 3, light: 0.06 });
+    kosmoInk(ctx, body);
+    kosmoHoofs(ctx, [[-16.4, 2.8], [-12.7, 3.4], [-8.9, 3], [-6.4, 1.7]], 38.4, '#56513f');
+    kosmoHoofs(ctx, [[11.2, 2.6], [14.7, 3.2], [18.2, 2.7]], 36.4, '#56513f');
+    kosmoHoofs(ctx, [[39, 2.8], [42.6, 3.2], [45.8, 2.8], [48.3, 1.8]], 35.4, '#56513f');
+    kosmoHead(ctx, 82, 19, 0, 0, 1);
   },
-  marks: [[0, 3, -23.6], [1, -21, -9], [2, 0.4, 5.4], [3, -14, 11]],
+  marks: [[0, -4.6, -25], [1, -26.4, -9], [2, -2.3, -2.2], [3, -12.6, 9]],
 };
 
 // 上から 見た からだの ぬり（まんなかが あかるく、よこの ふちへ まるく くらく なる）
