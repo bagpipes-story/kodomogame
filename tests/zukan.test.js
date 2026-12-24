@@ -216,7 +216,7 @@ function checkSet(set, catalog, words) {
     for (let i = 0; i < info.marks.length; i++) assert.ok(shown.has(i), `${id}: 見分けポイント ${i + 1} の 印が どの 絵にも ない`);
     // ぶんるい（v0.19.5）: 科・属は カタカナ
     // 目は カタカナ。カタカナの 名前が 資料で たしかめられない 目（有毛目・被甲目。v0.21.8／板足目。v0.24.0／きょうりゅうの 竜盤目・鳥盤目。v0.25.0／翼竜目・首長竜目・魚竜目。v0.30.0）だけ ひらがなの 読み
-    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく', 'りゅうばん', 'ちょうばん', 'よくりゅう', 'くびながりゅう', 'ぎょりゅう'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
+    assert.ok(/^[ァ-ヶー]+$/.test(z.taxOrderOf(id)) || ['ゆうもう', 'ひこう', 'ばんそく', 'りゅうばん', 'ちょうばん', 'よくりゅう', 'くびながりゅう', 'ぎょりゅう', 'ばんりゅう'].includes(z.taxOrderOf(id)), `${id}: 目 ${z.taxOrderOf(id)}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.family ?? ''), `${id}: 科 ${info.family}`);
     assert.ok(/^[ァ-ヶー]+$/.test(info.genus ?? ''), `${id}: 属 ${info.genus}`);
     for (const str of [info.name, info.size, info.where, ...info.marks, ...(info.views ?? [])]) {
