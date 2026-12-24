@@ -445,7 +445,7 @@ function hibiscusTwig(ctx, pts, w0, w1, nodes, seed) {
 }
 
 const hibiscus = {
-  group: 'mallow', level: 2, similar: ['azalea', 'camellia', 'spiderLily'],
+  group: 'mallow', level: 2, similar: ['azalea', 'camellia', 'spiderLily', 'okra', 'poinsettia'],
   box: [-84, -51, 78, 61],
   draw(ctx) {
     const stem = ['#9cc06a', '#5e8a42'];
@@ -579,7 +579,7 @@ function swordLeaf(ctx, pts, w, far = false, rib = 0.1) {
 }
 
 const japaneseIris = {
-  group: 'iris', level: 2, similar: ['violet', 'narcissus', 'easterLily'],
+  group: 'iris', level: 2, similar: ['violet', 'narcissus', 'easterLily', 'balloonFlower'],
   box: [-62, -65, 62, 65],
   draw(ctx) {
     const G = 60;
@@ -964,7 +964,7 @@ function butterburGround(ctx, list, near, seed) {
 }
 
 const butterburBud = {
-  group: 'fieldAster', level: 2, similar: ['bambooShoot', 'horsetail'],
+  group: 'fieldAster', level: 2, similar: ['bambooShoot', 'horsetail', 'cabbage'],
   box: [-56, -31, 61, 36],
   draw(ctx) {
     const D = PI / 180;
@@ -1834,7 +1834,7 @@ function rapeLeaf(ctx, x, y, ang, len, w, { flip = 1, bend = 0.14, clasp = false
 }
 
 const rapeBlossom = {
-  group: 'mustard', level: 1, similar: ['shepherdsPurse', 'radish'],
+  group: 'mustard', level: 1, similar: ['shepherdsPurse', 'radish', 'broccoli'],
   box: [-70, -76, 70, 61],
   draw(ctx) {
     const G = 56;

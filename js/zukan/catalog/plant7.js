@@ -441,7 +441,7 @@ function lilyTrumpet(ctx, x, y, ang, L, flip, seed) {
   disc(ctx, st[0], st[1], 1.25 * k, '#8aa85c', '#5a7838', 0.3);
 }
 const easterLily = {
-  group: 'lily', level: 2, similar: ['tulip', 'narcissus'],
+  group: 'lily', level: 2, similar: ['tulip', 'narcissus', 'skunkCabbage'],
   box: [-66, -66, 62, 58],
   draw(ctx) {
     const G = 52;

@@ -809,7 +809,7 @@ function peanutPod(ctx, x, y, ang, L, W, bend, seed, pale = 0, waist = 0.66) {
 }
 
 const peanut = {
-  group: 'cropLegume', level: 2, similar: ['potato', 'sweetPotato'],
+  group: 'cropLegume', level: 2, similar: ['potato', 'sweetPotato', 'edamame'],
   box: [-64, -64, 65, 61],
   draw(ctx) {
     const q = seeded(1601);

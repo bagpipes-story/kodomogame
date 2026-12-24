@@ -611,7 +611,7 @@ function kakiLeaf(ctx, x, y, ang, len, w, flip, tone) {
 }
 
 const persimmon = {
-  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree'],
+  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree', 'lemon'],
   box: [-95, -80, 84, 42],
   draw(ctx) {
     const bark = ['#8a7a6a', '#54463a'];

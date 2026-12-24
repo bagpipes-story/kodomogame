@@ -693,7 +693,7 @@ function blot(x, y, r, long, a, q) {
 }
 
 const pitcherPlant = {
-  group: 'pitcher', level: 2, similar: ['venusFlytrap', 'rafflesia'],
+  group: 'pitcher', level: 2, similar: ['venusFlytrap', 'rafflesia', 'calabash'],
   box: [-60, -77, 90, 70],
   draw(ctx) {
     const near = ['#8dba58', '#639a42', '#417a36'];

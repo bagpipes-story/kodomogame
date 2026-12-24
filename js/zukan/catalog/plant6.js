@@ -136,7 +136,7 @@ function violetSide(ctx, x, y, r, dir, tilt = 0) {
 }
 
 const violet = {
-  group: 'fieldViolet', level: 2, similar: ['pansy', 'speedwell', 'japaneseIris'],
+  group: 'fieldViolet', level: 2, similar: ['pansy', 'speedwell', 'japaneseIris', 'cyclamen'],
   box: [-52, -52, 54, 50],
   draw(ctx) {
     const G = 44;
@@ -208,7 +208,7 @@ function vetchWheel(ctx, cx, cy, n, L, seed) {
 }
 
 const milkVetch = {
-  group: 'fieldLegume', level: 2, similar: ['whiteClover', 'vetch', 'sensitivePlant'],
+  group: 'fieldLegume', level: 2, similar: ['whiteClover', 'vetch', 'sensitivePlant', 'henbitDeadnettle'],
   box: [-60, -50, 62, 42],
   draw(ctx) {
     const G = 34;
@@ -266,7 +266,7 @@ function tendril(p, a, len, dir, turns = 1.6, r0 = 3) {
 }
 
 const vetch = {
-  group: 'fieldLegume', level: 3, similar: ['milkVetch', 'sensitivePlant'],
+  group: 'fieldLegume', level: 3, similar: ['milkVetch', 'sensitivePlant', 'edamame'],
   box: [-55, -66, 45, 52],
   draw(ctx) {
     const G = 45;
@@ -504,7 +504,7 @@ function dokuFlower(ctx, x, y, s, rot, seed) {
 }
 
 const dokudami = {
-  group: 'dokudami', level: 3, similar: ['whiteClover'],
+  group: 'dokudami', level: 3, similar: ['whiteClover', 'skunkCabbage'],
   box: [-52, -58, 52, 50],
   draw(ctx) {
     const G = 44;

@@ -718,7 +718,7 @@ function peeledMikan(ctx, x, y) {
 }
 
 const mandarin = {
-  group: 'citrus', level: 1, similar: ['persimmon', 'appleTree'],
+  group: 'citrus', level: 1, similar: ['persimmon', 'appleTree', 'kiwifruit'],
   box: [-95, -82, 103, 55],
   draw(ctx) {
     const green = ['#a9c26a', '#5f8238'];
@@ -1239,7 +1239,7 @@ function grapeTendril(ctx, root, legs) {
 let spots = null; // つぶの ならび（いつも 同じ なので、さいしょに 1回だけ 計算する）
 
 const grapeVine = {
-  group: 'grape', level: 1, similar: ['wisteria', 'cucumber'],
+  group: 'grape', level: 1, similar: ['wisteria', 'cucumber', 'blueberry'],
   box: [-92, -67, 98, 56],
   draw(ctx) {
     const near = ['#a2cb68', '#6fa64a', '#4d843b', '#37682f'];

@@ -74,7 +74,7 @@ function ringOf(cx, cy, n, mk, { rot = 0, squash = 1, tilt = 0, r0 = 0, jit = nu
 // 横から 見た コップ形の 花（花びら 6まい: 外 3まい・内 3まい。横からは 手前の 3まいと むこうの 先が 見える）。
 // くきは まっすぐ 1本。はは はばが ひろく 長く、ふちが なみうち、くきの ねもとを だく。はの 色は 白っぽい みどり
 const tulip = {
-  group: 'lily', level: 1, similar: ['narcissus'],
+  group: 'lily', level: 1, similar: ['narcissus', 'cyclamen'],
   box: [-42, -66, 42, 58],
   draw(ctx) {
     const G = 52;
@@ -147,7 +147,7 @@ function gloryLeaf(ctx, from, at, ang, len, flip = 1, far = false) {
   });
 }
 const morningGlory = {
-  group: 'gardenBindweed', level: 1, similar: ['sweetPotato'],
+  group: 'gardenBindweed', level: 1, similar: ['sweetPotato', 'balloonFlower'],
   box: [-48, -72, 48, 60],
   draw(ctx) {
     const G = 56;

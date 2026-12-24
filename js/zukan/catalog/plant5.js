@@ -234,7 +234,7 @@ function tomatoFlower(ctx, x, y, r, rot, tilt) {
 }
 
 const tomato = {
-  group: 'nightshade', level: 1, similar: ['strawberry', 'appleTree', 'chineseLantern'],
+  group: 'nightshade', level: 1, similar: ['strawberry', 'appleTree', 'chineseLantern', 'sweetCherry'],
   box: [-62, -66, 62, 62],
   draw(ctx) {
     const G = 56;

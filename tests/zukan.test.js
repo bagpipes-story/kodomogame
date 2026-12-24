@@ -424,7 +424,7 @@ assert.ok(!BLOCK_SETS.plant, 'しょくぶつは つみきに しない（ずか
 }
 const plantCatalog = mergeCatalogs(plantCatalog1, plantCatalog2, plantCatalog3, plantCatalog4, plantCatalog5, plantCatalog6, plantCatalog7, plantCatalog8, plantCatalog9, plantCatalog10, plantCatalog11, plantCatalog12, plantCatalog13, plantCatalog14, plantCatalog15, plantCatalog16, plantCatalog17);
 const nPlant = checkSet('plant', plantCatalog, plantText);
-assert.strictEqual(nPlant, 80); // v0.43.0 で 80種（plant10〜plant13 に 20種）。v0.27.1 は 60種
+assert.strictEqual(nPlant, 100); // v0.45.0 で 100種（plant14〜plant17 に 20種）。v0.43.0 は 80種
 for (const id of Object.keys(plantText.species)) assert.ok(plantCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 {
   const levels = Object.values(plantCatalog.SPECIES).map((sp) => sp.level);

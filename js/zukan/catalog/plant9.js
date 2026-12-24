@@ -306,7 +306,7 @@ function potatoTuber(ctx, x, y, rx, ry, rot, seed) {
 }
 
 const potato = {
-  group: 'nightshade', level: 2, similar: ['sweetPotato', 'peanut', 'eggplant'],
+  group: 'nightshade', level: 2, similar: ['sweetPotato', 'peanut', 'eggplant', 'kiwifruit'],
   box: [-62, -62, 62, 58],
   draw(ctx) {
     const q = seeded(931);
@@ -406,7 +406,7 @@ function cucumberFruit(ctx, pts, W, seed, wither) {
 const CUKE_LEAF = { dirs: [-2.25, -1.15, 0, 1.15, 2.25], lens: [0.74, 0.92, 1, 0.92, 0.74], notch: 0.84, sharp: true, half: 0.3, shoulder: 0.84 };
 
 const cucumber = {
-  group: 'gourd', level: 1, similar: ['watermelon', 'pumpkin', 'grapeVine'],
+  group: 'gourd', level: 1, similar: ['watermelon', 'pumpkin', 'grapeVine', 'bellPepper', 'okra'],
   box: [-58, -68, 58, 66],
   draw(ctx) {
     const G = 60;
