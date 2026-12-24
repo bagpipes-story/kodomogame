@@ -4,10 +4,11 @@
 // 絵は plant2.js（のはらの くさばな）、plant3.js（かだん・にわの はな）、plant4.js（き）、plant5.js（はたけ・たんぼ）。
 // v0.27.1 で 足した 30種は plant6.js（のはら）、plant7.js（かだん・にわ）、plant8.js（き）、plant9.js（はたけ・たんぼ）。
 // v0.43.0 で 足した 20種は plant10.js（ふしぎな しょくぶつ）、plant11.js（のはら・かだん・にわ）、plant12.js（くだもの）、plant13.js（はたけ・たんぼ）。
+// v0.45.0 で 足した 20種は plant14.js（やさい）、plant15.js（つるの 実と レモン）、plant16.js（木の 実・バオバブ・モウセンゴケ）、plant17.js（花）。
 // きまり（ほかの なかまと 同じ ＋ しょくぶつ だけの こと）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイント（i18n/zukan/plant.js の marks）を 先に 決めて その とおりに 描く
 // - 図鑑の 標本画の ように 描く。くさは ねもとから 花までの 1かぶ（はえて いる すがた）、きは 花・は・実の ついた えだ 1本
-//   （木 ぜんたいの すがたは どの 木も にて しまうので 描かない）。背景は 白の まま（空・土の けしきは 描かない。ねもとに うすい かげ だけ）
+//   （木 ぜんたいの すがたは どの 木も にて しまうので 描かない。木の 形が 名物の バオバブと、みきに じかに 実が つく カカオだけは べつ）。背景は 白の まま（空・土の けしきは 描かない。ねもとに うすい かげ だけ）
 // - 花は 見分けポイントが 見える むきに（タンポポ・ヒマワリ・サクラは 正面〜ななめ、チューリップ・ヒガンバナは 横から）。
 //   花びらの 数・形（先が われる／まるい／とがる）、はの 形（ぎざぎざ・きれこみ・つきかた）、実の 形を 実物どおりに
 // - は・花びら・くきは つけねで かならず つながる（うかせない）。はや 花びらは 1まいずつ 形・大きさ・むきを すこし かえる（はんこの ように ならべない）
@@ -30,13 +31,15 @@ export const GROUPS = [
   // v0.43.0 で 足した 見出し
   'droseraceae', 'pitcher', 'rafflesia', 'cactus', 'wonderLegume',
   'mallow', 'gardenNightshade', 'iris', 'citrus', 'grape', 'banana', 'pineapple', 'cropLegume', 'onion',
+  // v0.45.0
+  'primrose', 'spurge', 'bellflower', 'fieldSage', 'arum', 'cropMallow', 'actinidia', 'wonderMallow',
 ];
 export const ORDERS = [
-  { key: 'field', groups: ['fieldAster', 'fieldLegume', 'horsetail', 'mustard', 'plantain', 'fieldAmaryllis', 'fieldGrass', 'fieldViolet', 'dayflower', 'dokudami'] },
-  { key: 'garden', groups: ['lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam', 'gardenRose', 'pink', 'asparagus', 'sage', 'mallow', 'gardenNightshade', 'iris'] },
+  { key: 'field', groups: ['fieldAster', 'fieldLegume', 'horsetail', 'mustard', 'plantain', 'fieldAmaryllis', 'fieldGrass', 'fieldViolet', 'dayflower', 'dokudami', 'fieldSage', 'arum'] },
+  { key: 'garden', groups: ['lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam', 'gardenRose', 'pink', 'asparagus', 'sage', 'mallow', 'gardenNightshade', 'iris', 'primrose', 'spurge', 'bellflower'] },
   { key: 'tree', groups: ['rose', 'camellia', 'ginkgo', 'maple', 'pine', 'beech', 'azalea', 'treeLegume', 'olive', 'cypress', 'bamboo', 'persimmon', 'citrus'] },
-  { key: 'crop', groups: ['cropRose', 'nightshade', 'cropGrass', 'cropBindweed', 'gourd', 'carrot', 'cropMustard', 'lotus', 'grape', 'banana', 'pineapple', 'cropLegume', 'onion'] },
-  { key: 'wonder', groups: ['droseraceae', 'pitcher', 'rafflesia', 'cactus', 'wonderLegume'] },
+  { key: 'crop', groups: ['cropRose', 'nightshade', 'cropGrass', 'cropBindweed', 'gourd', 'carrot', 'cropMustard', 'lotus', 'grape', 'banana', 'pineapple', 'cropLegume', 'onion', 'cropMallow', 'actinidia'] },
+  { key: 'wonder', groups: ['droseraceae', 'pitcher', 'rafflesia', 'cactus', 'wonderLegume', 'wonderMallow'] },
 ];
 
 export const SPECIES = {};
