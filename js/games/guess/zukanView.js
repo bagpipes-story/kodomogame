@@ -197,7 +197,14 @@ export function openZukanView(overlay, opts) {
     if (view === 'list') listScroll = overlay.scrollTop; // にている なかまから とんだ ときは 一覧の 位置を のこす
     view = 'detail';
     const head = el('div', 'kgb-guess-zukan-head');
-    head.append(el('p', 'kgb-guess-zukan-title', d.name), el('p', 'kgb-guess-zukan-book', d.groupLabel));
+    // 「タブ ／ なかま」は ひとかたまりずつ おりかえす（「きょうりゅう では ない ／ なかま」の ように なかごろで きれない ように。v0.44.0）
+    const book = el('p', 'kgb-guess-zukan-book', '');
+    const labels = String(d.groupLabel || '').split(' ／ ');
+    labels.forEach((s, i) => {
+      if (i) book.append(' ');
+      book.append(el('span', 'kgb-guess-zukan-bookpart', i < labels.length - 1 ? `${s} ／` : s));
+    });
+    head.append(el('p', 'kgb-guess-zukan-title', d.name), book);
     // ひとこと（v0.30.0）: 名前の すぐ 下に 出す（「きょうりゅう では ない」を 見おとさない ように）
     if (d.note) head.append(el('p', 'kgb-guess-zukan-caution', d.note));
     const pic = el('div', 'kgb-guess-zukan-bigwrap');
