@@ -568,7 +568,7 @@ const diloCrest = (dx = 0, dy = 0) => [
 ].map((p) => (p.length > 2 ? [p[0] + dx, p[1] + dy, p[2]] : [p[0] + dx, p[1] + dy]));
 const DILO_BACK = [[-90, -21], [-81, -25.2], [-72, -24.4], [-66, -20], [-60, -14], [-52, -9.4], [-42, -5.6], [-27, -6.8], [-8, -8.4], [2, -9.4], [18, -8.4], [38, -6], [56, -3], [72, 0], [88, 3]];
 const dilophosaurus = {
-  group: 'dilopho', level: 2, similar: ['allosaurus', 'carnotaurus', 'fukuiraptor'],
+  group: 'dilopho', level: 2, similar: ['allosaurus', 'carnotaurus', 'cryolophosaurus'],
   box: [-92, -33, 90, 42],
   draw(ctx) {
     const edge = '#262812';
@@ -649,7 +649,7 @@ const SPINO = theropod({
 });
 const SPINO_BACK = [[-92, -2], [-75, -8.8], [-60, -7.8], [-48, -2], [-46, -9], [-42, -17], [-36, -24.6], [-28, -30.2], [-20, -32.6], [-12, -31.6], [-4, -26.6], [2, -18.4], [6, -9.6], [14, -11.6], [30, -13], [46, -12.4], [62, -10], [76, -6.4], [88, -2.4]];
 const spinosaurus = {
-  group: 'spino', level: 1, similar: ['baryonyx', 'tyrannosaurus', 'dilophosaurus'],
+  group: 'spino', level: 1, similar: ['baryonyx', 'tyrannosaurus', 'dimetrodon'],
   box: [-93, -34, 93, 42],
   draw(ctx) {
     const edge = '#241c16';

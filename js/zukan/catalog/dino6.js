@@ -1158,7 +1158,7 @@ const TROO = (() => {
   };
 })();
 const troodon = {
-  group: 'troodont', level: 3, similar: ['velociraptor', 'deinonychus', 'ornithomimus'],
+  group: 'troodont', level: 3, similar: ['velociraptor', 'deinonychus', 'coelophysis'],
   box: [-93, -56, 93, 41],
   draw(ctx) {
     const edge = '#2e2416';

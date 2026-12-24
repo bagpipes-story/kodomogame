@@ -331,7 +331,7 @@ const CORY = (() => {
   };
 })();
 const corythosaurus = {
-  group: 'hadro', level: 3, similar: ['parasaurolophus', 'kamuysaurus', 'maiasaura'],
+  group: 'hadro', level: 3, similar: ['parasaurolophus', 'kamuysaurus', 'lambeosaurus'],
   box: [-80, -31, 94, 42],
   draw(ctx) {
     const edge = '#1c2430';
@@ -737,7 +737,7 @@ function ptFingers(ctx, sx, fill, edge, nail) {
   }
 }
 const pteranodon = {
-  group: 'pterano', level: 1, similar: ['quetzalcoatlus', 'rhamphorhynchus', 'archaeopteryx'],
+  group: 'pterano', level: 1, similar: ['quetzalcoatlus', 'rhamphorhynchus', 'tupandactylus'],
   box: [-94, -34, 94, 24],
   draw(ctx) {
     const edge = '#2e2824';
@@ -851,7 +851,7 @@ function qzArm(ctx, F, fill, edge, nail, { tube = true } = {}) {
   }
 }
 const quetzalcoatlus = {
-  group: 'azhdarcho', level: 2, similar: ['pteranodon', 'rhamphorhynchus'],
+  group: 'azhdarcho', level: 2, similar: ['pteranodon', 'rhamphorhynchus', 'tupandactylus'],
   box: [-121, -121, 48, 42],
   draw(ctx) {
     const edge = '#2e2824';
@@ -971,7 +971,7 @@ function rhWing(ctx, W, edge, light) {
   openEdge(ctx, W, 0, W.length - 2, edge, 0.5);
 }
 const rhamphorhynchus = {
-  group: 'rhampho', level: 3, similar: ['pteranodon', 'archaeopteryx', 'quetzalcoatlus'],
+  group: 'rhampho', level: 3, similar: ['pteranodon', 'dimorphodon', 'quetzalcoatlus'],
   box: [-95, -40, 93, 72],
   draw(ctx) {
     const edge = '#2e2016';
@@ -1087,7 +1087,7 @@ function flipper(ctx, pts, stops, edge, base) {
   openEdge(ctx, pts, 1, pts.length - 2, edge, 0.5);
 }
 const futabasaurus = {
-  group: 'plesio', level: 1, similar: ['mosasaurus', 'ichthyosaurus'],
+  group: 'plesio', level: 1, similar: ['mosasaurus', 'ichthyosaurus', 'liopleurodon'],
   box: [-94, -12, 92, 42],
   draw(ctx) {
     const edge = '#22303a';
@@ -1215,7 +1215,7 @@ function hatch(ctx, [x0, y0, x1, y1], gap, color, w) {
   ctx.stroke();
 }
 const mosasaurus = {
-  group: 'mosa', level: 1, similar: ['ichthyosaurus', 'futabasaurus'],
+  group: 'mosa', level: 1, similar: ['ichthyosaurus', 'futabasaurus', 'liopleurodon'],
   box: [-95, -14, 93, 31],
   draw(ctx) {
     const edge = '#161e24';

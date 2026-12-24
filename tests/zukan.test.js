@@ -90,6 +90,10 @@ import * as dinoCatalog4 from '../js/zukan/catalog/dino4.js';
 import * as dinoCatalog5 from '../js/zukan/catalog/dino5.js';
 import * as dinoCatalog6 from '../js/zukan/catalog/dino6.js';
 import * as dinoCatalog7 from '../js/zukan/catalog/dino7.js';
+import * as dinoCatalog8 from '../js/zukan/catalog/dino8.js';
+import * as dinoCatalog9 from '../js/zukan/catalog/dino9.js';
+import * as dinoCatalog10 from '../js/zukan/catalog/dino10.js';
+import * as dinoCatalog11 from '../js/zukan/catalog/dino11.js';
 import { ZUKAN_TEXT as dinoText } from '../js/i18n/zukan/dino.js';
 import * as herpCatalog1 from '../js/zukan/catalog/herp.js';
 import * as herpCatalog2 from '../js/zukan/catalog/herp2.js';
@@ -353,23 +357,24 @@ for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id
 assert.ok(hasZukanArt('dino'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['dino', dinoCatalog1], ['dino2', dinoCatalog2], ['dino3', dinoCatalog3], ['dino4', dinoCatalog4], ['dino5', dinoCatalog5], ['dino6', dinoCatalog6], ['dino7', dinoCatalog7]]) {
+  for (const [file, cat] of [['dino', dinoCatalog1], ['dino2', dinoCatalog2], ['dino3', dinoCatalog3], ['dino4', dinoCatalog4], ['dino5', dinoCatalog5], ['dino6', dinoCatalog6], ['dino7', dinoCatalog7], ['dino8', dinoCatalog8], ['dino9', dinoCatalog9], ['dino10', dinoCatalog10], ['dino11', dinoCatalog11]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const dinoCatalog = mergeCatalogs(dinoCatalog1, dinoCatalog2, dinoCatalog3, dinoCatalog4, dinoCatalog5, dinoCatalog6, dinoCatalog7);
+const dinoCatalog = mergeCatalogs(dinoCatalog1, dinoCatalog2, dinoCatalog3, dinoCatalog4, dinoCatalog5, dinoCatalog6, dinoCatalog7, dinoCatalog8, dinoCatalog9, dinoCatalog10, dinoCatalog11);
 const nDino = checkSet('dino', dinoCatalog, dinoText);
-assert.strictEqual(nDino, 50); // v0.30.0 で 50種（足した 20種は ずかん画 だけ）
-// きょうりゅう では ない なかま（タブ kin）は、詳細ページに 出す note で「きょうりゅう では ない」と はっきり 書く（別冊05 §10 の 12）。きょうりゅうには note を つけない
+assert.strictEqual(nDino, 70); // v0.44.0 で 70種（つみきと 同じ 30種 ほかは ずかん画 だけ）
+// きょうりゅう では ない なかま（タブ kin）は、詳細ページに 出す note で「きょうりゅう では ない」と はっきり 書く（別冊05 §10 の 12）。
+// きょうりゅうの note は 名前や すがたで まよいやすい ときの 一行（v0.44.0）なので、「きょうりゅう では ない」とは 書かない
 {
   const kin = dinoCatalog.ORDERS.find((o) => o.key === 'kin').groups;
   for (const [id, sp] of Object.entries(dinoCatalog.SPECIES)) {
     const note = dinoText.species[id].note;
     if (kin.includes(sp.group)) assert.ok(typeof note === 'string' && note.includes('きょうりゅう では ない') && !KANJI.test(note), `${id}: きょうりゅう では ない ことを note に 書く`);
-    else assert.strictEqual(note, undefined, `${id}: きょうりゅうには note を つけない`);
+    else assert.ok(note === undefined || (typeof note === 'string' && note.length > 0 && !note.includes('きょうりゅう では ない') && !KANJI.test(note)), `${id}: きょうりゅうの note`);
   }
 }
 for (const id of Object.keys(dinoText.species)) assert.ok(dinoCatalog.SPECIES[id], `文字だけ ある: ${id}`);

@@ -179,7 +179,7 @@ const TRIKE = (() => {
 // えりかざり（目の うしろから 上・うしろへ ひろがる いた）
 const TRIKE_FRILL = [[-61, 2], [-60.4, -6], [-56.4, -13.6], [-50, -20.4], [-41.6, -25], [-32.6, -25.6], [-25.4, -21.6], [-21.6, -14], [-23.4, -5.4], [-29.6, 1.4], [-38, 4.6], [-48, 5.4]];
 const triceratops = {
-  group: 'cerato', level: 1, similar: ['styracosaurus', 'protoceratops', 'pachycephalosaurus'],
+  group: 'cerato', level: 1, similar: ['styracosaurus', 'protoceratops', 'pentaceratops'],
   box: [-92, -28, 86, 42],
   draw(ctx) {
     const edge = '#2c2618';
@@ -311,7 +311,7 @@ const STYRACO_SPIKES = [
   [[-24.6, -8], [-10.6, -10.6]],
 ];
 const styracosaurus = {
-  group: 'cerato', level: 2, similar: ['triceratops', 'protoceratops', 'kentrosaurus'],
+  group: 'cerato', level: 2, similar: ['triceratops', 'protoceratops', 'kosmoceratops'],
   box: [-88, -34, 74, 42],
   draw(ctx) {
     const edge = '#2e2014';
@@ -501,7 +501,7 @@ const PSITTA = (() => {
   };
 })();
 const psittacosaurus = {
-  group: 'psittaco', level: 3, similar: ['protoceratops', 'iguanodon', 'pachycephalosaurus'],
+  group: 'psittaco', level: 3, similar: ['protoceratops', 'hypsilophodon', 'pachycephalosaurus'],
   box: [-86, -26, 90, 42],
   draw(ctx) {
     const edge = '#2a2014';
@@ -689,7 +689,7 @@ const PARA = (() => {
 // （つけねは 目より 上の ひたい。目に かからない）
 const PARA_CREST = [[-73, -16.2], [-69, -20.6], [-61.4, -23.2], [-52, -26], [-42, -29.2], [-34.6, -31.6], [-31.2, -31.4], [-30.6, -29], [-33.6, -26.8], [-43, -23.6], [-52.4, -20.4], [-59.6, -17.6], [-64, -15.2]];
 const parasaurolophus = {
-  group: 'hadro', level: 2, similar: ['kamuysaurus', 'iguanodon', 'pachycephalosaurus'],
+  group: 'hadro', level: 2, similar: ['kamuysaurus', 'iguanodon', 'lambeosaurus'],
   box: [-88, -34, 93, 42],
   draw(ctx) {
     const edge = '#26301e';
@@ -779,7 +779,7 @@ const KAMUY = (() => {
 // （小さく ひくい。頭の てっぺんから すこし 出る くらい）
 const KAMUY_CREST = [[-77.6, -24.2], [-74.6, -26], [-70.6, -26.8], [-67.2, -26.4], [-65.8, -25], [-67.4, -23.6], [-71.6, -23.4]];
 const kamuysaurus = {
-  group: 'hadro', level: 3, similar: ['parasaurolophus', 'iguanodon', 'ankylosaurus'],
+  group: 'hadro', level: 3, similar: ['parasaurolophus', 'iguanodon', 'tsintaosaurus'],
   box: [-97, -30, 92, 42],
   draw(ctx) {
     const edge = '#2e1e14';
@@ -870,7 +870,7 @@ const IGUANO = (() => {
   };
 })();
 const iguanodon = {
-  group: 'iguano', level: 2, similar: ['kamuysaurus', 'parasaurolophus', 'psittacosaurus'],
+  group: 'iguano', level: 2, similar: ['kamuysaurus', 'parasaurolophus', 'fukuisaurus'],
   box: [-92, -24, 92, 42],
   draw(ctx) {
     const edge = '#242a22';

@@ -131,7 +131,7 @@ const BRACHIO = (() => {
   };
 })();
 const brachiosaurus = {
-  group: 'brachio', level: 1, similar: ['diplodocus', 'mamenchisaurus', 'amargasaurus'],
+  group: 'brachio', level: 1, similar: ['diplodocus', 'mamenchisaurus', 'camarasaurus'],
   box: [-61, -49, 65, 42],
   draw(ctx) {
     const edge = '#2c3024';
@@ -303,7 +303,7 @@ const MAMEN = (() => {
   };
 })();
 const mamenchisaurus = {
-  group: 'mamenchi', level: 3, similar: ['diplodocus', 'brachiosaurus', 'amargasaurus'],
+  group: 'mamenchi', level: 3, similar: ['diplodocus', 'brachiosaurus', 'tambatitanis'],
   box: [-94, -24, 76, 41],
   draw(ctx) {
     const edge = '#262c2c';
@@ -375,7 +375,7 @@ const AMARGA = (() => {
 // くびの とげ（くびの 芯の 上の ふちから 上・うしろへ）。[芯の 位置 0〜1, 長さ]
 const AMARGA_SPINES = [[0.12, 3.4], [0.24, 6.4], [0.36, 9.4], [0.48, 11.6], [0.6, 12.6], [0.71, 11.4], [0.81, 9], [0.9, 6.4], [0.98, 4.2]];
 const amargasaurus = {
-  group: 'dicraeo', level: 3, similar: ['diplodocus', 'mamenchisaurus', 'spinosaurus'],
+  group: 'dicraeo', level: 3, similar: ['diplodocus', 'mamenchisaurus', 'nigersaurus'],
   box: [-77, -27, 91, 41],
   draw(ctx) {
     const edge = '#30201a';
@@ -606,7 +606,7 @@ const KENTRO = (() => {
 const KENTRO_PLATES = [[-47, 6], [-39, 7.6], [-30, 9.2], [-21, 10.6], [-12, 11.8], [-3, 12.6]];
 const KENTRO_SPIKES = [[7, 12, 20], [17, 14, 24], [28, 15.4, 28], [40, 16.6, 32], [52, 18.2, 37], [64, 20, 42], [76, 21.6, 48], [88, 22, 55], [98, 17.6, 64]];
 const kentrosaurus = {
-  group: 'stego', level: 3, similar: ['stegosaurus', 'ankylosaurus', 'styracosaurus'],
+  group: 'stego', level: 3, similar: ['stegosaurus', 'ankylosaurus', 'gastonia'],
   box: [-66, -40, 118, 41],
   draw(ctx) {
     const edge = '#30241a';
@@ -687,7 +687,7 @@ const ANKYLO = (() => {
   };
 })();
 const ankylosaurus = {
-  group: 'ankylo', level: 1, similar: ['stegosaurus', 'kentrosaurus', 'triceratops'],
+  group: 'ankylo', level: 1, similar: ['stegosaurus', 'borealopelta', 'scelidosaurus'],
   box: [-62, -16, 104, 41],
   draw(ctx) {
     const edge = '#2a2418';
