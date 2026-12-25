@@ -222,9 +222,9 @@ function profile(L, th, n = 40) {
 // ---------- は 1まい ----------
 // spine = まんなかの 線（つけね → 先）、w = はば、up・down = 線の 左右の はばの わりあい（かたほうを せまく すると 横を むいた はに なる）。
 // teeth・depth・even = ふちの ぎざぎざ（かず・ふかさ・ふぞろい）、corners = [[いち 0〜1, がわ -1/1, 出かた], …] あさい かど、pos = いちばん ひろい 所、fat・slim = つけねがわ・先がわの ほそり、
-// tone = [光の がわ, ふつう, かげの がわ]、root = つけねに かさねる 色（[色, どこまで]）、turn = つけねの ほうから 色が かわって いる は { at（まんなかの 脈で とどく ところ）, reach（左右の、脈の あいだごとの [とどく はば, たにの ふかさ, 先の かたより]。はばが 1 いじょう = ふちまで）, streaks（脈に そって のびる ほそい あか [何本めの 脈, がわ, どこから, どこまで, 太さ]）, tone, vein・edge（つけね→先の 色） }、dark = かげの 色、vein = 脈の 色、puff = 脈の あいだの ふくらみの あかるさ、
+// tone = [光の がわ, ふつう, かげの がわ]、root = つけねに かさねる 色（[色, どこまで]）、dark = かげの 色、vein = 脈の 色、puff = 脈の あいだの ふくらみの あかるさ、
 // ang = よこの 脈が 先へ ながれる ぐあい、wave = ふちの うねり、lite = これより せまい はは 細かい 脈を はぶく、vEnd = 脈の 先が とどく いちばん 先（1 より 小さく すると、かげも 先で かどに なって、大きな はの 先から はみでない）、skip = つけねから 何本めまでの 脈を はぶくか（ほかの はの 下に かくれる ところ）、neck = つけねを ほそい えに する（1 = しない、小さいほど ほそい）、map = さいごに 点を うごかす（ななめに たおした 花の 面に のせる とき）
-function blade(ctx, spine, w, { teeth = 0, depth = 0.1, even = 1, corners = [], pos = 0.42, fat = 0.8, slim = 1.1, up = 1, down = 1, tone, dark = '18,44,20', edge, edgeW = 0.45, vein, veinW = 0.36, midW = 0.85, veins = 6, puff = 'rgba(240,250,222,0.16)', root = null, turn = null, ang = 1, wave = 0.02, neck = 1, lite = 13.5, skip = 0, vEnd = 1, net = null, seed = 1, map = null }) {
+function blade(ctx, spine, w, { teeth = 0, depth = 0.1, even = 1, corners = [], pos = 0.42, fat = 0.8, slim = 1.1, up = 1, down = 1, tone, dark = '18,44,20', edge, edgeW = 0.45, vein, veinW = 0.36, midW = 0.85, veins = 6, puff = 'rgba(240,250,222,0.16)', root = null, ang = 1, wave = 0.02, neck = 1, lite = 13.5, skip = 0, vEnd = 1, net = null, seed = 1, map = null }) {
   const q = seeded(seed * 977 + 13);
   const small = w < lite; // 小さい はは 細かい 脈を はぶく（見えない ものに 時間を かけない）
   const N = small ? 14 : 24;
@@ -275,33 +275,6 @@ function blade(ctx, spine, w, { teeth = 0, depth = 0.1, even = 1, corners = [], 
   shape(ctx, out, lgrad(ctx, p0[0], p0[1], p1[0], p1[1], tone), edge, edgeW);
   const [b0, b1] = [at(0, 0), at(1, 0)];
   const along2 = (stops, from, to) => lgrad(ctx, b0[0] + (b1[0] - b0[0]) * from, b0[1] + (b1[1] - b0[1]) * from, b0[0] + (b1[0] - b0[0]) * to, b0[1] + (b1[1] - b0[1]) * to, stops);
-  if (turn) {
-    // あかは つけねから まんなかの 脈に そって のび、よこの 脈と 脈の あいだを 舌の ように ふちへ しみだす。
-    // 舌は 長さ・たに・かたむきを 1つずつ かえ、先を まるく する（同じ 三角を ならべると、のこぎりの 歯 = やぶれた あかい はが のって いる ように 見えた）。
-    // すきとおる あかを みどりの はに かさねると、下の みどりが すけて いんさつの ずれに 見えた。だから すけない 色で 1まいの はとして ぬりわけ、
-    // さかいめには あかと みどりの まざった こい 色を ほそく はさむ（きっぱり 切れた 線に しない）
-    const d = 0.8 / (veins + 0.5);
-    const on = (t, v, sg) => at(Math.min(1, t + 0.2 * ang * v ** 1.25), sg * v); // よこの 脈に そった いち
-    const tongues = (sg, g) => turn.reach[sg < 0 ? 0 : 1].flatMap(([r0, dip, skew = 0.5], i) => {
-      const t = 0.06 + i * d, r = r0 + g;
-      if (r0 >= 1) return [on(t, 1.06, sg), on(t + d * 0.5, 1.06, sg), on(t + d * (0.8 + g), 0.86, sg)];
-      return [on(t, dip + g, sg), on(t + d * (skew - 0.3), r * 0.86, sg), on(t + d * (skew - 0.08), r, sg), on(t + d * (skew + 0.16), r * 0.97, sg), on(t + d * (skew + 0.36), r * 0.78, sg)];
-    });
-    // よこの 脈に そって みどりの 中へ のびる ほそい あか（何本か だけ。ぬった さかいめが 切りぬきに 見えない ように する）
-    const streaks = turn.streaks.map(([i, sg, v0, v1, w0]) => {
-      const t = 0.06 + i * d + (sg > 0 ? 0.02 : 0), vs = [0, 0.3, 0.6, 0.85].map((k) => [v0 + (v1 - v0) * k, w0 * (1 - k)]);
-      return [...vs.map(([v, h]) => on(t - h, v, sg)), [...on(t, v1, sg), 1], ...vs.map(([v, h]) => on(t + h, v, sg)).reverse()];
-    });
-    within(ctx, out, () => {
-      const red = (g) => [[...at(0, 0), 1], ...tongues(-1, g), at(turn.at + g, 0), ...tongues(1, g).reverse()];
-      // さかいめの 帯は 2だん（外は うすく、内は こく）。はばは 1.5 くらい
-      for (const [w, ink] of [[3, 'rgba(98,52,34,0.26)'], [1.5, 'rgba(110,34,32,0.5)']]) shape(ctx, red(0), null, ink, w);
-      const fill = lgrad(ctx, p0[0], p0[1], p1[0], p1[1], turn.tone);
-      for (const l of streaks) shape(ctx, l, 'rgba(204,40,44,0.95)', 'rgba(104,34,32,0.35)', 0.4);
-      shape(ctx, red(0), fill);
-    });
-    shape(ctx, out, null, along2(turn.edge, 0, 1), edgeW);
-  }
   // 中の かげと 脈は ふちの 手前で とめる（切りぬかずに 描くので はやい）
   const rim = teeth ? 1 - depth * 0.9 : 0.95;
   const half = [];
@@ -326,10 +299,8 @@ function blade(ctx, spine, w, { teeth = 0, depth = 0.1, even = 1, corners = [], 
   const k = Math.min(1, w / 24);
   if (!small) lines(ctx, vs.slice(0, Math.round(veins * 0.75 - skip) * 2).map((l) => l.slice(0, 3).map(([x, y]) => [x + 0.45 * k, y + 0.55 * k])), `rgba(${dark},0.2)`, 1.1 * k, true);
   if (fine.length) lines(ctx, fine, net, veinW * 0.6, true);
-  // 色の かわる はの 脈は、こい あかから うすい みどりへ 1本の まま すこしずつ かわる（べつの 色の 線を つぐと、はが 2まい かさなって 見える）
-  const ink = turn ? along2(turn.vein, 0, 1) : vein;
-  if (small) lines(ctx, vs, ink, veinW, true);
-  else curves(ctx, vs, ink, veinW);
+  if (small) lines(ctx, vs, vein, veinW, true);
+  else curves(ctx, vs, vein, veinW);
   // まんなかの 脈は つけねで ふとく、先へ なめらかに ほそく なる（かげも 同じ 形。まるい はしの 線で 引くと、とちゅうで 切れて 見える）
   const rib = (k0, k1, wide, dx = 0, dy = 0) => {
     const side = (sg) => Array.from({ length: 12 }, (_, i) => {
@@ -343,7 +314,7 @@ function blade(ctx, spine, w, { teeth = 0, depth = 0.1, even = 1, corners = [], 
     return [...side(1), ...side(-1).reverse()];
   };
   polys(ctx, [rib(0, 1, 1.35, 0.4, 0.5)], `rgba(${dark},0.3)`);
-  polys(ctx, [rib(0, 1, 1)], ink);
+  polys(ctx, [rib(0, 1, 1)], vein);
   return { out, at };
 }
 
@@ -561,15 +532,7 @@ const POI_RED = [['#ec3c36', '#d42430', '#ae1226'], ['#f04a3c', '#dc2a32', '#b81
 const POI_GREEN = [['#5c9a50', '#3c7a42', '#285c36'], ['#4f8c4a', '#346e3e', '#234f32'], ['#74ac58', '#4c8a48', '#33683a']];
 const poiRed = (seed, o = {}) => ({ tone: POI_RED[seed % 3], dark: '92,0,20', edge: 'rgba(104,4,22,0.95)', vein: 'rgba(120,4,26,0.78)', net: 'rgba(120,4,26,0.34)', puff: 'rgba(255,150,120,0.17)', veins: 6, seed, ...o });
 const poiGreen = (seed, o = {}) => ({ tone: POI_GREEN[seed % 3], dark: '10,40,20', edge: '#173c22', vein: 'rgba(196,224,160,0.72)', net: 'rgba(16,52,26,0.3)', puff: 'rgba(226,246,206,0.13)', veins: 6, seed, ...o });
-// 色が かわる とちゅうの は（みどりの はが つけねから あかく なる。左右で とどきかたを かえる）
-const POI_TURN = {
-  at: 0.74, tone: POI_RED[0],
-  reach: [[[1.1], [1.1], [0.92, 0.94, 0.44], [0.64, 0.8, 0.6], [0.7, 0.6, 0.46], [0.3, 0.5, 0.5]], [[1.1], [1.1], [0.74, 0.76, 0.56], [0.84, 0.64, 0.44], [0.4, 0.5, 0.6], [0.28, 0.26, 0.42]]],
-  streaks: [[3, -1, 0.5, 0.98, 0.03], [5, -1, 0.2, 0.72, 0.026], [4, 1, 0.4, 0.95, 0.03]],
-  vein: ['rgba(112,4,26,0.8)', 'rgba(112,4,26,0.8)', 'rgba(112,4,26,0.8)', 'rgba(118,16,32,0.8)', 'rgba(150,84,70,0.8)', 'rgba(190,206,150,0.75)', 'rgba(200,226,166,0.75)'],
-  edge: ['#680416', '#680416', '#5e1018', '#2e3420', '#173c22'],
-};
-// ほし 1つ。list = [むき（度。0 = 右、90 = 下）, 長さ, はば, まがり, 'r'/'g'/'m'（あか・みどり・とちゅう）, かど]。外がわ（長い もの）から じゅんに 描く。
+// ほし 1つ。list = [むき（度。0 = 右、90 = 下）, 長さ, はば, まがり, 'r'/'g'（あか・みどり）, かど]。外がわ（長い もの）から じゅんに 描く。
 // fine = 脈の あいだの こまかい あみめも 描く（いちばん 手前の ほし だけ）、squash・tilt = ほしの 面の かたむき、droop = 先が 下へ たれる ぐあい
 function poiStar(ctx, cx, cy, list, { squash = 1, tilt = 0, droop = 0, k = 1, seed = 1, cups = 10, cupK = 1, deep = 0.62, fine = false }) {
   const [ct, st] = [Math.cos(tilt), Math.sin(tilt)];
@@ -586,8 +549,7 @@ function poiStar(ctx, cx, cy, list, { squash = 1, tilt = 0, droop = 0, k = 1, se
     const base = { map, corners, pos: 0.4 + (i % 3) * 0.03, slim: 1.16 + (i % 4) * 0.05, fat: 0.86, up: 1 - (i % 5 === 2 ? 0.28 : 0), down: 1 - (i % 5 === 4 ? 0.26 : 0), ...(fine ? {} : { net: null, lite: 15.6 }), skip: len > 0.62 * list[0][1] ? 2 : 0 };
     // つけねは となりの はの かげで くらい（はりつけた ように 見えない ため）
     if (kind === 'r') blade(ctx, spine, w, poiRed(s, { ...base, root: [`rgba(96,0,18,${deep})`, 0.5] }));
-    else if (kind === 'g') blade(ctx, spine, w, poiGreen(s, { ...base, root: ['rgba(10,34,18,0.6)', 0.62] }));
-    else blade(ctx, spine, w, poiGreen(s, { ...base, slim: 1.05, dark: '50,16,20', net: 'rgba(60,16,22,0.26)', root: ['rgba(80,0,16,0.6)', 0.5], turn: POI_TURN }));
+    else blade(ctx, spine, w, poiGreen(s, { ...base, root: ['rgba(10,34,18,0.6)', 0.62] }));
   });
   if (cups) poiCups(ctx, map, cups, seed, cupK);
 }
@@ -657,8 +619,7 @@ const poinsettia = {
     });
     poiStar(ctx, -20, -12, [
       [14, 45, 20, 4, 'g'], [62, 47, 21, -4, 'g', [[0.42, 1, 0.22]]], [106, 45, 20, 4, 'g'], [158, 47, 21, 3, 'g', [[0.4, -1, 0.22]]], [205, 48, 19, -3, 'g'], [-60, 40, 17, 3, 'g'],
-      [134, 53, 25, -3, 'm'],
-      [-96, 42, 18, 3, 'r'], [-34, 40, 18, 3, 'r', [[0.4, 1, 0.2]]], [36, 41, 19, -3, 'r'], [82, 39, 18, 3, 'r', [[0.42, -1, 0.2]]], [180, 43, 19, -2, 'r'], [228, 41, 18, 3, 'r', [[0.38, 1, 0.22]]],
+      [-96, 42, 18, 3, 'r'], [-34, 40, 18, 3, 'r', [[0.4, 1, 0.2]]], [36, 41, 19, -3, 'r'], [82, 39, 18, 3, 'r', [[0.42, -1, 0.2]]], [133, 44, 20, -3, 'r'], [180, 43, 19, -2, 'r'], [228, 41, 18, 3, 'r', [[0.38, 1, 0.22]]],
       [-66, 33, 15, -2, 'r'], [2, 34, 15.4, 2, 'r'], [58, 29, 14, 2, 'r'], [112, 31, 15, -2, 'r'], [156, 28, 13.6, 2, 'r'], [204, 30, 14, -2, 'r'],
       [-118, 24, 11, 1, 'r'], [-16, 22, 10, -1, 'r'], [30, 18, 8.6, 1, 'r'], [92, 20, 9.4, 1, 'r'], [176, 17, 8, 1, 'r'], [-60, 16, 7.4, 0, 'r'],
     ], { squash: 0.94, tilt: -0.1, seed: 1, cups: 14, fine: true });
