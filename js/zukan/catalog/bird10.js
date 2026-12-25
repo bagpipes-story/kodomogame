@@ -200,7 +200,7 @@ const SEAEAGLE_BODY = [
   { c: [-8, -35, 11, -9, -22, 18] },
 ];
 const seaEagle = {
-  group: 'hawk', level: 2, similar: ['vulture', 'kite', 'goshawk'],
+  group: 'hawk', level: 2, similar: ['vulture', 'kite', 'goshawk', 'baldEagle'],
   box: [-48, -56, 46, 66],
   draw(ctx) {
     const edge = '#1c1612';
@@ -325,7 +325,7 @@ const peregrine = {
 // 色: オスの おとなは ほとんど まっ白（メスは くろ茶の よこじまと 点が 多い）。くちばしは くろ、目は きいろ、つめは くろ。
 // 白い とりを 白い カードに 描くので、あおみの はいいろの かげ・はっきりした ふち・うすい 水色の ゆきで 形を 見せる
 const snowyOwl = {
-  group: 'owl', level: 1, similar: ['owl', 'goshawk', 'ptarmigan'],
+  group: 'owl', level: 1, similar: ['owl', 'goshawk', 'ptarmigan', 'barnOwl'],
   box: [-76, -82, 76, 80],
   draw(ctx) {
     const edge = '#6e7c8e';
@@ -495,7 +495,7 @@ const BUDGIE_BODY = [
   { e: [-1.6, 13, 4.6, 3.6] },
 ];
 const budgerigar = {
-  group: 'parrot', level: 1, similar: ['macaw', 'whiteEye', 'toucan'],
+  group: 'parrot', level: 1, similar: ['macaw', 'whiteEye', 'toucan', 'cockatiel'],
   box: [-34, -44, 40, 62],
   draw(ctx) {
     const edge = '#3a4a1c';
@@ -559,7 +559,7 @@ const MACAW_BODY = [
   { e: [-2, 17, 6, 4.6] },
 ];
 const macaw = {
-  group: 'parrot', level: 2, similar: ['budgerigar', 'toucan', 'dollarbird'],
+  group: 'parrot', level: 2, similar: ['budgerigar', 'toucan', 'dollarbird', 'cockatoo'],
   box: [-40, -54, 44, 86],
   draw(ctx) {
     const edge = '#1c2c5c';
@@ -641,7 +641,7 @@ const TOUCAN_BODY = [
   { e: [8, 17, 6.4, 4.6] },
 ];
 const toucan = {
-  group: 'toucan', level: 1, similar: ['macaw', 'dollarbird', 'crow'],
+  group: 'toucan', level: 1, similar: ['macaw', 'dollarbird', 'crow', 'hornbill'],
   box: [-64, -30, 46, 42],
   draw(ctx) {
     const edge = '#0c0c10';

@@ -171,7 +171,7 @@ function trunk(ctx, x0, x1, y0, y1, seed) {
 // からだは ふかく まるい。羽は ぜんたいに バフ色（きいろがかった うすちゃ）。くびと こしの 長い 羽は こい きんいろ。
 // しっぽの かまばねは くろくて みどりの つや。とさかは 1まいの たちとさか（あか）、にくだれ・みみたぶも あか。あしは なまり色（はいいろ）で けづめ
 const chicken = {
-  group: 'pheasant', level: 1, similar: ['pheasant', 'copperPheasant', 'ptarmigan'],
+  group: 'pheasant', level: 1, similar: ['pheasant', 'copperPheasant', 'ptarmigan', 'wildTurkey'],
   box: [-66, -86, 94, 80],
   draw(ctx) {
     const edge = '#6a4418';
@@ -513,7 +513,7 @@ const VULTURE_BODY = [
   { e: [-33, -22.4, 6.4, 5, 0.1] },
 ];
 const vulture = {
-  group: 'hawk', level: 2, similar: ['goshawk', 'owl', 'crow'],
+  group: 'hawk', level: 2, similar: ['goshawk', 'owl', 'crow', 'andeanCondor'],
   box: [-52, -34, 48, 64],
   draw(ctx) {
     const edge = '#4a3a26';
@@ -582,7 +582,7 @@ const vulture = {
 // 上面は はいいろがかった 茶に こい すじと 白い 点。下面は 白っぽい〜うす茶に こい ちゃいろの 太い たての すじ。つばさと しっぽに しま。
 // あしは ゆびまで 羽に おおわれ、つめは くろい
 const owl = {
-  group: 'owl', level: 1, similar: ['goshawk', 'vulture', 'ptarmigan'],
+  group: 'owl', level: 1, similar: ['goshawk', 'vulture', 'ptarmigan', 'barnOwl', 'kakapo'],
   box: [-80, -82, 84, 88],
   draw(ctx) {
     const edge = '#3a2c20';
@@ -1051,7 +1051,7 @@ const PEACOCK_BODY = [
   { e: [0, 31, 9.6, 8] },
 ];
 const peacock = {
-  group: 'pheasant', level: 1, similar: ['pheasant', 'copperPheasant', 'cassowary'],
+  group: 'pheasant', level: 1, similar: ['pheasant', 'copperPheasant', 'cassowary', 'wildTurkey'],
   box: [-76, -68, 76, 54],
   draw(ctx) {
     const C = [0, 8];

@@ -879,7 +879,7 @@ const OSPREY_PARTS = [
   { e: [-0.8, -43.8, 2.2, 1.3, 1.05], k: 0.6 },
 ];
 const osprey = {
-  group: 'osprey', level: 2, similar: ['kite', 'goshawk', 'seaEagle'],
+  group: 'osprey', level: 2, similar: ['kite', 'goshawk', 'seaEagle', 'baldEagle'],
   box: [-31, -54, 32, 42],
   draw(ctx) {
     const brown = '#3e2b1e';

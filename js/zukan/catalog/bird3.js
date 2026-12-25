@@ -168,7 +168,7 @@ const TIT_BODY = [
   { e: [3, 18.6, 5.4, 3.8] },
 ];
 const tit = {
-  group: 'tit', level: 2, similar: ['sparrow', 'longTailedTit', 'whiteEye'],
+  group: 'tit', level: 2, similar: ['sparrow', 'longTailedTit', 'whiteEye', 'javaSparrow'],
   box: [-46, -32, 73, 35],
   draw(ctx) {
     const edge = '#3a3e46';
@@ -369,7 +369,7 @@ const STARLING_BODY = [
   { e: [4.6, 19, 7, 6.4] },
 ];
 const starling = {
-  group: 'starling', level: 2, similar: ['sparrow', 'crow', 'wagtail'],
+  group: 'starling', level: 2, similar: ['sparrow', 'crow', 'wagtail', 'hillMyna'],
   box: [-58, -31, 50, 45],
   draw(ctx) {
     const edge = '#3a322a';
@@ -516,7 +516,7 @@ const CROW_BODY = [
   { e: [6, 20.6, 8.6, 6.6] },
 ];
 const crow = {
-  group: 'crow', level: 1, similar: ['starling', 'cormorant', 'goshawk'],
+  group: 'crow', level: 1, similar: ['starling', 'cormorant', 'goshawk', 'hillMyna'],
   box: [-70, -36, 72, 46],
   draw(ctx) {
     const edge = '#09090d';
@@ -754,7 +754,7 @@ const CRESTED_BODY = [
   { e: [4, 23, 5.4, 4.2] },
 ];
 const crestedKingfisher = {
-  group: 'kingfisher', level: 3, similar: ['kingfisher', 'ruddyKingfisher', 'woodpecker'],
+  group: 'kingfisher', level: 3, similar: ['kingfisher', 'ruddyKingfisher', 'woodpecker', 'kookaburra'],
   box: [-56, -44, 44, 46],
   draw(ctx) {
     const edge = '#34343a';

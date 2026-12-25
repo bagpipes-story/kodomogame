@@ -1348,7 +1348,7 @@ export const MARK_POINTS = {
   cockatoo: [[-17, -62], [-12, 4], [-35.6, -34.6], [-4.6, 32.4]],
   kakapo: [[0, -6, 1], [-33, -6], [-49.4, -11], [-4.8, 34.6]],
   javaSparrow: [[-42, -14.6], [-20, -14, 1], [-28.7, -23.5, 1], [0, 0]],
-  canary: [[-13, 0], [-29.6, -35.6], [-28.2, -20.5], [36.8, 39.2]],
+  canary: [[-13, 0], [-29, -34.5], [-28.2, -20.5], [36.8, 39.2]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 

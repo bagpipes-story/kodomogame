@@ -411,7 +411,7 @@ const SHOE_PARTS = [
   { e: [11, 27, 7.4, 7] },
 ];
 const shoebill = {
-  group: 'shoebill', level: 2, similar: ['pelican', 'greyHeron', 'crane'],
+  group: 'shoebill', level: 2, similar: ['pelican', 'greyHeron', 'crane', 'dodo'],
   box: [-60, -58, 40, 78],
   draw(ctx) {
     const edge = '#3e4852';

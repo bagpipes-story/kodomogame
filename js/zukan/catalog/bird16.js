@@ -618,7 +618,7 @@ const GREENFINCH_BODY = [
 ];
 const GREENFINCH_POSE = pose(0.04, 0.48);
 const greenfinch = {
-  group: 'finch', level: 2, similar: ['whiteEye', 'sparrow', 'grosbeak'],
+  group: 'finch', level: 2, similar: ['whiteEye', 'sparrow', 'grosbeak', 'canary'],
   box: [-48, -32, 26, 52],
   draw(ctx) {
     const edge = '#4a4430';

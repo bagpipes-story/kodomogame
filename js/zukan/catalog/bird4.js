@@ -247,7 +247,7 @@ function swanBody() {
   return pts;
 }
 const swan = {
-  group: 'duck', level: 1, similar: ['greatEgret', 'pelican', 'spotbill'],
+  group: 'duck', level: 1, similar: ['greatEgret', 'pelican', 'spotbill', 'domesticDuck'],
   box: [-70, -90, 70, 46],
   draw(ctx) {
     const edge = '#7e8a9a';
@@ -700,7 +700,7 @@ const CORMORANT_BODY = [
   { e: [2, 29, 8, 7] },
 ];
 const cormorant = {
-  group: 'cormorant', level: 2, similar: ['coot', 'crow', 'tuftedPuffin'],
+  group: 'cormorant', level: 2, similar: ['coot', 'crow', 'tuftedPuffin', 'frigatebird'],
   box: [-48, -52, 36, 58],
   draw(ctx) {
     const edge = '#0c0d0f';

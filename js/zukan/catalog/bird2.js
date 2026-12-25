@@ -25,7 +25,7 @@ const SPARROW_BODY = [
   { e: [3, 20, 6, 4.2] },
 ];
 const sparrow = {
-  group: 'sparrow', level: 1, similar: ['tit', 'starling', 'whiteEye'],
+  group: 'sparrow', level: 1, similar: ['tit', 'starling', 'whiteEye', 'javaSparrow'],
   box: [-50, -36, 64, 42],
   draw(ctx) {
     const edge = '#4a3424';

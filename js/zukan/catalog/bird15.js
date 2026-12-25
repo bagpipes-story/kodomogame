@@ -1031,7 +1031,7 @@ function talonFoot(ctx, ax, ay, toes, w, fill, edge, claw = '#141010') {
   }
 }
 const goldenEagle = {
-  group: 'hawk', level: 3, similar: ['seaEagle', 'kite'],
+  group: 'hawk', level: 3, similar: ['seaEagle', 'kite', 'baldEagle'],
   box: [-38, -55, 40, 66],
   draw(ctx) {
     const edge = '#1e140e';
@@ -1582,7 +1582,7 @@ function ribbon(ctx, base, a0, a1, L, w, fill, edge, shaft, { wave = 0, sheen = 
   return pts;
 }
 const paradiseFlycatcher = {
-  group: 'monarch', level: 3, similar: ['azureMagpie', 'swallow'],
+  group: 'monarch', level: 3, similar: ['azureMagpie', 'swallow', 'quetzal'],
   box: [-41, -31, 69, 80],
   draw(ctx) {
     const edge = '#1a1418';

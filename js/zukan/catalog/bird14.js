@@ -1406,7 +1406,7 @@ const GREENPIGEON_BODY = [
   { e: [2, 19.6, 7.6, 4.6] },
 ];
 const whiteBelliedPigeon = {
-  group: 'pigeon', level: 3, similar: ['turtleDove'],
+  group: 'pigeon', level: 3, similar: ['turtleDove', 'kakapo'],
   box: [-45, -27, 50, 34],
   draw(ctx) {
     const edge = '#3a4220';

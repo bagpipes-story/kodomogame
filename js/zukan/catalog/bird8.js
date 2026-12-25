@@ -123,7 +123,7 @@ const MALLARD_BODY = [
   { e: [8, 17, 9, 5] },
 ];
 const mallard = {
-  group: 'duck', level: 1, similar: ['spotbill', 'mandarinDuck', 'whiteFrontedGoose'],
+  group: 'duck', level: 1, similar: ['spotbill', 'mandarinDuck', 'whiteFrontedGoose', 'domesticDuck'],
   box: [-66, -40, 62, 42],
   draw(ctx) {
     const edge = '#3c3a36';
@@ -343,7 +343,7 @@ const HUMBOLDT_BODY = [
   { e: [3, 28, 9, 6.4] },
 ];
 const humboldtPenguin = {
-  group: 'penguin', level: 1, similar: ['puffin', 'tuftedPuffin', 'cormorant'],
+  group: 'penguin', level: 1, similar: ['puffin', 'tuftedPuffin', 'cormorant', 'adeliePenguin'],
   box: [-36, -48, 36, 52],
   draw(ctx) {
     const edge = '#1c1c20';
@@ -475,7 +475,7 @@ const ALBATROSS_BODY = [
   { e: [14, 14, 8, 5] },
 ];
 const albatross = {
-  group: 'albatross', level: 2, similar: ['gull', 'pelican', 'blackTailedGull'],
+  group: 'albatross', level: 2, similar: ['gull', 'pelican', 'blackTailedGull', 'blueFootedBooby'],
   box: [-76, -37, 72, 35],
   draw(ctx) {
     const edge = '#7e8894';
