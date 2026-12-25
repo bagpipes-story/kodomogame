@@ -449,6 +449,8 @@ function mothRoot(ctx, pts, w, seed) {
   const q = seeded(seed * 47 + 3);
   const S = stalk(ctx, pts, [w * 1.12, ...Array.from({ length: 7 }, (_, i) => w * (1.04 - i * 0.055 + q() * 0.16)), w * 0.56, w * 0.36], ['#d3d9c8', '#a3ad98'], '#77826f', 0.4, 34);
   const n = S.up.length - 1;
+  // つけねは はと くきの かげ（くきから 出て いる ことが わかる）
+  polys(ctx, [[...S.up.slice(0, 9), ...S.down.slice(0, 9).reverse()]], lgrad(ctx, S.c[1][0], S.c[1][1], S.c[8][0], S.c[8][1], ['rgba(58,72,50,0.72)', 'rgba(58,72,50,0.4)', 'rgba(58,72,50,0)']));
   const at = (t, v) => { const i = Math.round(clamp(t) * n); return [(S.up[i][0] * (1 - v) + S.down[i][0] * (1 + v)) / 2, (S.up[i][1] * (1 - v) + S.down[i][1] * (1 + v)) / 2]; };
   const spots = (k) => Array.from({ length: k }, () => { const p = at(0.04 + q() * 0.78, (q() - 0.5) * 1.5); return [p[0], p[1], w * (0.03 + q() * 0.055)]; });
   dotsOf(ctx, spots(30), 'rgba(236,240,228,0.65)');
@@ -463,13 +465,15 @@ const mothOrchid = {
   group: 'gardenOrchid', level: 2, similar: ['lilyOfValley', 'easterLily'],
   box: [-81, -92, 93, 68],
   draw(ctx) {
-    mothRoot(ctx, [[-26, 46], [-43, 54], [-57, 52], [-73, 59]], 4.4, 1);
-    mothRoot(ctx, [[-14, 48], [1, 58], [17, 55], [33, 62]], 4.6, 2);
-    mothRoot(ctx, [[-21, 46], [-28, 53], [-29, 60], [-38, 65]], 4, 3);
-    mothRoot(ctx, [[-16, 46], [-13, 54], [-8, 59], [-1, 65]], 3.6, 4);
-    mothRoot(ctx, [[-12, 47], [6, 52], [18, 49], [25, 53]], 3.3, 5);
-    mothLeaf(ctx, [[-20, 46], [2, 24], [26, 17], [46, 22]], 23, { far: true, up: 0.7 });
-    mothLeaf(ctx, [[-22, 46], [-42, 25], [-60, 22], [-76, 30]], 22, { far: true, face: 1, down: 0.75 });
+    // ねは ぜんぶ、はの すぐ 下の みじかい くきから 出る。くきと はの つけねは あとから 描いて、はしを かくす
+    mothRoot(ctx, [[-22, 49], [-38, 53], [-55, 51], [-73, 59]], 4.4, 1);
+    mothRoot(ctx, [[-12, 50], [0, 57], [17, 55], [33, 62]], 4.6, 2);
+    mothRoot(ctx, [[-19, 50], [-26, 55], [-28, 61], [-38, 65]], 4, 3);
+    mothRoot(ctx, [[-15, 50], [-13, 56], [-8, 60], [-1, 65]], 3.6, 4);
+    mothRoot(ctx, [[-11, 48], [4, 51], [17, 49], [25, 53]], 3.3, 5);
+    shape(ctx, [[-23.4, 44], [-24, 49], [-22, 52.6], [-16.6, 54], [-11.6, 52.4], [-9.8, 48], [-10.4, 44]], lgrad(ctx, -24, 0, -9, 0, ['#cdd6a8', '#a4b57a', '#6f8450']), '#5f7046', 0.4);
+    mothLeaf(ctx, [[-15, 46], [-10, 36], [4, 23], [26, 17], [46, 22]], 23, { far: true, up: 0.7 });
+    mothLeaf(ctx, [[-17, 45], [-27, 35.6], [-42, 25], [-60, 22], [-76, 30]], 22, { far: true, face: 1, down: 0.75 });
     const S = snake(MOTH_STEM, [3, 2.8, 2.7, 2.5, 2.3, 2.1, 1.8, 1.5, 1.1], 60);
     // 花の えは くきから 左右 こうごに 出て、花は みんな 手前を むくが、2つは ななめ、先の 1つは ひらきはじめ。先の ほうほど あとから さくので すこし 小さい。[くきの 何番目の 点, 花の いち, 大きさ, むきなど]
     const F = [
@@ -495,9 +499,17 @@ const mothOrchid = {
     }
     for (const [, x, y, ang, len, w] of buds) mothBud(ctx, x, y, ang, len, w);
     F.slice().reverse().forEach(([, x, y, R, o], i) => mothFlower(ctx, x, y, R, { ...o, seed: i * 5 + 2 }));
-    // 手前の は 2まいで、くきと ねの つけねを かくす
-    mothLeaf(ctx, [[-15, 47], [6, 34], [36, 33], [64, 46]], 26, { up: 0.95, down: 0.9 });
-    mothLeaf(ctx, [[-24, 47], [-38, 38], [-58, 39], [-80, 53]], 23, { up: 1, down: 0.8 });
+    // 手前の は 2まい。つけねは ふたつおりの さやに なって くきを だき、ひだりの はの さやが みぎの はの つけねに かぶさる。
+    // 花の くきは その あわせめから 出る（つけねを まるく とじて 左右から つきあわせると、ちょうネクタイや、ねの 上に おいた べつべつの 部品に 見えた）
+    mothLeaf(ctx, [[-15, 47], [-8, 39.6], [8, 33.5], [36, 33], [64, 46]], 26, { up: 0.95, down: 0.9 });
+    mothLeaf(ctx, [[-14, 47], [-24, 43], [-40, 37.5], [-58, 39], [-80, 53]], 23, { up: 1, down: 0.8 });
+    // ひだりの はの さや: はの 上の ふちから そのまま つづき、みぎの はの つけねの 手前を まわって 下で とじる
+    const rim = [[-18.2, 41.2], [-15.6, 42.2], [-12, 41.6], [-8.8, 40.2], [-7, 41.6], [-7.2, 45.2], [-9.8, 49.4], [-14.6, 52], [-20, 51.6], [-25.2, 49.2]];
+    shape(ctx, [[-14, 42], [-8.6, 38.6], [-5.2, 40.6], [-5.4, 44.4], [-9, 48]], 'rgba(14,42,20,0.36)');
+    shape(ctx, [[-31, 39], [-25, 39.6], ...rim, [-31, 46]], lgrad(ctx, -31, 42, -7, 46, ['rgba(60,122,58,0)', 'rgba(66,130,62,0.95)', '#4f9047', '#417f3f', '#2f6735']));
+    curves(ctx, [rim], '#234c26', 0.55);
+    curves(ctx, [[[-18, 42.6], [-15.4, 43.3], [-11.8, 42.7], [-9, 41.5]]], 'rgba(206,232,170,0.5)', 0.4);
+    curves(ctx, [[[-34, 41.6], [-23, 44.4], [-16, 46.4], [-9.6, 44.8]], [[-31, 44], [-22, 47], [-16, 49.2], [-11.4, 47.8]]], 'rgba(20,56,26,0.26)', 0.35);
   },
 };
 
@@ -549,16 +561,33 @@ function miraFlower(ctx, x, y, ang, L, R, { turn = 0.3, seed = 1, bend = 0.06, f
       },
     });
   };
-  // おしべ 5本と 1本 ながい めしべ: のどから とびだす
+  // のど: つつの 口は くらい あな（ぬらないと、うしろの つつの 光の すじが すけて 見えた）
+  const throat = () => {
+    if (turn < 0.7) return; // よこを むいた 花では 手前の 花びらに かくれる
+    const hole = Array.from({ length: 18 }, (_, i) => f(0.02, (i / 9) - 1).slice(0, 2));
+    const c = F(0, -R * 0.34, 0);
+    shape(ctx, hole, rgrad(ctx, c[0], c[1], R * 0.2, ['#6e0c48', '#861356', '#ad2069']), 'rgba(140,18,84,0.55)', 0.3);
+  };
+  // おしべ 5本と、それより ながい めしべ 1本: ぜんぶ くらい のどの おくから 出て、1本ずつ べつの むき・長さに ゆるく まがる。
+  // つけねは のどの 色に とけこませる（はしを 見せると、切った 太い くだを はった ように 見えた）
   const threads = () => {
     if (!stamen) return;
-    const bow = Array.from({ length: 6 }, (_, i) => { const p = (i / 6) * TAU + 0.5, s = i === 5 ? 0.72 : 0.4 + q() * 0.2; const e = fan === null ? p + 0.2 : fan + (p - PI) * 0.22, far = fan === null ? 0.2 + q() * 0.12 : 0.26 + q() * 0.2; return [F(R * 0.05, -R * 0.1, p), F(R * 0.12, R * s * 0.5, e), F(R * far, R * s, e)].map((c) => [c[0], c[1]]); });
-    curves(ctx, bow, '#8c1254', 0.95);
-    curves(ctx, bow, '#f48cbc', 0.5);
-    dotsOf(ctx, bow.map((b, i) => [b[2][0], b[2][1], i === 5 ? 0.6 : 0.85]), '#8a5a10');
-    dotsOf(ctx, bow.map((b, i) => [b[2][0] - 0.1, b[2][1] - 0.12, i === 5 ? 0.35 : 0.62]), '#f7d24a');
+    const c0 = F(0, -R * 0.34, 0);
+    const list = [[-0.8, 0.5, 0.34], [0.1, 0.42, 0.2], [0.82, 0.52, 0.34], [-0.36, 0.64, 0.27], [0.46, 0.68, 0.25], [0.04, 0.9, 0.3]].map(([d, h, r], i) => {
+      const s = h * (0.94 + q() * 0.12), k = r * (0.9 + q() * 0.2);
+      const e = fan === null ? [-1.35, 0.95, 0.2, -0.55, 1.5, -0.12][i] + (q() - 0.5) * 0.24 : fan + d * 1.25 + (q() - 0.5) * 0.12;
+      return [F(R * 0.07, -R * 0.33, e), F(R * 0.1, -R * 0.1, e), F(R * k * 0.46, R * s * 0.52, e + 0.1), F(R * k, R * s, e - 0.06)].map((c) => [c[0], c[1]]);
+    });
+    const fade = (deep, tip) => rgrad(ctx, c0[0], c0[1], R * 0.17, [deep, deep, tip]);
+    const [line, fill] = [fade('rgba(110,12,72,0)', '#8c1254'), fade('rgba(134,19,86,0)', '#f79cc6')];
+    for (const l of list) { curves(ctx, [l], line, 0.9); curves(ctx, [l], fill, 0.5); } // 1本ずつ ふちを つける（まとめて ぬると、くっついて 1本の 太い くだに なる）
+    const end = list.map((l) => l[3]);
+    dotsOf(ctx, end.slice(0, 5).map(([a, b], i) => [a, b, 0.86 - (i % 3) * 0.07]), '#8a5a10');
+    dotsOf(ctx, end.slice(0, 5).map(([a, b], i) => [a - 0.1, b - 0.12, 0.62 - (i % 3) * 0.06]), '#f7d24a');
+    dotsOf(ctx, [[...end[5], 0.72]], '#8c1254'); // めしべの 先は 花と おなじ 色の 小さな たま
+    dotsOf(ctx, [[end[5][0] - 0.1, end[5][1] - 0.12, 0.46]], '#f7a6cb');
   };
-  if (!front) { tube(); face(); threads(); } else { threads(); face(); tube(); }
+  if (!front) { tube(); face(); throat(); threads(); } else { threads(); face(); tube(); }
   miraCup(ctx, x, y, ang, R * 0.62, seed);
 }
 // 花の つけねの みどりの うけざら（さきの とがった 5つの さけめ。花が よこを むいて いる ときは ちいさな コップに 見える）
@@ -702,16 +731,18 @@ const fourOClock = {
 // ---------- アロエ（キダチアロエ） ----------
 // は 1まい: あつい 肉の つるぎ。つけねが いちばん ふとく、先へ ずっと ほそって とがる。上の 面は くぼみ（とい の よう）、下の 面は まるく ふくらむ。
 // 厚みは「くぼんだ 上の 面」と、その 手前の ふちの 下に のぞく「まるい 下の 面（くらい おび）」で 見せる。とげは かならず ふちに ならべる（面の まんなかに ならべると もようや いぼに 見えた）。
-// face = くぼんだ 面が 見える がわ（-1 = 進む むきの 左）、roll = 上の 面が どれだけ 見えるか（0 = せだけが 見える、1 = 正面）、clasp = つけねを ひろく まるく して くきを だく（うちがわの は）
+// face = くぼんだ 面が 見える がわ（-1 = 進む むきの 左）、roll = 上の 面が どれだけ 見えるか（0 = せだけが 見える、1 = 正面）、clasp = つけねを ひろく まるく して くきを だく（うちがわの は）、
+// lap = 手前へ まがって たれる は（まがった 背の ところが うちがわの はの つけねに かぶさる）、
+// melt = その つけねを ひろく して しんを だかせ、ふちの 線ごと くらい すきまへ とかす（まるく とじた はしが 2つ ならぶと、上に おいた ちょうネクタイに 見えた）
 const ALOE = {
   near: { back: ['#b4cfa2', '#86ab82', '#5f8a68', '#476f56'], top: ['#5a8a6a', '#7faa85'], edge: '#2f5644' },
   mid: { back: ['#9fc096', '#769f7a', '#547f62', '#3f664f'], top: ['#4e7a60', '#73a07c'], edge: '#2c5040' },
   far: { back: ['#83a585', '#648a6e', '#4c7459', '#3c604c'], top: ['#446d56', '#5f8d6c'], edge: '#2c4c3e' },
 };
-function aloeLeaf(ctx, spine, w, { face = -1, roll = 0.78, tone = 'mid', seed = 1, teeth = 10, clasp = false } = {}) {
+function aloeLeaf(ctx, spine, w, { face = -1, roll = 0.78, tone = 'mid', seed = 1, teeth = 10, clasp = false, lap = false, melt = false } = {}) {
   const q = seeded(seed * 53 + 17);
   const T = ALOE[tone];
-  const wf = (t) => (w / 2) * (0.86 + 0.2 * Math.sin(PI * clamp(t / 0.5)) - 0.12 * t + (clasp ? 0.12 * (1 - clamp(t / 0.3)) ** 1.5 : 0)) * (1 - t ** 2.3) ** 0.95 + 0.12;
+  const wf = (t) => (w / 2) * (0.86 + 0.2 * Math.sin(PI * clamp(t / 0.5)) - 0.12 * t + (clasp || lap ? 0.12 * (1 - clamp(t / 0.3)) ** 1.5 : 0) + (melt ? 0.16 * (1 - clamp(t / 0.3)) ** 1.4 : 0)) * (1 - t ** 2.3) ** 0.95 + 0.12;
   const B = band(spine, wf, 26);
   const crest = 1 - 2 * roll; // 上の 面と 下の 面の さかい（手前の ふち）
   const v = (k) => face * k;
@@ -721,7 +752,7 @@ function aloeLeaf(ctx, spine, w, { face = -1, roll = 0.78, tone = 'mid', seed = 
   const [g0, g1] = up ? [p0, p1] : [p1, p0];
   // つけねは まるく とじる（まっすぐ 切ると、紙の おびを はった ように 見えた）
   const [b0, b1] = [B.at(0, 0), B.at(0.08, 0)], bl = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]) || 1;
-  const heel = (k) => { const p = B.at(0, k), h = (wf(0) * (clasp ? 0.45 : 0.8) * Math.sqrt(1 - k * k)) / bl; return [p[0] - (b1[0] - b0[0]) * h, p[1] - (b1[1] - b0[1]) * h]; };
+  const heel = (k) => { const p = B.at(0, k), h = (wf(0) * (lap ? 0.5 : clasp ? 0.45 : 0.8) * Math.sqrt(1 - k * k)) / bl; return [p[0] - (b1[0] - b0[0]) * h, p[1] - (b1[1] - b0[1]) * h]; };
   const out = [...B.out, heel(0.75), heel(0.3), heel(-0.3), heel(-0.75)];
   // とげ。三角の ねもとは ひろく、先は はの 先の ほうへ かたむく
   const spikes = (k, size, lift, slant = 0.012) => Array.from({ length: teeth }, (_, i) => {
@@ -733,8 +764,14 @@ function aloeLeaf(ctx, spine, w, { face = -1, roll = 0.78, tone = 'mid', seed = 
   // むこうの ふちの とげは 先に 描いて はの うしろへ。せが 見える はは 両がわの りんかくだけ
   const outer = spikes(0.95, w * 0.24, 1);
   if (roll < 0.2) outer.push(...spikes(-0.95, w * 0.22, -1));
+  // かぶさる ところの ほそい すきまの かげ
+  if (lap && !melt) shape(ctx, [B.at(0.14, -0.9), B.at(0.05, -1.1), ...[-0.95, -0.6, 0, 0.6, 0.95].map((k) => { const p = heel(k * 0.98); return [p[0] - (b1[0] - b0[0]) / bl, p[1] - (b1[1] - b0[1]) / bl]; }), B.at(0.05, 1.1), B.at(0.14, 0.9)], 'rgba(14,30,26,0.42)');
   polys(ctx, outer, spikeFill, '#6d7a52', 0.3);
-  shape(ctx, out, lgrad(ctx, g0[0], g0[1], g1[0], g1[1], T.back), T.edge, 0.5);
+  shape(ctx, out, lgrad(ctx, g0[0], g0[1], g1[0], g1[1], T.back), melt ? null : T.edge, 0.5);
+  if (melt) { // ふちの 線は つけねで すきまと 同じ くらい 色に なって とける
+    const [a, b] = [heel(0), B.at(0.24, 0)];
+    shape(ctx, out, null, lgrad(ctx, a[0], a[1], b[0], b[1], ['#1f3a2f', '#213d32', '#27493c', T.edge]), 0.5);
+  }
   if (roll > 0.2) {
     // 下の 面: 手前の ふちの 下に のぞく くらい おび
     polys(ctx, [B.strip(v(-1), v(crest), 0, 0.96)], 'rgba(22,48,38,0.4)');
@@ -753,18 +790,21 @@ function aloeLeaf(ctx, spine, w, { face = -1, roll = 0.78, tone = 'mid', seed = 
   } else {
     // せ: まるい ふくらみの にぶい 光（ろうを ひいた よう）と、下の ふちの てりかえし
     if (w > 6) polys(ctx, [B.strip(-1, -0.8, 0.05, 0.92), B.strip(0.8, 1, 0.05, 0.92)], 'rgba(214,234,210,0.16)');
-    for (const [a, al] of [[0.34, 0.1], [0.18, 0.13]]) polys(ctx, [B.strip(v(0.15 - a), v(0.15 + a), 0.12, 0.8)], `rgba(244,252,236,${al})`);
+    for (const [a, al] of [[0.34, 0.1], [0.18, 0.13]]) {
+      const sd = (sg) => Array.from({ length: 9 }, (_, i) => B.at(0.06 + 0.09 * i, v(0.15 + sg * a * Math.sin((PI * (i + 0.4)) / 8.8)))); // 両はしは ほそく きえる
+      shape(ctx, [...sd(-1), ...sd(1).reverse()], `rgba(244,252,236,${al})`);
+    }
   }
   // つけねの かさなりの かげ（まんなかへ むかって くらく とける）
-  const [r0, r1] = [heel(0), B.at(clasp ? 0.62 : 0.3, 0)];
-  shape(ctx, [...B.side(-1, 0, 0.5, 6), ...B.side(1, 0, 0.5, 6).reverse(), heel(0.6), heel(-0.6)], lgrad(ctx, r0[0], r0[1], r1[0], r1[1], ['rgba(20,42,34,0.86)', 'rgba(20,42,34,0.42)', 'rgba(20,42,34,0)', 'rgba(20,42,34,0)']));
+  const [r0, r1] = [heel(0), B.at(clasp ? 0.62 : melt ? 0.2 : 0.3, 0)];
+  shape(ctx, melt ? out : [...B.side(-1, 0, 0.5, 6), ...B.side(1, 0, 0.5, 6).reverse(), heel(0.6), heel(-0.6)], lgrad(ctx, r0[0], r0[1], r1[0], r1[1], melt ? ['rgba(31,58,47,1)', 'rgba(28,54,44,0.74)', 'rgba(26,50,42,0.3)', 'rgba(24,48,40,0.08)', 'rgba(20,42,34,0)'] : lap ? ['rgba(20,42,34,0.3)', 'rgba(20,42,34,0)', 'rgba(20,42,34,0)', 'rgba(20,42,34,0)'] : ['rgba(20,42,34,0.86)', 'rgba(20,42,34,0.42)', 'rgba(20,42,34,0)', 'rgba(20,42,34,0)']));
   // 先は すこし あかちゃいろ
   polys(ctx, [B.strip(-1, 1, 0.93, 1)], 'rgba(168,112,70,0.55)');
 }
 // くき: はの おちた あとの わが だんだんに のこる 灰ちゃいろの みき。はだかの まま 見せる（じめんから じかに はが 出る パイナップルとの ちがい）
 function aloeTrunk(ctx, spine, w0, w1, rings, seed) {
   const q = seeded(seed * 29 + 3);
-  const B = band(spine, (t) => (w0 + (w1 - w0) * t) / 2, 26, true);
+  const B = band(spine, (t) => ((w0 + (w1 - w0) * t) / 2) * (1 + 0.3 * Math.exp(-t / 0.05)), 26, true);
   const [a, b] = [B.at(0.5, -1), B.at(0.5, 1)];
   const L = a[0] < b[0] ? [a, b] : [b, a];
   shape(ctx, B.out, lgrad(ctx, L[0][0], L[0][1], L[1][0], L[1][1], ['#cdbfa2', '#b09c7c', '#8d7a5e', '#6d5c46']), '#51432f', 0.55);
@@ -776,8 +816,10 @@ function aloeTrunk(ctx, spine, w0, w1, rings, seed) {
     lit.push(l.map(([x, y]) => [x - 0.2, y + 0.75]));
     if (q() < 0.8) { const v = -0.6 + q() * 1.1; nick.push([B.at(t + 0.004, v), B.at(t + 0.02, v + 0.12), B.at(t + 0.004, v + 0.28)]); }
   }
-  curves(ctx, dark, 'rgba(70,56,38,0.72)', 0.6);
-  curves(ctx, lit, 'rgba(240,230,206,0.5)', 0.5);
+  within(ctx, B.out, () => {
+    curves(ctx, dark, 'rgba(70,56,38,0.72)', 0.6);
+    curves(ctx, lit, 'rgba(240,230,206,0.5)', 0.5);
+  });
   polys(ctx, nick, 'rgba(70,56,38,0.4)');
 }
 // ほ: はだかの くきの 先に、つつの 花が うろこの ように かさなって さがる。下は ひらいて 下むき、まんなかは よこむき、上は まだ つぼみで 上を むき、先は すきまなく あつまって とがる。
@@ -789,7 +831,7 @@ function aloeSpike(ctx, foot, x0, y0, x1, y1, w, seed) {
   // じくの 上の ほうは 花と おなじ 色に そまる（みどりの ままだと、つぼみの すきまに 白く 見えた）
   curves(ctx, [[[x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 0.4], [x1, y1]]], '#c04a22', 4);
   // むき（＋ = 下）: ひらいた 花は さがり、まんなかで よこ、つぼみは 上へ
-  const TURN = [[0, 1.16], [0.25, 0.92], [0.42, 0.62], [0.58, 0.2], [0.72, -0.4], [0.85, -0.85], [1, -1.2]];
+  const TURN = [[0, 1.16], [0.25, 0.92], [0.42, 0.66], [0.56, 0.34], [0.68, -0.02], [0.78, -0.42], [0.88, -0.86], [1, -1.2]];
   const SPLIT = 0.6;
   const list = [];
   for (let d = 0, r = 0; d <= H; r++) {
@@ -800,7 +842,9 @@ function aloeSpike(ctx, foot, x0, y0, x1, y1, w, seed) {
       if (Math.abs(th) < 1.55) list.push({ t: clamp(t + ((q() - 0.5) * 2.2) / H), th, z: (t > SPLIT ? -1000 - r * 10 : r * 10) + (1.6 - Math.abs(th)) * 5 });
     }
     // むきの かわる ところは 手前の つぼみを 足して じくを かくす
-    if (t > 0.5 && t < 0.8) for (const th of [-0.34, 0.3]) list.push({ t: t + 0.012, th: th + (q() - 0.5) * 0.3, z: t > SPLIT ? -999 - r * 10 : r * 10 + 9 });
+    if (t > 0.5 && t < 0.86) for (const th of [-0.34, 0.3]) list.push({ t: t + 0.012, th: th + (q() - 0.5) * 0.3, z: t > SPLIT ? -999 - r * 10 : r * 10 + 9 });
+    // さらに 1だん、わの あいだに はさむ（むきと 大きさが 1だんずつ かわって、上と 下が 2つの 部品に 見えない）
+    if (t > 0.6 && t < 0.88) for (const th of [-1.25, -0.72, 0.08, 0.66, 1.2]) list.push({ t: t + 0.026 + (q() - 0.5) * 0.012, th: th + (q() - 0.5) * 0.26, z: -1005 - r * 10 + (1.6 - Math.abs(th)) * 5 });
     d += w * (t < 0.45 ? 0.218 - 0.1 * t : 0.118); // むきの かわる ところは つめる（あいだに くらい じくが 見えると、すりきれた ブラシに 見えた）
   }
   for (const [t, th] of [[1, -0.3], [1, 0.35], [0.985, 0.04]]) list.push({ t, th, z: -5000 }); // 先を とじる
@@ -865,19 +909,23 @@ const aloe = {
     L(X, Y, -40, 45, 8.4, 6, { face: -1, roll: 0.8, seed: 8 });
     L(X, Y, 178, 62, 9.4, 17, { face: 1, roll: 0.78, seed: 9 });
     L(X, Y, -4, 61, 9.4, 21, { face: -1, roll: 0.78, seed: 10 });
-    L(X, Y, 160, 46, 9.2, 13, { ...near, face: 1, roll: 0.8, seed: 11 });
-    L(X, Y, 24, 48, 9.2, 13, { ...near, face: -1, roll: 0.8, seed: 12 });
-    // 手前の は: まず こちらへ たれる 2まい（まるい せ が こちらを むく）、その つけねの 上に うちがわの わかい は
-    L(X, Y, 126, 30, 9.6, 7, { ...near, face: 1, roll: 0, seed: 15, teeth: 7 });
-    L(X, Y, 60, 31, 9.6, 6, { ...near, face: -1, roll: 0, seed: 16, teeth: 7 });
-    shape(ctx, ell(X, Y - 1, 10, 8, 16), rgrad(ctx, X, Y, 10, ['rgba(16,34,28,0.7)', 'rgba(16,34,28,0.4)', 'rgba(16,34,28,0)']));
-    L(X - 2, Y, -124, 30, 8.4, 3, { ...near, face: 1, roll: 0, seed: 13, clasp: true, teeth: 8 });
-    L(X + 2, Y, -58, 31, 8.4, 3, { ...near, face: -1, roll: 0, seed: 14, clasp: true, teeth: 8 });
-    L(X, Y, -101, 24, 7, 1, { ...near, face: 1, roll: 0, seed: 17, clasp: true, teeth: 7 });
-    L(X + 1, Y, -80, 19, 6.6, 0, { ...near, face: -1, roll: 0, seed: 18, clasp: true, teeth: 6 });
+    // うちがわの わかい は: さきに 描く。つけねは このあとの 手前の はの 下へ かくれる
+    // （まるい つけねを ぜんぶ 見せて いちばん 上に のせると、かぶの 上に チューリップの つぼみを はった ように 見えた）
+    L(X - 1.6, Y + 1, -122, 32, 8.4, 3, { ...near, face: 1, roll: 0, seed: 13, clasp: true, teeth: 8 });
+    L(X + 1.8, Y + 1, -60, 33, 8.4, 3, { ...near, face: -1, roll: 0, seed: 14, clasp: true, teeth: 8 });
+    L(X - 0.4, Y, -99, 26, 7, 1, { ...near, face: 1, roll: 0, seed: 17, clasp: true, teeth: 7 });
+    L(X + 1.2, Y, -79, 20, 6.4, 0, { ...near, face: -1, roll: 0, seed: 18, clasp: true, teeth: 6 });
+    L(X - 1, Y, 160, 46, 9.2, 13, { ...near, face: 1, roll: 0.8, seed: 11 });
+    L(X + 1, Y, 24, 48, 9.2, 13, { ...near, face: -1, roll: 0.8, seed: 12 });
+    // 手前の は: こちらへ まがって たれる（まるい せ が こちらを むく）
+    shape(ctx, ell(X + 0.4, Y + 1.4, 10, 10, 20), rgrad(ctx, X + 0.4, Y + 1.4, 10, ['rgba(24,46,38,0.7)', 'rgba(24,46,38,0.42)', 'rgba(24,46,38,0.12)', 'rgba(24,46,38,0)'])); // うちがわの はの つけねも 同じ かげへ しずむ
+    shape(ctx, [[X - 7.6, Y + 0.4], [X - 5, Y - 1.8], [X, Y - 2.8], [X + 5.4, Y - 2], [X + 8.4, Y + 0.4], [X + 4, Y + 5], [X, Y + 9], [X - 3.4, Y + 5]], '#1f3a2f'); // つけねと つけねの あいだの くらい すきま
+    L(X + 0.2, Y + 4, 97, 14, 7, 1, { ...near, face: 1, roll: 0, seed: 19, teeth: 6 });
+    L(X - 2.6, Y + 0.6, 134, 34, 8.8, 7, { ...near, face: 1, roll: 0, seed: 15, teeth: 8, lap: true, melt: true });
+    L(X + 2.9, Y + 0.2, 55, 34, 9, 5, { ...near, face: -1, roll: 0, seed: 16, teeth: 8, lap: true, melt: true });
     // よこえだの 小さい かぶ
     const [x, y] = [-31, 38];
-    for (const [deg, len, w, sag, o] of [[-118, 25, 5.4, 4, { ...far, face: 1 }], [-62, 24, 5.4, 4, { ...far, face: -1 }], [-155, 31, 6, 8, { face: 1 }], [-26, 25, 6, 7, { face: -1 }], [176, 30, 6.2, 9, { ...near, face: 1 }], [6, 22, 6.2, 8, { ...near, face: -1 }], [-116, 16, 5.4, 1, { ...near, face: 1, roll: 0, clasp: true }], [-64, 16, 5.4, 1, { ...near, face: -1, roll: 0, clasp: true }], [-91, 14, 5.6, 0, { ...near, face: 1, roll: 0, clasp: true }]]) L(x, y, deg, len, w, sag, { teeth: 7, seed: Math.round(deg + 200), ...o });
+    for (const [deg, len, w, sag, o] of [[-118, 25, 5.4, 4, { ...far, face: 1 }], [-62, 24, 5.4, 4, { ...far, face: -1 }], [-155, 31, 6, 8, { face: 1 }], [-26, 25, 6, 7, { face: -1 }], [-114, 18, 5.2, 1, { ...near, face: 1, roll: 0, clasp: true }], [-66, 17, 5.2, 1, { ...near, face: -1, roll: 0, clasp: true }], [-92, 15, 4.8, 0, { ...near, face: 1, roll: 0, clasp: true }], [176, 30, 6.2, 9, { ...near, face: 1 }], [6, 22, 6.2, 8, { ...near, face: -1 }], [128, 13, 4.6, 3, { ...near, face: 1, roll: 0, lap: true }], [58, 12, 4.8, 2, { ...near, face: -1, roll: 0, lap: true }]]) L(x, y, deg, len, w, sag, { teeth: 7, seed: Math.round(deg + 200), ...o });
   },
 };
 
@@ -909,15 +957,16 @@ function titanFlower(ctx, x, y, H, seed = 1) {
   const shift = (phi) => 0.2 * Math.sin(phi * 2) + 0.06 * Math.sin(phi * 3 + f1) + 0.035 * Math.sin(phi * 5 + f2);
   const deep = (phi) => 0.8 + 0.3 * Math.sin(phi * 2 + f3) + 0.25 * Math.sin(phi * 4 + f1);
   // u = 下 0 → ふち 1、phi = むき
-  const f = (u, phi) => {
+  const f = (u, dir) => {
+    const phi = dir > PI ? dir - TAU : dir; // -π〜π に そろえる（そろえないと、はの 先の ところだけ ひだが とぎれて、むじの きれを はった ように 見えた）
     const a = deep(phi), wave = N * (phi + shift(phi));
     const lip = clamp((u - 0.62) / 0.38) ** 2, c = Math.cos(phi), calm = 0.25 + 0.75 * c * c;
     // かさなり: 左の はしが 手前に かぶさり、右の はしは その 下へ もぐる（ふちに だんが できる）
     const d = phi - seam, step = d < 0 ? 0.034 * clamp(1 + d / 0.5) ** 1.5 : -0.02 * clamp(1 - d / 0.35);
-    const r = curveAt(TITAN_RAD, u) * (1 + (0.022 * clamp(u / 0.2) + 0.034 * lip * (0.35 + 0.65 * calm)) * Math.cos(wave) * a + 0.045 * lip * Math.sin(phi * 3 + f2)) + step * lip + 0.09 * Math.exp(-Math.abs(phi + 2.35) / 0.15) * lip;
+    const r = curveAt(TITAN_RAD, u) * (1 + (0.022 * clamp(u / 0.2) * (1 - lip * (1 - calm)) + 0.034 * lip * (0.1 + 0.9 * calm)) * Math.cos(wave) * a + 0.016 * lip * (1 - calm) * Math.sin(phi * 9 + 0.6) + 0.045 * lip * Math.sin(phi * 3 + f2)) + step * lip + 0.06 * Math.exp(-(((phi + 2.33) / 0.17) ** 2)) * lip;
     // ふちの 上下の なみは よこで 小さく する（よこでは ふちが たてに 走るので、大きな なみだと 線が おりかえして まるまって しまう）。手前は たれ、むこうは 立つ
     // はの 先: かさなりの はんたいがわ（おくの 左）で 1か所だけ とがって 立つ。1まいの はが まいた ものと わかる（まんまるの 口だと カップや 花びんに 見えた）
-    const e = phi + 2.35, apex = lip * Math.exp(-Math.abs(e) / 0.15);
+    const e = phi + 2.35, apex = lip * Math.exp(-((e / 0.17) ** 2));
     const h = curveAt(TITAN_HEI, u) + 0.06 * apex + lip * (calm * (0.0095 * Math.cos(wave + 0.6) * a + 0.012 * Math.sin(phi * 2 + f1) + 0.009 * Math.sin(phi * 5 + f3)) - 0.024 * c - step * 0.4);
     return S(Math.sin(phi) * r, h, c * r);
   };
@@ -964,12 +1013,15 @@ function titanFlower(ctx, x, y, H, seed = 1) {
     shape(ctx, wall, lgrad(ctx, 0, r0, 0, r1, ['rgba(118,40,58,0)', 'rgba(118,40,58,0.2)', 'rgba(96,26,44,0.62)']));
   });
 
-  // 口の ふち: ぬりと 線を おなじ 点で。だんの ところだけ かどに する
+  // 口の ふち: ぬりと 線を おなじ 点で。
+  // かさなりの 手前の はしは まるく おわり、右の はしは その 下から 出て くる（はしを とがらせて すきまを あけると、やぶれた 紙に 見えた）
   const rim = [];
+  const [tx, ty] = f(1, seam - 1e-4), hem = [[-3.5, -0.35], [-2.1, -1.35], [-1.55, -3.1]].map(([a, b]) => [tx + a, ty + b]); // まるい はし
+  const under = f(1, seam + 0.06).slice(0, 2); // 右の はしが もぐる ところ
   for (let i = 0; i < 250; i++) {
     const phi = -PI + (i / 250) * TAU;
-    if (phi > seam && phi - TAU / 250 <= seam) rim.push([...f(1, seam - 1e-4).slice(0, 2), 1], [...f(1, seam + 1e-4).slice(0, 2), 1]);
-    rim.push(f(1, phi).slice(0, 2));
+    if (phi > seam && phi - TAU / 250 <= seam) rim.push(...hem, [...under, 1]);
+    if (phi < seam - 0.1 || phi > seam + 0.09) rim.push(f(1, phi).slice(0, 2));
   }
   const mouthU = 0.85;
   const mouth = (a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => f(mouthU, a + ((b - a) * i) / n).slice(0, 2));
@@ -1009,10 +1061,10 @@ function titanFlower(ctx, x, y, H, seed = 1) {
     polys(ctx, dim, 'rgba(56,6,24,0.36)');
   });
   curves(ctx, [mouth(-1.7, 1.7)], 'rgba(70,10,32,0.6)', 0.4);
-  // だんの つづき: うえに のった はしの 線が 口の 中へ 入って いく
-  const fold = Array.from({ length: 5 }, (_, i) => f(1 - i * 0.036, seam - 1e-4).slice(0, 2));
-  within(ctx, rim, () => polys(ctx, [[...fold, ...fold.map(([a, b], i) => [a + 2.6 - i * 0.3, b - 0.4]).reverse()]], 'rgba(40,4,16,0.4)'));
-  curves(ctx, [fold], '#4a1626', 0.6);
+  // だんの つづき: うえに のった はしの 線が 口の 中へ 入って いき、右の はしに やわらかい かげを おとす
+  const fold = [hem[1], hem[2], under, [under[0] - 1.5, under[1] - 1.1], f(mouthU, seam + 1e-4).slice(0, 2)];
+  within(ctx, rim, () => { for (const [d, al] of [[4.6, 0.16], [2.9, 0.2], [1.4, 0.26]]) shape(ctx, [...fold.slice(1), ...fold.slice(1).map(([a, b], i) => [a + d * (1 - i * 0.12), b - d * 0.16]).reverse()], `rgba(40,4,16,${al})`); });
+  curves(ctx, [fold], '#4a1626', 0.55);
 
   // ほ: 手前の ふちより 上だけ（つけねは つつみの 中に かくれる）
   ctx.save();
@@ -1024,6 +1076,9 @@ function titanFlower(ctx, x, y, H, seed = 1) {
   ctx.closePath();
   ctx.clip();
   titanSpadix(ctx, S, H, seed);
+  // つけねは まるく すぼまって 口の おくへ しずむ: 手前の ふちに ちかいほど くらい かげ（まっすぐ 切れて 見えると、ふちに 立てた ろうそくに なる）
+  const sink = lipLine.slice(3, 22);
+  for (const [d, al] of [[11, 0.3], [6.5, 0.38], [3, 0.45]]) shape(ctx, [...sink.map(([a, b]) => [a, b + 1]), ...sink.slice().reverse().map(([a, b], i) => [a, b - d * Math.sin((PI * (i + 0.6)) / 19.2) ** 0.6])], lgrad(ctx, 0, sink[9][1], 0, sink[9][1] - d, [`rgba(44,6,20,${al})`, `rgba(44,6,20,${al * 0.7})`, 'rgba(44,6,20,0)']));
   ctx.restore();
   titanSheaths(ctx, x, y + 8, 1, true);
 }
@@ -1031,7 +1086,7 @@ function titanFlower(ctx, x, y, H, seed = 1) {
 function titanSpadix(ctx, S, H, seed) {
   const q = seeded(seed * 17 + 5);
   const f1 = q() * 6, f2 = q() * 6;
-  const wid = [[0, 0.05], [0.12, 0.074], [0.28, 0.081], [0.5, 0.0695], [0.72, 0.054], [0.86, 0.043], [0.95, 0.0325], [1, 0.012]];
+  const wid = [[0, 0.03], [0.14, 0.036], [0.21, 0.066], [0.31, 0.0805], [0.5, 0.0695], [0.72, 0.054], [0.86, 0.043], [0.95, 0.0325], [1, 0.012]];
   const lean = (t) => 0.024 * Math.sin(t * 3.4 + 0.3) - 0.007; // すこし まがって 立つ（まっすぐな ぼうだと ろうそくに 見えた）
   const at = (t, v) => {
     const w = curveAt(wid, t) * (1 + 0.05 * Math.sin(t * 15 + (v < 0 ? f1 : f2)) * Math.abs(v) + 0.026 * Math.sin(t * 37 + (v < 0 ? f2 : f1)) * Math.abs(v));
@@ -1133,9 +1188,11 @@ function floatStalk(ctx, spine, fat, at = 0.5, { long = 0.3, neck = 2.6, tone = 
     dotsOf(ctx, Array.from({ length: 46 }, () => { const a = q() * TAU, k = Math.sqrt(q()); return [...B.at(clamp(at + Math.sin(a) * k * long * 0.95), Math.cos(a) * k * 0.92), 0.16 + q() * 0.24]; }), 'rgba(92,136,58,0.32)');
     shape(ctx, B.out, rgrad(ctx, m[0] - fat * 0.14, m[1] - fat * 0.2, fat * 0.95, ['rgba(60,100,40,0)', 'rgba(60,100,40,0)', 'rgba(52,92,38,0.3)', 'rgba(200,226,180,0.12)']));
   });
-  shape(ctx, ell(m[0] - fat * 0.17, m[1] - fat * 0.2, fat * 0.17, fat * 0.27, 14, 0.25), rgrad(ctx, m[0] - fat * 0.18, m[1] - fat * 0.22, fat * 0.27, ['rgba(255,255,246,0.62)', 'rgba(255,255,246,0.24)', 'rgba(255,255,246,0)']));
+  // つやは 小さく ぼんやり（大きな 白い まるを つけると、どれも おなじ プラスチックの 玉に 見えた）。いちは 1つずつ すこし ちがう
+  const [hx, hy] = [m[0] - fat * (0.14 + q() * 0.08), m[1] - fat * (0.17 + q() * 0.08)];
+  if (tone) shape(ctx, ell(hx, hy, fat * 0.24, fat * 0.24, 12), rgrad(ctx, hx, hy, fat * 0.24, ['rgba(252,255,232,0.4)', 'rgba(252,255,232,0.16)', 'rgba(252,255,232,0)']));
 }
-function roundBlade(ctx, x, y, ang, L, W, { near = 1, far = 1, tone = 1, curl = 0.05, seed = 1 } = {}) {
+function roundBlade(ctx, x, y, ang, L, W, { near = 1, far = 1, tone = 1, curl = 0.05, sheen = [0.5, 0.3, 0.85, 1], seed = 1 } = {}) {
   const q = seeded(seed * 61 + 31);
   // u = つけね 0 → 先 1、v = -1〜1。いちばん ひろい 所は まんなかより すこし 下。つけねは まるく えへ つづき（まっすぐ 切ると どんぐりや ライムに 見えた）、先は まるい
   const f1 = q() * 6, f2 = q() * 6;
@@ -1152,16 +1209,20 @@ function roundBlade(ctx, x, y, ang, L, W, { near = 1, far = 1, tone = 1, curl = 
   // まんなかの すじで 浅く おれて いる: かげの がわの はんぶんを ひと色 くらく（ぜんたいを まるく ぼかすと、ライムや ふうせんの 玉に 見えた）
   shape(ctx, half(0, lit * -0.985, 0.01, 0.985), tone ? 'rgba(16,72,32,0.2)' : 'rgba(12,54,26,0.18)');
   shape(ctx, half(0, lit * -0.3, 0.02, 0.96), 'rgba(12,60,28,0.14)');
+  // つや: すじの カーブに そって ながれる やわらかい 光（ふちの はっきりした 白い かたちを はると、プラスチックの まどに 見えた）。
+  // sheen = [よこの いち, はじまり, おわり, つよさ]。はごとに かえて、うしろの はには つけない。すじは この あとに 描いて、光を わける
+  if (tone && sheen[3]) {
+    const [v0, u0, u1, k] = sheen, [s0, s1] = [P(u0, lit * v0), P(u1, lit * v0)];
+    for (const h of [0.3, 0.22, 0.14, 0.07]) {
+      const sd = (sg) => Array.from({ length: 11 }, (_, i) => { const t = i / 10; return P(u0 + (u1 - u0) * t, lit * Math.min(0.97, v0 + sg * h * (0.35 + 0.65 * Math.sin(PI * t)))); });
+      shape(ctx, [...sd(-1), ...sd(1).reverse()], lgrad(ctx, s0[0], s0[1], s1[0], s1[1], ['rgba(240,255,214,0)', `rgba(240,255,214,${0.1 * k})`, `rgba(244,255,226,${0.13 * k})`, 'rgba(240,255,214,0)']));
+    }
+  }
   // すじは つけねから 先へ、ふちと おなじ カーブで ならんで はしる（まんなかの 1本から 羽の ように 出る はとは ちがう）
   curves(ctx, [-0.82, -0.62, -0.42, -0.22, 0.22, 0.42, 0.62, 0.82].map((v) => line(v, 0.05, 0.9)), tone ? 'rgba(206,238,164,0.3)' : 'rgba(196,228,160,0.18)', 0.28);
   curves(ctx, [line(0, 0.02, 0.8)], tone ? 'rgba(214,242,172,0.6)' : 'rgba(196,228,160,0.4)', 0.5);
   // ふちの うすい てりかえし（あつみ）
   curves(ctx, [line(-lit * 0.93, 0.12, 0.9)], 'rgba(196,232,160,0.4)', 0.5);
-  // つや: ぬれた ような 光を 光の がわに 2だん
-  if (tone) for (const [h, al] of [[0.24, 0.16], [0.13, 0.26]]) {
-    const s = (sg) => Array.from({ length: 9 }, (_, i) => { const k = i / 8; return P(0.3 + 0.5 * k, lit * (0.56 + sg * h * Math.sin(PI * k) ** 0.8)); });
-    shape(ctx, [...s(-1), ...s(1).reverse()], `rgba(250,255,240,${al})`);
-  }
   // つけねは えの うすい みどりへ つづく
   const [r0, r1] = [P(0, 0), P(0.26, 0)];
   shape(ctx, half(-0.5, 0.5, 0.01, 0.26), lgrad(ctx, r0[0], r0[1], r1[0], r1[1], ['rgba(206,230,146,0.75)', 'rgba(190,220,130,0)']));
@@ -1274,19 +1335,21 @@ const waterHyacinth = {
     const bloom = [[14.5, -81, 9.4, { yaw: 0.35, roll: 0.2, tint: 0.16, mark: 0.85, fan: 0.06 }], [25, -64, 11, { yaw: 1.05, roll: 0.14, cup: 0.55, mark: 0.9 }], [-17.5, -67, 11.2, { yaw: -1.08, roll: -0.12, cup: 0.55, tint: 0.08, mark: 0.9 }], [2.4, -70, 11.6, { yaw: 0.06, roll: -0.05, mark: 1.08, fan: 0.05 }], [20, -45, 10.2, { yaw: 0.52, roll: 0.2, tint: 0.1, mark: 1, fan: 0.1 }], [-13, -46, 11.4, { yaw: -0.44, roll: -0.2, fan: -0.12 }], [5, -52, 11.9, { yaw: 0.14, roll: 0.07, mark: 1.15, tint: 0.04, fan: -0.04 }]];
     for (const [x, y, r, o] of bloom) {
       const bx = o.cup ? x - Math.sign(o.yaw) * r * 1.1 : x; // よこを むいた 花は つつの うしろへ
-      stalk(ctx, [[3, y + 11], [3 + (bx - 3) * 0.5, y + 6], [bx, y + (o.cup ? 0.5 : 1)]], [2.2, 1.8, 1.9], ['#b6cf86', '#84a25e'], '#5d7348', 0.36, 8);
+      const sx = 4.3 + 2.6 * clamp((y + 69) / 30); // その 高さの じくの まんなか
+      stalk(ctx, [[sx, y + 11], [sx + (bx - sx) * 0.5, y + 6], [bx, y + (o.cup ? 0.5 : 1)]], [2.2, 1.8, 1.9], ['#b6cf86', '#84a25e'], '#5d7348', 0.36, 8);
     }
     stalk(ctx, [[3.6, -72], [-1, -77], [-6, -81]], [2, 1.7, 1.6], ['#b6cf86', '#84a25e'], '#5d7348', 0.36, 8);
-    stalk(ctx, [[1, 12], [2, -14], [3.4, -46], [4.2, -74], [4.4, -87]], [4.4, 4, 3.4, 2.4, 1.7], ['#b6d67c', '#6f9c48'], '#466f30', 0.48, 30);
+    stalk(ctx, [[4, 12], [7.8, -8], [7.4, -28], [4.8, -54], [4.2, -74], [4.4, -87]], [4.6, 4.3, 4, 3.4, 2.4, 1.7], ['#b6d67c', '#6f9c48'], '#466f30', 0.48, 30);
     lilacBud(ctx, 4.4, -86, -1.42, 12.5, 4.6);
     lilacBud(ctx, -5, -80.4, -2.2, 14, 7, 1);
     bloom.forEach(([x, y, r, o], i) => lilacFlower(ctx, x, y, r, { ...o, seed: i * 7 + 5 }));
     // 手前の は: ふくらみを おうぎの ように ひろげ、あいだに 白い すきまを あける。ふくらみの 上に ほそい えを 見せてから はを つける（かげだけに しても たまご形が 5つ かぞえられる）
-    leafOf([[4, 12], [23, 10], [43, 2], [59, -13]], 14.4, 0.4, -0.7, 29, 28, { seed: 5, near: 0.95, far: 0.9, long: 0.215 });
-    leafOf([[-3, 12], [-23, 12], [-42, 7], [-59, -4]], 14, 0.4, 3.45, 26, 24, { seed: 6, long: 0.215 });
-    leafOf([[3, 12], [15, 3], [27, -9], [36, -24]], 13.4, 0.47, -1.1, 28, 30, { seed: 7, long: 0.25 });
-    leafOf([[-2, 12], [-13, 3], [-24, -10], [-31, -25]], 14, 0.46, -1.95, 28, 29, { seed: 8, long: 0.25 });
-    leafOf([[1, 14], [1.4, 3], [2, -9], [3, -23]], 13.6, 0.4, -1.45, 21, 26, { seed: 9, long: 0.27 });
+    // 左右を そっくりに しない: 高さ・ふくらみの 大きさ・はの むきを 1つずつ かえ、まんなかの 1まいは よこを むく（そこから 花の くきが 下まで 見える。かくすと 花が 宙に ういて 見えた）
+    leafOf([[4, 12], [23, 10], [43, 2], [59, -13]], 14.6, 0.4, -0.7, 29, 28, { seed: 5, near: 0.95, far: 0.9, long: 0.215, sheen: [0.6, 0.22, 0.8, 1] });
+    leafOf([[-3, 12], [-21, 13], [-39, 9.4], [-58, -0.6]], 12.6, 0.4, 3.36, 26, 23, { seed: 6, long: 0.19, near: 0.8, sheen: [0.42, 0.36, 0.95, 0.7] });
+    leafOf([[3, 12], [15, 3], [27, -9], [36, -24]], 13.4, 0.47, -1.1, 28, 30, { seed: 7, long: 0.25, sheen: [0.36, 0.3, 0.95, 1.15] });
+    leafOf([[-2, 12], [-14, 2], [-25, -11], [-32, -27]], 14.2, 0.45, -1.95, 28, 28, { seed: 8, long: 0.26, far: 0.86, sheen: [0.66, 0.14, 0.7, 0.85] });
+    leafOf([[0, 14], [-1.6, 3], [-3.6, -8], [-7, -22]], 12.4, 0.4, -1.8, 23, 19, { seed: 9, long: 0.25, near: 0.92, far: 0.3, curl: 0.09, sheen: [0.5, 0.2, 0.8, 0.8] });
     // しんの 手前の うすい さや: えの つけねを だいて かくす（はしが 見えると、くだを つないだ ように 見える）
     const sheath = [[-9, 12.6], [-5.5, 11], [-3, 12.2], [0.6, 10.2], [4, 12.2], [6.5, 10.8], [10, 12.4], [8.4, 15.4], [0.4, 17.2], [-7.6, 15.6]];
     shape(ctx, sheath, lgrad(ctx, -6, 9, 5, 18, ['#b4d47e', '#8fb85e', '#6b9646']), '#466f30', 0.42);
@@ -1299,11 +1362,11 @@ export const SPECIES = { mothOrchid, fourOClock, aloe, titanArum, waterHyacinth 
 // 見分けポイントの 印の 場所（文字の marks と 同じ 数・同じ じゅん。null = 2まいめの 絵だけで 見える しるし）。
 // よこから 引く 線が 花や みを かくさない ように、それぞれの ところの 外がわの はしに 置く
 export const MARK_POINTS = {
-  mothOrchid: [[-77, -17], [-34.5, 10], [72, -51], [63, 44]],
+  mothOrchid: [[-77, -17], [-34.5, 10], [69, -53], [63, 44]],
   fourOClock: [[-76, -50], [69, 8], [-40, 49], null],
   aloe: [[66, 31], [-36, -3.5], [-21, -62], [34.5, -41]],
   titanArum: [[9, -45], [-36, 11], [41, 1], null],
-  waterHyacinth: [[-37, 11.5], [21, -83], [19, 40], [80, -28]],
+  waterHyacinth: [[-37, 11.5], [19.3, -86.8], [19, 40], [80, -28]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 
@@ -1389,13 +1452,13 @@ fourOClock.alt = {
       miraHalf(ctx, B[0] - 1, B[1] + 0.4, -0.42, 16.4, 3);
       // こぼれた こな: 黒い からと うけざらの みどりの 上に のせる（白い カードの 上では 白い こなが 見えない）
       const at = (pts) => place(pts, ...B, -0.42, 16.4);
-      // 切り口の ふちから 下へ ほろほろ こぼれる つぶ。ふちの ちかくに 多く、下ほど 少ない（ひとつづきの 形に すると、とけた ロウに 見えた）
-      const grains = (n, k, size) => Array.from({ length: n }, () => { const t = 0.2 + q() * 0.62, d = q() ** k; return [...at([[t * NUT_L, nutHalf(t) * 0.9 + d * 0.86]])[0], size * (0.45 + q() * 0.8) * (1 - d * 0.35)]; });
-      const lumps = grains(34, 1.5, 0.95);
+      // 切り口の 白い ところから、くろい ふちを こえて 1か所で 下へ ほろほろ こぼれる つぶ。ふちの ちかくに 多く、下ほど 少ない（ひとつづきの 形に すると、とけた ロウに 見えた）
+      const grains = (n, k, size) => Array.from({ length: n }, () => { const d = q() ** k, t = 0.5 + (q() + q() - 1) * (0.34 - 0.1 * d); return [...at([[t * NUT_L, nutHalf(t) * 0.84 + d * 0.74]])[0], size * (0.45 + q() * 0.8) * (1 - d * 0.35)]; });
+      const lumps = grains(40, 2.6, 0.8);
       const chips = lumps.map(([a, b, r]) => { const n = 5 + Math.floor(q() * 3), s0 = q() * 6; return Array.from({ length: n }, (_, i) => { const e = s0 + (i / n) * TAU, k = r * (0.7 + q() * 0.7); return [a + Math.cos(e) * k, b + Math.sin(e) * k * 0.8]; }); });
       polys(ctx, chips.map((l) => l.map(([a, b]) => [a + 0.2, b + 0.35])), 'rgba(40,40,30,0.4)');
       polys(ctx, chips, '#fbf7ec');
-      dotsOf(ctx, grains(150, 1.4, 0.42), '#fffdf6');
+      dotsOf(ctx, grains(230, 2.2, 0.4), '#fffdf6');
     });
     ctx.beginPath();
     ctx.arc(sx, sy, sr, 0, TAU);
@@ -1404,7 +1467,7 @@ fourOClock.alt = {
     ctx.stroke();
     shape(ctx, lens, null, ring, 1.3);
   },
-  marks: [[0, -80, -38], [1, 22, -20], [3, 74, 8]],
+  marks: [[0, -80, -38], [1, 22, -20], [3, 66, 8]],
 };
 
 // ショクダイオオコンニャクの は（花の ない とき）: じめんから 1本の ふとい えが 立ち、てっぺんで 3つに わかれて ひろがる。これで 1まいの は。
@@ -1434,19 +1497,21 @@ function titanLeaflet(ctx, u, v, ang, L, w, bend, tone) {
 }
 // 土の 線（うすい 帯。上と 下を 分ける ためだけ）
 function soilLine(ctx, x0, x1, y) {
-  const n = 16, up = [], dn = [];
+  const n = 22, up = [], dn = [];
   for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, h = Math.sin(PI * t) ** 0.4; up.push([x, y - 0.6 + Math.sin(i * 1.7) * 0.6 - 0.8 * h]); dn.push([x, y + 0.4 + Math.sin(i * 2.3 + 1) * 0.6 + 1.8 * h]); }
-  shape(ctx, [...up, ...dn.reverse()], 'rgba(164,126,86,0.62)');
+  shape(ctx, [...up, ...dn.reverse()], 'rgba(150,120,90,0.5)');
 }
 // 土の 下の 大きな いも（コンニャクいも）: ひらたい まるで、うえの くぼみから めが 出て、ねは めの まわりから よこへ のびる。
 // えが 1つの いもから 出て いる ところを 見せると、木では なく「いもから 出た 1まいの は」と わかる
 function titanCorm(ctx, x, y, w, h) {
   const q = seeded(88);
-  const roots = [[-1, 30, 13], [-1, 33, 4], [1, 31, 11], [1, 34, 3], [-1, 24, 20], [1, 25, 19]].map(([s, l, d]) => {
-    const x0 = x + s * (4 + q() * 4);
-    return [[x0, y - h * 0.84], [x0 + s * l * 0.4, y - h * 1.04 + d * 0.06], [x0 + s * l * 0.74, y - h * 0.86 + d * 0.5], [x0 + s * l * (0.98 + q() * 0.1), y - h * 0.8 + d]];
-  });
-  for (const r of roots) stalk(ctx, r, [2.6, 2.2, 1.5, 0.6], ['#efe2c8', '#c9b28c'], '#8d7450', 0.36, 18);
+  // ねは いもの 上の かたから 1本ずつ べつの ところで 出て、よこから 下へ まがって たれる（長さは ばらばら）
+  // 左右を そっくりに しない・ふとい 弓なりに しない（クモや カニの あしに 見えた）。ほそく、くねらせて、うしろの ものから
+  for (const [a, l, d0, wav, wd] of [[-2.02, 26, 0.3, 0.5, 1.5], [-1.2, 21, 0.5, -0.6, 1.4], [-2.3, 33, 0.16, -0.5, 1.9], [-0.94, 34, 0.3, 0.55, 1.9], [-2.5, 19, 0.6, 0.6, 1.5], [-0.72, 24, 0.12, -0.5, 1.6], [-2.72, 27, 0.42, -0.4, 1.7], [-0.46, 17, 0.7, 0.5, 1.4], [-2.95, 14, 0.8, 0.5, 1.3], [-0.2, 23, 0.55, -0.55, 1.6]]) {
+    const c = Math.cos(a), sg = Math.sign(c), pts = [[x + c * w * 0.9, y + Math.sin(a) * h * 0.86]], ph = q() * 6;
+    for (let i = 0, d = d0; i < 8; i++) { d += 0.1 + Math.cos(i * 1.3 + ph) * wav * 0.5; const [px, py] = pts[i]; pts.push([px + (sg * Math.cos(d) * l) / 8, py + (Math.sin(d) * l) / 8]); }
+    stalk(ctx, pts, [wd, wd * 0.86, wd * 0.62, 0.3], ['#efe2c8', '#c9b28c'], '#8d7450', 0.3, 18);
+  }
   const out = Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * TAU, c = Math.cos(a), k = Math.sin(a); const m = 1 + (q() - 0.5) * 0.035; return [x + c * w * m, y + (k < 0 ? k * h * (1 - 0.12 * Math.exp(-((c / 0.3) ** 2))) : k * h * 0.96) * m]; });
   shape(ctx, out, rgrad(ctx, x - w * 0.36, y - h * 0.5, w * 1.35, ['#cfa980', '#b28a62', '#8d6846', '#6a4c34']), '#4e3726', 0.55);
   within(ctx, out, () => {
@@ -1456,6 +1521,7 @@ function titanCorm(ctx, x, y, w, h) {
     dotsOf(ctx, Array.from({ length: 40 }, () => { const a = q() * TAU, k = Math.sqrt(q()) * 0.9; return [x + Math.cos(a) * w * k, y + Math.sin(a) * h * k, 0.2 + q() * 0.35]; }), 'rgba(240,216,180,0.4)');
     shape(ctx, out, rgrad(ctx, x - w * 0.25, y - h * 0.45, w * 1.25, ['rgba(60,36,20,0)', 'rgba(60,36,20,0)', 'rgba(60,36,20,0.22)', 'rgba(210,180,150,0.18)']));
   });
+  return out;
 }
 titanArum.alt = {
   box: [-83, -92, 85, 101],
@@ -1493,11 +1559,24 @@ titanArum.alt = {
     frond(PI - 0.2, 0.5, 0.72, 0.37, T.far);
     // えは おくの はより 手前、左右の はより うしろ。てっぺんで うでと おなじ 太さに なり、そのまま 3本に つづく
     const pole = () => titanStalk(ctx, [[0.6, 68], [-2.4, 40], [-2.6, 10], [0, -18], titanTop(0, 0)], [14, 12.4, 10.6, 8.6, 5.4], 9, 58, '#34502a', 1.35);
-    titanSheaths(ctx, 0, G + 2, 0.98, false);
+    // 土の 線は いちばん うしろ。いもは 土の 中、えと さやの はは いもの てっぺんから 出て 線を つきぬける
+    // （線を 手前に かさねると、くきに テープを まいた ように 見え、いもは べつに おいた ジャガイモに 見えた）
+    soilLine(ctx, -62, 63, G + 0.4);
+    // おくの さやは いもより 先に 描く: つけねが いもの かたの うしろへ かくれる（手前で 切ると、いもとの あいだに 白い すきまが 見えた）
+    titanSheaths(ctx, 0, G + 3, 0.98, false);
+    const corm = titanCorm(ctx, 0, G + 20, 29, 18);
+    const seat = Array.from({ length: 13 }, (_, i) => { const t = -1 + i / 6; return [t * 13.4, G + 3.4 + 4.6 * Math.sqrt(1 - t * t)]; }); // さやの つけねが いもに つく 線
+    within(ctx, corm, () => shape(ctx, ell(0, G + 6.4, 17, 5.6, 20), rgrad(ctx, 0, G + 6.4, 17, ['rgba(58,36,22,0.7)', 'rgba(58,36,22,0.34)', 'rgba(58,36,22,0)'])));
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-40, -45);
+    for (const p of [[-40, G + 3], ...seat, [40, G + 3], [40, -45]]) ctx.lineTo(p[0], p[1]);
+    ctx.clip();
     pole();
-    titanSheaths(ctx, 0, G + 2, 0.98, true);
-    titanCorm(ctx, 0, G + 20, 29, 18); // いもは あとから 描いて、えと さやの つけねを めの くぼみに かくす
-    soilLine(ctx, -42, 43, G + 0.5);
+    titanSheaths(ctx, 0, G + 3, 0.98, true);
+    ctx.restore();
+    curves(ctx, [seat.slice(1, 12)], '#4e3726', 0.55);
+    curves(ctx, [seat.slice(1, 12).map(([a, b]) => [a * 1.16, b + 1.7])], 'rgba(78,52,32,0.4)', 0.4); // つけねを かこむ わ
     frond(-1.22, 0.54, 0.74, 0.385, T.near);
     frond(1.0, 0.48, 0.72, 0.375, T.mid);
     // うすい みどりの えだを はの 上に: まんなかから 3本 → それぞれ 2本。先に ふちを ぜんぶ 引いて、つなぎめに 線を 出さない
