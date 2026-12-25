@@ -260,7 +260,7 @@ function pinkLeaf(ctx, x, y, sg, len, droop, far = false) {
   return blade(ctx, pts, [3.4, 4, 3.4, 2.2, 0.6], far ? ['#84a898', '#6c9484'] : ['#b4d0c2', '#8cb4a2', '#74a090'], '#44705e', 'rgba(240,250,244,0.55)', 22);
 }
 const carnation = {
-  group: 'pink', level: 1, similar: ['roseFlower', 'wildThistle'],
+  group: 'pink', level: 1, similar: ['roseFlower', 'wildThistle', 'cockscomb'],
   box: [-36, -67, 33, 57],
   draw(ctx) {
     const G = 52;

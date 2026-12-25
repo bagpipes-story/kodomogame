@@ -1105,7 +1105,7 @@ function cactusBloom(ctx, x, y, { R, H, face, side, open = 1, seed }) {
 }
 
 const barrelCactus = {
-  group: 'cactus', level: 1, similar: ['chestnut', 'pineapple', 'dragonFruit', 'aloe'],
+  group: 'cactus', level: 1, similar: ['chestnut', 'pineapple', 'dragonFruit', 'aloe', 'marimo'],
   box: [-56, -53, 56, 54],
   draw(ctx) {
     const { n, cx, cy, R } = CAC;

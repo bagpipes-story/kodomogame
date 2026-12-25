@@ -292,7 +292,7 @@ function sugina(ctx, x0, y0, H, ang, seed) {
 }
 
 const horsetail = {
-  group: 'horsetail', level: 1, similar: ['foxtail', 'royalFern', 'cattail'],
+  group: 'horsetail', level: 1, similar: ['foxtail', 'royalFern', 'cattail', 'asparagusSpear'],
   box: [-47, -55, 59, 55],
   draw(ctx) {
     const G = 40;
@@ -429,7 +429,7 @@ function veronica(ctx, x, y, r, rot) {
 }
 
 const speedwell = {
-  group: 'plantain', level: 3, similar: ['pansy', 'shepherdsPurse'],
+  group: 'plantain', level: 3, similar: ['pansy', 'shepherdsPurse', 'nemophila'],
   box: [-65, -35, 64, 41],
   draw(ctx) {
     const G = 27;

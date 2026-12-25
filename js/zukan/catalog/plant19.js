@@ -501,7 +501,7 @@ function figBud(ctx, x, y) {
 }
 
 const figTree = {
-  group: 'mulberry', level: 2, similar: ['grapeVine', 'fatsia', 'eggplant'],
+  group: 'mulberry', level: 2, similar: ['grapeVine', 'fatsia', 'eggplant', 'papaya', 'avocado'],
   box: [-92, -82, 88, 88],
   draw(ctx) {
     const lf = (node, base, ang, R, kind, tone, seed, o = {}) => {

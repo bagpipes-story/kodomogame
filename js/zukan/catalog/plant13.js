@@ -289,7 +289,7 @@ function bananaPetiole(ctx) {
 }
 
 const bananaPlant = {
-  group: 'banana', level: 1, similar: ['pineapple', 'corn', 'coconutPalm'],
+  group: 'banana', level: 1, similar: ['pineapple', 'corn', 'coconutPalm', 'strelitzia'],
   box: [-91, -94, 44, 85],
   draw(ctx) {
     const q = seeded(1303);
@@ -997,7 +997,7 @@ function onionRoots(ctx, cx, y, w, len, n, seed) {
 }
 
 const onion = {
-  group: 'onion', level: 1, similar: ['hyacinth', 'radish'],
+  group: 'onion', level: 1, similar: ['hyacinth', 'radish', 'turnip'],
   box: [-57, -87, 57, 66],
   draw(ctx) {
     const q = seeded(1701);

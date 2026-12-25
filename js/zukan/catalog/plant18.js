@@ -470,7 +470,7 @@ function taroTuber(ctx, cx, cy, a, b, ang, seed, { rings = 6, bud = 1, neck = 0,
 const TARO_STALK = [[214, 230, 172], [152, 190, 112], [92, 138, 74]];
 
 const taro = {
-  group: 'cropArum', level: 2, similar: ['sweetPotato', 'potato', 'lotus'],
+  group: 'cropArum', level: 2, similar: ['sweetPotato', 'potato', 'lotus', 'burdock'],
   box: [-67, -83, 67, 72],
   draw(ctx) {
     const G = 20;

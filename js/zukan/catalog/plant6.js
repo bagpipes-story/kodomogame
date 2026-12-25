@@ -266,7 +266,7 @@ function tendril(p, a, len, dir, turns = 1.6, r0 = 3) {
 }
 
 const vetch = {
-  group: 'fieldLegume', level: 3, similar: ['milkVetch', 'sensitivePlant', 'edamame'],
+  group: 'fieldLegume', level: 3, similar: ['milkVetch', 'sensitivePlant', 'edamame', 'broadBean', 'sweetPea'],
   box: [-55, -66, 45, 52],
   draw(ctx) {
     const G = 45;

@@ -695,7 +695,7 @@ function chestnutNut(ctx, x, y, ang, w, h) {
 }
 
 const chestnut = {
-  group: 'beech', level: 2, similar: ['kunugi', 'konara'],
+  group: 'beech', level: 2, similar: ['kunugi', 'konara', 'walnut'],
   box: [-78, -65, 80, 74],
   draw(ctx) {
     const q = seeded(64);

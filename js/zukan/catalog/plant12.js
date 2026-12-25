@@ -303,7 +303,7 @@ const APPLE_LEAF = { teeth: 27, depth: 0.075, pos: 0.47, fat: 0.78, slim: 1.02, 
 const appleTone = [['#86b45a', '#5a9142', '#3c7033'], ['#6f9f4e', '#4a7f3b', '#33622e'], ['#a3bd64', '#739a48', '#4f7c3a'], ['#cfdab2', '#b0c390', '#8fa974']];
 
 const appleTree = {
-  group: 'rose', level: 1, similar: ['peachTree', 'persimmon', 'tomato', 'pomegranate'],
+  group: 'rose', level: 1, similar: ['peachTree', 'persimmon', 'tomato', 'pomegranate', 'mango'],
   box: [-96, -89, 100, 50],
   draw(ctx) {
     const bark = { fill: ['#a3937f', '#5c4c40'], edge: '#2e241c' };
@@ -718,7 +718,7 @@ function peeledMikan(ctx, x, y) {
 }
 
 const mandarin = {
-  group: 'citrus', level: 1, similar: ['persimmon', 'appleTree', 'kiwifruit'],
+  group: 'citrus', level: 1, similar: ['persimmon', 'appleTree', 'kiwifruit', 'loquat'],
   box: [-95, -82, 103, 55],
   draw(ctx) {
     const green = ['#a9c26a', '#5f8238'];
@@ -883,7 +883,7 @@ const PEACH_THICK = [8, 7.4, 6.2, 6.4, 5, 5, 4, 3, 1.8];
 const PEACH_BOX = [-94, -77, 103, 59];
 
 const peachTree = {
-  group: 'rose', level: 1, similar: ['appleTree', 'ume', 'cherry'],
+  group: 'rose', level: 1, similar: ['appleTree', 'ume', 'cherry', 'mango', 'loquat'],
   box: PEACH_BOX,
   draw(ctx) {
     const lf = (spine, w, tone, seed, o) => {

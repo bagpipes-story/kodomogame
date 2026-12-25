@@ -319,7 +319,7 @@ function budScales(ctx, x, y, list, dark) {
 }
 
 const sweetCherry = {
-  group: 'rose', level: 1, similar: ['tomato', 'appleTree'],
+  group: 'rose', level: 1, similar: ['tomato', 'appleTree', 'coffeeTree'],
   box: [-101, -86, 102, 67],
   draw(ctx) {
     // かわは サクラと 同じ 赤ちゃいろで、よこむきの すじ（皮目）が ある
@@ -776,7 +776,7 @@ function cacaoTwig(ctx, pts, w, list, seed) {
 }
 
 const cacao = {
-  group: 'wonderMallow', level: 2, similar: ['bitterMelon', 'pumpkin', 'akebiVine'],
+  group: 'wonderMallow', level: 2, similar: ['bitterMelon', 'pumpkin', 'akebiVine', 'papaya'],
   box: [-96, -104, 90, 92],
   draw(ctx) {
     // 上の は（みより 長く ほそく、先は 長く とがって たれる）。左右 おなじ 高さに 2まいずつ 出すと、ヤシの 木や うでを 広げた 人に 見えた
@@ -1083,7 +1083,7 @@ function baoTufts(ctx, list, tones, q) {
 }
 
 const baobab = {
-  group: 'wonderMallow', level: 2, similar: ['cacao', 'bananaPlant', 'coconutPalm'],
+  group: 'wonderMallow', level: 2, similar: ['cacao', 'bananaPlant', 'coconutPalm', 'weepingWillow', 'mangrove'],
   box: [-58, -83, 61, 79],
   draw(ctx) {
     const q = seeded(77);

@@ -1310,7 +1310,7 @@ function featherRoots(ctx, x, y, n, depth, spread, seed) {
   }
 }
 const waterHyacinth = {
-  group: 'pickerelweed', level: 2, similar: ['hyacinth', 'lotus', 'japaneseIris'],
+  group: 'pickerelweed', level: 2, similar: ['hyacinth', 'lotus', 'japaneseIris', 'giantWaterLily'],
   box: [-85, -98, 84, 66],
   draw(ctx) {
     const W = 8; // 水の 面

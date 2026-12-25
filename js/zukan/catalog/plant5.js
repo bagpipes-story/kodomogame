@@ -310,7 +310,7 @@ function cornLeaf(ctx, pts, w, far) {
 }
 
 const corn = {
-  group: 'cropGrass', level: 2, similar: ['rice'],
+  group: 'cropGrass', level: 2, similar: ['rice', 'sugarcane'],
   box: [-58, -74, 58, 66],
   draw(ctx) {
     const G = 60;

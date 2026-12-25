@@ -669,7 +669,7 @@ function carrotLeaf(ctx, spine, size, seed, far) {
 }
 
 const carrot = {
-  group: 'carrot', level: 1, similar: ['radish', 'onion'],
+  group: 'carrot', level: 1, similar: ['radish', 'onion', 'burdock'],
   box: [-44, -66, 44, 66],
   draw(ctx) {
     const q = seeded(991);
@@ -770,7 +770,7 @@ function radishLeaf(ctx, spine, W, seed, far) {
 }
 
 const radish = {
-  group: 'cropMustard', level: 2, similar: ['carrot', 'onion', 'shepherdsPurse'],
+  group: 'cropMustard', level: 2, similar: ['carrot', 'onion', 'shepherdsPurse', 'turnip'],
   box: [-48, -66, 48, 66],
   draw(ctx) {
     const q = seeded(1001);
@@ -851,7 +851,7 @@ function lotusRoot(ctx, a, b, w) {
 }
 
 const lotus = {
-  group: 'lotus', level: 2, similar: ['tulip', 'taro', 'waterHyacinth'],
+  group: 'lotus', level: 2, similar: ['tulip', 'taro', 'waterHyacinth', 'giantWaterLily'],
   box: [-64, -68, 64, 62],
   draw(ctx) {
     const WY = 10; // 水面

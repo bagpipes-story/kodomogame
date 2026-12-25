@@ -449,7 +449,7 @@ const CABBAGE_CUPS = [
 ];
 
 const cabbage = {
-  group: 'cropMustard', level: 1, similar: ['butterburBud', 'broccoli'],
+  group: 'cropMustard', level: 1, similar: ['butterburBud', 'broccoli', 'marimo'],
   box: [-75, -45, 72, 47],
   draw(ctx) {
     soilShadow(ctx, -46, 50, 34, 7);
@@ -1079,7 +1079,7 @@ function okraBud(ctx, x, y, ang, s) {
 }
 
 const okra = {
-  group: 'cropMallow', level: 1, similar: ['cucumber', 'hibiscus', 'bellPepper', 'chiliPepper'],
+  group: 'cropMallow', level: 1, similar: ['cucumber', 'hibiscus', 'bellPepper', 'chiliPepper', 'broadBean'],
   box: [-79, -82, 79, 70],
   draw(ctx) {
     soilShadow(ctx, -22, 24, 61.6, 3);
@@ -1355,7 +1355,7 @@ function beanBranch(ctx, tone) {
 const BEAN_DRY_STEM = [[214, 186, 134], [184, 148, 96], [138, 106, 62], [92, 68, 38]];
 
 const edamame = {
-  group: 'cropLegume', level: 1, similar: ['peanut', 'vetch'],
+  group: 'cropLegume', level: 1, similar: ['peanut', 'vetch', 'broadBean'],
   box: [-74, -85, 77, 66],
   draw(ctx) {
     soilShadow(ctx, -24, 26, 61.6, 3);

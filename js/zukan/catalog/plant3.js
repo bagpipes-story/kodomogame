@@ -147,7 +147,7 @@ function gloryLeaf(ctx, from, at, ang, len, flip = 1, far = false) {
   });
 }
 const morningGlory = {
-  group: 'gardenBindweed', level: 1, similar: ['sweetPotato', 'balloonFlower', 'fourOClock'],
+  group: 'gardenBindweed', level: 1, similar: ['sweetPotato', 'balloonFlower', 'fourOClock', 'nemophila', 'gentian'],
   box: [-48, -72, 48, 60],
   draw(ctx) {
     const G = 56;
@@ -500,7 +500,7 @@ function pansyFlower(ctx, x, y, r, rot, sq, tilt, seed) {
   disc(ctx, ex, ey, r * 0.085, '#f29a12', '#8a4a06', 0.35);
 }
 const pansy = {
-  group: 'violet', level: 2, similar: ['speedwell'],
+  group: 'violet', level: 2, similar: ['speedwell', 'nemophila'],
   box: [-45, -36, 45, 50],
   draw(ctx) {
     const G = 37;

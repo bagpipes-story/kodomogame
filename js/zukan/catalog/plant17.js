@@ -828,7 +828,7 @@ const KIK_BUD = {
   green: { tone: ['#d2e6a8', '#a6c87c', '#74a054'], seam: 'rgba(64,104,50,1)' },
 };
 const balloonFlower = {
-  group: 'bellflower', level: 2, similar: ['morningGlory', 'japaneseIris'],
+  group: 'bellflower', level: 2, similar: ['morningGlory', 'japaneseIris', 'gentian'],
   box: [-62, -76, 74, 60],
   draw(ctx) {
     const G = 54;

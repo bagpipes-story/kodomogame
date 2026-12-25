@@ -254,7 +254,7 @@ function fujiRaceme(ctx, axis, seed, big) {
 }
 
 const wisteria = {
-  group: 'treeLegume', level: 2, similar: ['milkVetch', 'grapeVine'],
+  group: 'treeLegume', level: 2, similar: ['milkVetch', 'grapeVine', 'weepingWillow', 'sweetPea'],
   box: [-66, -68, 74, 69],
   draw(ctx) {
     const bark = ['#9a8a74', '#5e4e40'];
@@ -303,7 +303,7 @@ function flowerCluster(q, x, y, n, R, r0, r1) {
 }
 
 const osmanthus = {
-  group: 'olive', level: 3, similar: ['holly'],
+  group: 'olive', level: 3, similar: ['holly', 'coffeeTree'],
   box: [-98, -66, 81, 63],
   draw(ctx) {
     const q = seeded(77);
@@ -486,7 +486,7 @@ const cedar = {
 // タケノコ: ふとい 円すい。こげちゃいろの かわ（毛が はえ、くろい はんてん）が たがいちがいに かさなり、かわの 先に 小さな みどりの は。
 // たけ: みどりの みきに ふしが あり、ふしの 下に 白っぽい わ。ふしから 出る ほそい えだに ささの は
 const bambooShoot = {
-  group: 'bamboo', level: 1, similar: ['butterburBud', 'corn', 'horsetail'],
+  group: 'bamboo', level: 1, similar: ['butterburBud', 'corn', 'horsetail', 'asparagusSpear', 'sugarcane'],
   box: [-67, -67, 92, 57],
   draw(ctx) {
     const q = seeded(15);
@@ -611,7 +611,7 @@ function kakiLeaf(ctx, x, y, ang, len, w, flip, tone) {
 }
 
 const persimmon = {
-  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree', 'lemon', 'pomegranate', 'crowGourd'],
+  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree', 'lemon', 'pomegranate', 'crowGourd', 'loquat'],
   box: [-95, -80, 84, 42],
   draw(ctx) {
     const bark = ['#8a7a6a', '#54463a'];
@@ -671,7 +671,7 @@ function hollyLeaf(ctx, x, y, ang, len, w, flip, seed) {
 }
 
 const holly = {
-  group: 'olive', level: 3, similar: ['osmanthus'],
+  group: 'olive', level: 3, similar: ['osmanthus', 'coffeeTree'],
   box: [-91, -54, 81, 61],
   draw(ctx) {
     const q = seeded(203);

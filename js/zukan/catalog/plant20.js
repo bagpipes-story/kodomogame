@@ -336,7 +336,7 @@ function palmNut(ctx, x, y, r, ang, seed) {
 }
 
 const coconutPalm = {
-  group: 'palm', level: 1, similar: ['bananaPlant', 'baobab'],
+  group: 'palm', level: 1, similar: ['bananaPlant', 'baobab', 'papaya'],
   box: [-50, -78, 69, 80],
   draw(ctx) {
     const q = seeded(20);
