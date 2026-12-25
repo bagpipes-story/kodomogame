@@ -1,6 +1,6 @@
 // catalog/bird.js — とりの ずかん画（v0.22.0。別冊05 §3）。48種＝バランスゲームと 同じ ID（ずかんの 記録を 消さない ため）。
 // むずかしい・おとなの なまえあてと その ずかんで 使う。かんたん・ふつうは いままでの つみきの 絵。
-// この ファイルは なかま（GROUPS）・タブ（ORDERS）と、とりを 描く 共通の 部品。絵は bird2.js〜bird6.js（はじめの 48種）と bird7.js〜bird10.js（v0.22.2 で 足した 32種）と bird11.js・bird12.js（v0.35.0 で 足した 干潟の 鳥 など 20種）と bird13.js・bird14.js（v0.36.0 で 足した 干潟と その まわりの 鳥 20種）と bird15.js・bird16.js（v0.37.0 で 足した 日本で 見られる 鳥 20種）。
+// この ファイルは なかま（GROUPS）・タブ（ORDERS）と、とりを 描く 共通の 部品。絵は bird2.js〜bird6.js（はじめの 48種）と bird7.js〜bird10.js（v0.22.2 で 足した 32種）と bird11.js・bird12.js（v0.35.0 で 足した 干潟の 鳥 など 20種）と bird13.js・bird14.js（v0.36.0 で 足した 干潟と その まわりの 鳥 20種）と bird15.js・bird16.js（v0.37.0 で 足した 日本で 見られる 鳥 20種）と bird17.js〜bird20.js（v0.48.0 で 足した 世界の 人気の 鳥 20種）。
 // きまり（むし・うみ・どうぶつと 同じ）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイントを 先に 決めて その とおりに 描く
 // - 真横から（左むき）。えだに とまる・地面や 浅い 水に 立つ・水に うかぶ など、その とりの ふだんの すがた
@@ -26,19 +26,21 @@ export const GROUPS = [
   'osprey', 'hawk', 'falcon', 'secretarybird', 'owl',
   'pigeon', 'cuckoo', 'parrot', 'toucan',
   'kiwi', 'cassowary', 'emu',
+  // v0.48.0
+  'waxbill', 'hummingbird', 'trogon', 'hornbill', 'hoopoe', 'booby', 'frigatebird', 'condor', 'barnOwl', 'cockatoo', 'kakapo',
 ];
 // v0.22.2: 80種に ふやし、タブを 2つ 足した（ペンギン・アホウドリ／ハト・インコ・オオハシ）
 export const ORDERS = [
-  { key: 'songbird', groups: ['sparrow', 'crow', 'whiteEye', 'tit', 'longTailedTit', 'starling', 'wagtail', 'flycatcher', 'swallow', 'warbler', 'reedWarbler', 'bulbul', 'shrike', 'paradise', 'lark', 'thrush', 'bunting', 'finch', 'monarch'] },
-  { key: 'kingfisher', groups: ['kingfisher', 'roller', 'woodpecker'] },
+  { key: 'songbird', groups: ['sparrow', 'crow', 'whiteEye', 'tit', 'longTailedTit', 'starling', 'wagtail', 'flycatcher', 'swallow', 'warbler', 'reedWarbler', 'bulbul', 'shrike', 'paradise', 'lark', 'thrush', 'bunting', 'finch', 'waxbill', 'monarch'] },
+  { key: 'kingfisher', groups: ['kingfisher', 'roller', 'woodpecker', 'hummingbird', 'trogon', 'hornbill', 'hoopoe'] },
   { key: 'waterfowl', groups: ['duck', 'grebe'] },
   { key: 'shore', groups: ['gull', 'plover', 'oystercatcher', 'stilt', 'snipe', 'auk'] },
-  { key: 'seabird', groups: ['penguin', 'albatross'] },
+  { key: 'seabird', groups: ['penguin', 'albatross', 'booby', 'frigatebird'] },
   { key: 'heron', groups: ['heron', 'ibis', 'stork', 'shoebill', 'pelican', 'cormorant'] },
   { key: 'crane', groups: ['crane', 'rail', 'flamingo'] },
   { key: 'pheasant', groups: ['pheasant'] },
-  { key: 'raptor', groups: ['osprey', 'hawk', 'falcon', 'secretarybird', 'owl'] },
-  { key: 'parrot', groups: ['pigeon', 'cuckoo', 'parrot', 'toucan'] },
+  { key: 'raptor', groups: ['osprey', 'hawk', 'condor', 'falcon', 'secretarybird', 'owl', 'barnOwl'] },
+  { key: 'parrot', groups: ['pigeon', 'cuckoo', 'parrot', 'cockatoo', 'kakapo', 'toucan'] },
   { key: 'ratite', groups: ['kiwi', 'cassowary', 'emu'] },
 ];
 
