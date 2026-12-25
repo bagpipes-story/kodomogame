@@ -302,7 +302,7 @@ function budScales(ctx, x, y, list, dark) {
 }
 
 const sweetCherry = {
-  group: 'rose', level: 1, similar: ['tomato', 'appleTree', 'cherry'],
+  group: 'rose', level: 1, similar: ['tomato', 'appleTree'],
   box: [-101, -86, 102, 67],
   draw(ctx) {
     // かわは サクラと 同じ 赤ちゃいろで、よこむきの すじ（皮目）が ある
