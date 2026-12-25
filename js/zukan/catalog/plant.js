@@ -6,10 +6,11 @@
 // v0.43.0 で 足した 20種は plant10.js（ふしぎな しょくぶつ）、plant11.js（のはら・かだん・にわ）、plant12.js（くだもの）、plant13.js（はたけ・たんぼ）。
 // v0.45.0 で 足した 20種は plant14.js（やさい）、plant15.js（つるの 実と レモン）、plant16.js（木の 実・バオバブ・モウセンゴケ）、plant17.js（花）。
 // v0.46.0 で 足した 20種は plant18.js（はたけ・たんぼ）、plant19.js（木の 実と つるの 実）、plant20.js（木・のはら）、plant21.js（花と ふしぎな しょくぶつ）。
+// v0.47.0 で 足した 20種は plant22.js（やさい）、plant23.js（くだものと クルミ）、plant24.js（木と 水辺の ふしぎな しょくぶつ）、plant25.js（花）。
 // きまり（ほかの なかまと 同じ ＋ しょくぶつ だけの こと）:
 // - かわいさより「その種類だと 見分けられる」こと。見分けポイント（i18n/zukan/plant.js の marks）を 先に 決めて その とおりに 描く
 // - 図鑑の 標本画の ように 描く。くさは ねもとから 花までの 1かぶ（はえて いる すがた）、きは 花・は・実の ついた えだ 1本
-//   （木 ぜんたいの すがたは どの 木も にて しまうので 描かない。木の 形が 名物の バオバブ・ヤシノキ・モミノキと、みきに じかに 実が つく カカオだけは べつ）。背景は 白の まま（空・土の けしきは 描かない。ねもとに うすい かげ だけ）
+//   （木 ぜんたいの すがたは どの 木も にて しまうので 描かない。木の 形が 名物の バオバブ・ヤシノキ・モミノキ・ヤナギ・マングローブ・パパイヤと、みきに じかに 実が つく カカオだけは べつ）。背景は 白の まま（空・土の けしきは 描かない。ねもとに うすい かげ だけ）
 // - 花は 見分けポイントが 見える むきに（タンポポ・ヒマワリ・サクラは 正面〜ななめ、チューリップ・ヒガンバナは 横から）。
 //   花びらの 数・形（先が われる／まるい／とがる）、はの 形（ぎざぎざ・きれこみ・つきかた）、実の 形を 実物どおりに
 // - は・花びら・くきは つけねで かならず つながる（うかせない）。はや 花びらは 1まいずつ 形・大きさ・むきを すこし かえる（はんこの ように ならべない）
@@ -37,13 +38,16 @@ export const GROUPS = [
   // v0.46.0
   'cropArum', 'cropCactus', 'mulberry', 'loosestrife', 'akebia', 'palm', 'aralia', 'osmunda', 'cattail',
   'fieldGourd', 'gardenOrchid', 'soapberry', 'mirabilis', 'wonderArum', 'asphodel', 'pickerelweed',
+  // v0.47.0
+  'cropAsparagus', 'papaya', 'cropAster', 'sumac', 'walnut', 'madder', 'laurel', 'willow', 'gardenLegume',
+  'borage', 'amaranth', 'gentianFamily', 'wonderWaterLily', 'greenAlga', 'stiltMangrove', 'birdOfParadise',
 ];
 export const ORDERS = [
-  { key: 'field', groups: ['fieldAster', 'fieldLegume', 'horsetail', 'mustard', 'plantain', 'fieldAmaryllis', 'fieldGrass', 'fieldViolet', 'dayflower', 'dokudami', 'fieldSage', 'arum', 'osmunda', 'cattail', 'fieldGourd'] },
-  { key: 'garden', groups: ['lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam', 'gardenRose', 'pink', 'asparagus', 'sage', 'mallow', 'gardenNightshade', 'iris', 'primrose', 'spurge', 'bellflower', 'gardenOrchid', 'soapberry', 'mirabilis'] },
-  { key: 'tree', groups: ['rose', 'camellia', 'ginkgo', 'maple', 'pine', 'beech', 'azalea', 'treeLegume', 'olive', 'cypress', 'bamboo', 'persimmon', 'citrus', 'mulberry', 'loosestrife', 'akebia', 'palm', 'aralia'] },
-  { key: 'crop', groups: ['cropRose', 'nightshade', 'cropGrass', 'cropBindweed', 'gourd', 'carrot', 'cropMustard', 'lotus', 'grape', 'banana', 'pineapple', 'cropLegume', 'onion', 'cropMallow', 'actinidia', 'cropArum', 'cropCactus'] },
-  { key: 'wonder', groups: ['droseraceae', 'pitcher', 'rafflesia', 'cactus', 'wonderLegume', 'wonderMallow', 'wonderArum', 'asphodel', 'pickerelweed'] },
+  { key: 'field', groups: ['fieldAster', 'fieldLegume', 'horsetail', 'mustard', 'plantain', 'fieldAmaryllis', 'fieldGrass', 'fieldViolet', 'dayflower', 'dokudami', 'fieldSage', 'arum', 'osmunda', 'cattail', 'fieldGourd', 'gentianFamily'] },
+  { key: 'garden', groups: ['lily', 'gardenBindweed', 'gardenAster', 'violet', 'gardenAmaryllis', 'hydrangea', 'balsam', 'gardenRose', 'pink', 'asparagus', 'sage', 'mallow', 'gardenNightshade', 'iris', 'primrose', 'spurge', 'bellflower', 'gardenOrchid', 'soapberry', 'mirabilis', 'gardenLegume', 'borage', 'amaranth'] },
+  { key: 'tree', groups: ['rose', 'camellia', 'ginkgo', 'maple', 'pine', 'beech', 'azalea', 'treeLegume', 'olive', 'cypress', 'bamboo', 'persimmon', 'citrus', 'mulberry', 'loosestrife', 'akebia', 'palm', 'aralia', 'sumac', 'walnut', 'madder', 'laurel', 'willow'] },
+  { key: 'crop', groups: ['cropRose', 'nightshade', 'cropGrass', 'cropBindweed', 'gourd', 'carrot', 'cropMustard', 'lotus', 'grape', 'banana', 'pineapple', 'cropLegume', 'onion', 'cropMallow', 'actinidia', 'cropArum', 'cropCactus', 'cropAsparagus', 'papaya', 'cropAster'] },
+  { key: 'wonder', groups: ['droseraceae', 'pitcher', 'rafflesia', 'cactus', 'wonderLegume', 'wonderMallow', 'wonderArum', 'asphodel', 'pickerelweed', 'wonderWaterLily', 'greenAlga', 'stiltMangrove', 'birdOfParadise'] },
 ];
 
 export const SPECIES = {};

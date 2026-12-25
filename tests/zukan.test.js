@@ -126,6 +126,10 @@ import * as plantCatalog18 from '../js/zukan/catalog/plant18.js';
 import * as plantCatalog19 from '../js/zukan/catalog/plant19.js';
 import * as plantCatalog20 from '../js/zukan/catalog/plant20.js';
 import * as plantCatalog21 from '../js/zukan/catalog/plant21.js';
+import * as plantCatalog22 from '../js/zukan/catalog/plant22.js';
+import * as plantCatalog23 from '../js/zukan/catalog/plant23.js';
+import * as plantCatalog24 from '../js/zukan/catalog/plant24.js';
+import * as plantCatalog25 from '../js/zukan/catalog/plant25.js';
 import { ZUKAN_TEXT as plantText } from '../js/i18n/zukan/plant.js';
 import { ZUKAN_ONLY_SETS } from '../js/games/guess/game.js';
 
@@ -414,21 +418,21 @@ for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id
   for (const [id, info] of Object.entries(herpText.species)) assert.ok(!others.has(info.name), `herp: ${id}（${info.name}）は ほかの ずかんに いる`);
 }
 
-// しょくぶつ（v0.27.0。v0.27.1 で 60種）: ずかんだけの なかま。plant.js は なかま・タブと 描く 部品、絵は plant2〜plant21.js
+// しょくぶつ（v0.27.0。v0.27.1 で 60種）: ずかんだけの なかま。plant.js は なかま・タブと 描く 部品、絵は plant2〜plant25.js
 assert.ok(hasZukanArt('plant'));
 assert.ok(!BLOCK_SETS.plant, 'しょくぶつは つみきに しない（ずかんだけ）');
 {
   const seen = new Set();
-  for (const [file, cat] of [['plant', plantCatalog1], ['plant2', plantCatalog2], ['plant3', plantCatalog3], ['plant4', plantCatalog4], ['plant5', plantCatalog5], ['plant6', plantCatalog6], ['plant7', plantCatalog7], ['plant8', plantCatalog8], ['plant9', plantCatalog9], ['plant10', plantCatalog10], ['plant11', plantCatalog11], ['plant12', plantCatalog12], ['plant13', plantCatalog13], ['plant14', plantCatalog14], ['plant15', plantCatalog15], ['plant16', plantCatalog16], ['plant17', plantCatalog17], ['plant18', plantCatalog18], ['plant19', plantCatalog19], ['plant20', plantCatalog20], ['plant21', plantCatalog21]]) {
+  for (const [file, cat] of [['plant', plantCatalog1], ['plant2', plantCatalog2], ['plant3', plantCatalog3], ['plant4', plantCatalog4], ['plant5', plantCatalog5], ['plant6', plantCatalog6], ['plant7', plantCatalog7], ['plant8', plantCatalog8], ['plant9', plantCatalog9], ['plant10', plantCatalog10], ['plant11', plantCatalog11], ['plant12', plantCatalog12], ['plant13', plantCatalog13], ['plant14', plantCatalog14], ['plant15', plantCatalog15], ['plant16', plantCatalog16], ['plant17', plantCatalog17], ['plant18', plantCatalog18], ['plant19', plantCatalog19], ['plant20', plantCatalog20], ['plant21', plantCatalog21], ['plant22', plantCatalog22], ['plant23', plantCatalog23], ['plant24', plantCatalog24], ['plant25', plantCatalog25]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const plantCatalog = mergeCatalogs(plantCatalog1, plantCatalog2, plantCatalog3, plantCatalog4, plantCatalog5, plantCatalog6, plantCatalog7, plantCatalog8, plantCatalog9, plantCatalog10, plantCatalog11, plantCatalog12, plantCatalog13, plantCatalog14, plantCatalog15, plantCatalog16, plantCatalog17, plantCatalog18, plantCatalog19, plantCatalog20, plantCatalog21);
+const plantCatalog = mergeCatalogs(plantCatalog1, plantCatalog2, plantCatalog3, plantCatalog4, plantCatalog5, plantCatalog6, plantCatalog7, plantCatalog8, plantCatalog9, plantCatalog10, plantCatalog11, plantCatalog12, plantCatalog13, plantCatalog14, plantCatalog15, plantCatalog16, plantCatalog17, plantCatalog18, plantCatalog19, plantCatalog20, plantCatalog21, plantCatalog22, plantCatalog23, plantCatalog24, plantCatalog25);
 const nPlant = checkSet('plant', plantCatalog, plantText);
-assert.strictEqual(nPlant, 120); // v0.46.0 で 120種（plant18〜plant21 に 20種）。v0.45.0 は 100種
+assert.strictEqual(nPlant, 140); // v0.47.0 で 140種（plant22〜plant25 に 20種）。v0.46.0 は 120種
 for (const id of Object.keys(plantText.species)) assert.ok(plantCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 {
   const levels = Object.values(plantCatalog.SPECIES).map((sp) => sp.level);
