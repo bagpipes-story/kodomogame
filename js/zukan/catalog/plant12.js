@@ -303,7 +303,7 @@ const APPLE_LEAF = { teeth: 27, depth: 0.075, pos: 0.47, fat: 0.78, slim: 1.02, 
 const appleTone = [['#86b45a', '#5a9142', '#3c7033'], ['#6f9f4e', '#4a7f3b', '#33622e'], ['#a3bd64', '#739a48', '#4f7c3a'], ['#cfdab2', '#b0c390', '#8fa974']];
 
 const appleTree = {
-  group: 'rose', level: 1, similar: ['peachTree', 'persimmon', 'tomato'],
+  group: 'rose', level: 1, similar: ['peachTree', 'persimmon', 'tomato', 'pomegranate'],
   box: [-96, -89, 100, 50],
   draw(ctx) {
     const bark = { fill: ['#a3937f', '#5c4c40'], edge: '#2e241c' };
@@ -1239,7 +1239,7 @@ function grapeTendril(ctx, root, legs) {
 let spots = null; // つぶの ならび（いつも 同じ なので、さいしょに 1回だけ 計算する）
 
 const grapeVine = {
-  group: 'grape', level: 1, similar: ['wisteria', 'cucumber', 'blueberry'],
+  group: 'grape', level: 1, similar: ['wisteria', 'cucumber', 'blueberry', 'figTree'],
   box: [-92, -67, 98, 56],
   draw(ctx) {
     const near = ['#a2cb68', '#6fa64a', '#4d843b', '#37682f'];

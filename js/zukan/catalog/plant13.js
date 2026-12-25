@@ -289,7 +289,7 @@ function bananaPetiole(ctx) {
 }
 
 const bananaPlant = {
-  group: 'banana', level: 1, similar: ['pineapple', 'corn'],
+  group: 'banana', level: 1, similar: ['pineapple', 'corn', 'coconutPalm'],
   box: [-91, -94, 44, 85],
   draw(ctx) {
     const q = seeded(1303);
@@ -617,7 +617,7 @@ const SWORD = ['#b6cdb0', '#86a78a', '#5d8068', '#33503f'];
 const SWORD_FAR = ['#8fac90', '#678a70', '#4a6b58', '#2c4738'];
 
 const pineapple = {
-  group: 'pineapple', level: 1, similar: ['bananaPlant', 'corn'],
+  group: 'pineapple', level: 1, similar: ['bananaPlant', 'corn', 'aloe'],
   box: [-81, -62, 81, 56],
   draw(ctx) {
     const q = seeded(1351);

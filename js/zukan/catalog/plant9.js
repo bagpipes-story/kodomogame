@@ -219,7 +219,7 @@ function eggplantFlower(ctx, x, y, r, rot, squash, tilt) {
 }
 
 const eggplant = {
-  group: 'nightshade', level: 1, similar: ['tomato', 'potato'],
+  group: 'nightshade', level: 1, similar: ['tomato', 'potato', 'akebiVine', 'figTree'],
   box: [-56, -66, 60, 62],
   draw(ctx) {
     const G = 56;
@@ -306,7 +306,7 @@ function potatoTuber(ctx, x, y, rx, ry, rot, seed) {
 }
 
 const potato = {
-  group: 'nightshade', level: 2, similar: ['sweetPotato', 'peanut', 'eggplant', 'kiwifruit'],
+  group: 'nightshade', level: 2, similar: ['sweetPotato', 'peanut', 'eggplant', 'kiwifruit', 'taro'],
   box: [-62, -62, 62, 58],
   draw(ctx) {
     const q = seeded(931);
@@ -851,7 +851,7 @@ function lotusRoot(ctx, a, b, w) {
 }
 
 const lotus = {
-  group: 'lotus', level: 2, similar: ['tulip'],
+  group: 'lotus', level: 2, similar: ['tulip', 'taro', 'waterHyacinth'],
   box: [-64, -68, 64, 62],
   draw(ctx) {
     const WY = 10; // 水面

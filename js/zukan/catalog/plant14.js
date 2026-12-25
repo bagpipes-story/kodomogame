@@ -847,7 +847,7 @@ function pepperHalf(ctx, x, y, ang, L, W, seed) {
 }
 
 const bellPepper = {
-  group: 'nightshade', level: 1, similar: ['eggplant', 'cucumber', 'tomato'],
+  group: 'nightshade', level: 1, similar: ['eggplant', 'cucumber', 'tomato', 'chiliPepper'],
   box: [-62, -70, 64, 66],
   draw(ctx) {
     soilShadow(ctx, -26, 58, 60.5, 3.2);
@@ -1079,7 +1079,7 @@ function okraBud(ctx, x, y, ang, s) {
 }
 
 const okra = {
-  group: 'cropMallow', level: 1, similar: ['cucumber', 'hibiscus', 'bellPepper'],
+  group: 'cropMallow', level: 1, similar: ['cucumber', 'hibiscus', 'bellPepper', 'chiliPepper'],
   box: [-79, -82, 79, 70],
   draw(ctx) {
     soilShadow(ctx, -22, 24, 61.6, 3);

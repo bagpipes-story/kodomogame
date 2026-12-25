@@ -1240,7 +1240,7 @@ function hozukiFlower(ctx, x, y, r, lean = 0.28) {
 }
 
 const chineseLantern = {
-  group: 'gardenNightshade', level: 2, similar: ['tomato', 'persimmon'],
+  group: 'gardenNightshade', level: 2, similar: ['tomato', 'persimmon', 'balloonVine'],
   box: [-68, -87, 70, 62],
   draw(ctx) {
     const G = 58;

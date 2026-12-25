@@ -693,7 +693,7 @@ function blot(x, y, r, long, a, q) {
 }
 
 const pitcherPlant = {
-  group: 'pitcher', level: 2, similar: ['venusFlytrap', 'rafflesia', 'calabash'],
+  group: 'pitcher', level: 2, similar: ['venusFlytrap', 'rafflesia', 'calabash', 'balloonVine'],
   box: [-60, -77, 90, 70],
   draw(ctx) {
     const near = ['#8dba58', '#639a42', '#417a36'];
@@ -918,7 +918,7 @@ function rafBud(ctx, x, y, r, seed) {
 }
 
 const rafflesia = {
-  group: 'rafflesia', level: 2, similar: ['hibiscus', 'pitcherPlant'],
+  group: 'rafflesia', level: 2, similar: ['hibiscus', 'pitcherPlant', 'titanArum'],
   box: [-87, -54, 53, 62],
   draw(ctx) {
     const { cx, cy, R } = RAF;
@@ -1105,7 +1105,7 @@ function cactusBloom(ctx, x, y, { R, H, face, side, open = 1, seed }) {
 }
 
 const barrelCactus = {
-  group: 'cactus', level: 1, similar: ['chestnut', 'pineapple'],
+  group: 'cactus', level: 1, similar: ['chestnut', 'pineapple', 'dragonFruit', 'aloe'],
   box: [-56, -53, 56, 54],
   draw(ctx) {
     const { n, cx, cy, R } = CAC;

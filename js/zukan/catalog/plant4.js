@@ -395,7 +395,7 @@ function mapleSeed(ctx, x, y, ang, L) {
 }
 
 const maple = {
-  group: 'maple', level: 1, similar: ['ginkgo'],
+  group: 'maple', level: 1, similar: ['ginkgo', 'fatsia'],
   box: [-80, -64, 76, 62],
   draw(ctx) {
     const red = ['#ee7a36', '#de3a22', '#c0201c', '#a81a1c'];
@@ -458,7 +458,7 @@ function pineCone(ctx, x, y, ang, L, W) {
 }
 
 const blackPine = {
-  group: 'pine', level: 2, similar: ['chestnut'],
+  group: 'pine', level: 2, similar: ['chestnut', 'firTree'],
   box: [-81, -54, 87, 65],
   draw(ctx) {
     const rnd = seeded(58);

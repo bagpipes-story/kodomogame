@@ -409,7 +409,7 @@ const corn = {
 // ほの じくから ほそい えだが 出て、こがねいろの もみ（だ円の つぶ）が たくさん つく。はは ほそながく、きみどり
 
 const rice = {
-  group: 'cropGrass', level: 2, similar: ['pampasGrass', 'foxtail', 'corn'],
+  group: 'cropGrass', level: 2, similar: ['pampasGrass', 'foxtail', 'corn', 'wheat'],
   box: [-62, -66, 62, 62],
   draw(ctx) {
     const G = 56;
@@ -547,7 +547,7 @@ function heartLeaf(ctx, x, y, ang, len, w, far, seed) {
 }
 
 const sweetPotato = {
-  group: 'cropBindweed', level: 2, similar: ['potato', 'peanut', 'morningGlory'],
+  group: 'cropBindweed', level: 2, similar: ['potato', 'peanut', 'morningGlory', 'taro'],
   box: [-64, -50, 64, 60],
   draw(ctx) {
     const q = seeded(1101);

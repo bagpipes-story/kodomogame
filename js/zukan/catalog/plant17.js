@@ -1318,7 +1318,7 @@ function skunkSpear(ctx, pts, w) {
 }
 
 const skunkCabbage = {
-  group: 'arum', level: 2, similar: ['dokudami', 'easterLily'],
+  group: 'arum', level: 2, similar: ['dokudami', 'easterLily', 'titanArum'],
   box: [-79, -57, 87, 67],
   draw(ctx) {
     const G = 60;

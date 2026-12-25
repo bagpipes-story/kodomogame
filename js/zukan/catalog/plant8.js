@@ -168,7 +168,7 @@ function azaleaSide(ctx, x, y, ang, s, sy) {
 }
 
 const azalea = {
-  group: 'azalea', level: 2, similar: ['hibiscus', 'cherry', 'camellia'],
+  group: 'azalea', level: 2, similar: ['hibiscus', 'cherry', 'camellia', 'fourOClock'],
   box: [-80, -58, 78, 58],
   draw(ctx) {
     const bark = ['#9a8468', '#62503e'];
@@ -436,7 +436,7 @@ function cedarCone(ctx, x, y, r, seed) {
 }
 
 const cedar = {
-  group: 'cypress', level: 2, similar: ['blackPine'],
+  group: 'cypress', level: 2, similar: ['blackPine', 'firTree'],
   box: [-80, -60, 80, 58],
   draw(ctx) {
     const q = seeded(64);
@@ -611,7 +611,7 @@ function kakiLeaf(ctx, x, y, ang, len, w, flip, tone) {
 }
 
 const persimmon = {
-  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree', 'lemon'],
+  group: 'persimmon', level: 1, similar: ['mandarin', 'tomato', 'appleTree', 'lemon', 'pomegranate', 'crowGourd'],
   box: [-95, -80, 84, 42],
   draw(ctx) {
     const bark = ['#8a7a6a', '#54463a'];

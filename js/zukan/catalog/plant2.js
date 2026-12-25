@@ -292,7 +292,7 @@ function sugina(ctx, x0, y0, H, ang, seed) {
 }
 
 const horsetail = {
-  group: 'horsetail', level: 1, similar: ['foxtail'],
+  group: 'horsetail', level: 1, similar: ['foxtail', 'royalFern', 'cattail'],
   box: [-47, -55, 59, 55],
   draw(ctx) {
     const G = 40;
@@ -558,7 +558,7 @@ function foxtailSpike(ctx, spine, seed) {
 }
 
 const foxtail = {
-  group: 'fieldGrass', level: 2, similar: ['pampasGrass', 'rice'],
+  group: 'fieldGrass', level: 2, similar: ['pampasGrass', 'rice', 'wheat', 'cattail'],
   box: [-52, -68, 65, 57],
   draw(ctx) {
     const G = 52;
@@ -628,7 +628,7 @@ function susukiLeaf(i, G) {
 }
 
 const pampasGrass = {
-  group: 'fieldGrass', level: 2, similar: ['foxtail', 'rice'],
+  group: 'fieldGrass', level: 2, similar: ['foxtail', 'rice', 'cattail'],
   box: [-77, -70, 77, 61],
   draw(ctx) {
     const G = 54;

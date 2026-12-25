@@ -147,7 +147,7 @@ function gloryLeaf(ctx, from, at, ang, len, flip = 1, far = false) {
   });
 }
 const morningGlory = {
-  group: 'gardenBindweed', level: 1, similar: ['sweetPotato', 'balloonFlower'],
+  group: 'gardenBindweed', level: 1, similar: ['sweetPotato', 'balloonFlower', 'fourOClock'],
   box: [-48, -72, 48, 60],
   draw(ctx) {
     const G = 56;

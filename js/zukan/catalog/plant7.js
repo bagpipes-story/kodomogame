@@ -601,7 +601,7 @@ function bellFlower(ctx, x, y, w, h, tiltA) {
   stroke(ctx, P([[-w * 0.46, h * 0.8], [0, h * 0.74], [w * 0.46, h * 0.8]]), 'rgba(130,150,126,0.5)', 0.4);
 }
 const lilyOfValley = {
-  group: 'asparagus', level: 2, similar: ['hyacinth', 'narcissus'],
+  group: 'asparagus', level: 2, similar: ['hyacinth', 'narcissus', 'mothOrchid'],
   box: [-52, -58, 50, 56],
   draw(ctx) {
     const G = 50;
@@ -643,7 +643,7 @@ const lilyOfValley = {
 // ふとい くきに ピンクの 小さな 花が つつの 形に びっしり。花は 6まいの 花びらが ほしの 形に ひらき、先が そりかえる（まんなかに こい すじ）。
 // はは ふとく あつく、つやが あり、みぞが ある。ねもとに きゅうこん（むらさきがかった ちゃいろの うすい かわ）
 const hyacinth = {
-  group: 'asparagus', level: 2, similar: ['lilyOfValley', 'tulip', 'lavender'],
+  group: 'asparagus', level: 2, similar: ['lilyOfValley', 'tulip', 'lavender', 'waterHyacinth'],
   box: [-42, -64, 42, 58],
   draw(ctx) {
     const G = 50;

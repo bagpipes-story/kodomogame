@@ -1538,7 +1538,7 @@ function kiwiCut(ctx, x, y, R, seed) {
 }
 
 const kiwifruit = {
-  group: 'actinidia', level: 1, similar: ['potato', 'mandarin'],
+  group: 'actinidia', level: 1, similar: ['potato', 'mandarin', 'crowGourd'],
   box: [-90, -94, 96, 62],
   draw(ctx) {
     soilShadow(ctx, 38, 88, 56.6, 3);
