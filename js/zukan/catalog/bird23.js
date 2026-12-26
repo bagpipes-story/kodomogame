@@ -898,7 +898,7 @@ function barkCoat(ctx, pts, dir, seed, { step = 4, cols, line = 0.5, len = 6, lw
   fillAll(ctx, cores, ink);
 }
 const frogmouth = {
-  group: 'frogmouth', level: 2, similar: ['owl', 'kookaburra', 'fishOwl'],
+  group: 'frogmouth', level: 2, similar: ['owl', 'kookaburra', 'cuckoo'],
   box: [-48, -57, 50, 62],
   draw(ctx) {
     // えだ（はだかの かれえだ。すこし うねり、ふしが あり、左は おれて ささくれる。まっすぐな 棒だと おもちゃの とまり木に 見えた）

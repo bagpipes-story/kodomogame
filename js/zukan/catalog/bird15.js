@@ -244,7 +244,7 @@ const DOVE_PARTS = [
 ];
 const DOVE_GROUND = 26.4;
 const rockDove = {
-  group: 'pigeon', level: 2, similar: ['turtleDove', 'whiteBelliedPigeon'],
+  group: 'pigeon', level: 2, similar: ['turtleDove', 'whiteBelliedPigeon', 'crownedPigeon'],
   box: [-47, -28, 54, 28],
   draw(ctx) {
     const edge = '#3a4250';
@@ -406,7 +406,7 @@ function spottedTail(ctx, base, ang, len, w, lens, fill, edge, seed, spread = 0.
   }
 }
 const cuckoo = {
-  group: 'cuckoo', level: 2, similar: ['goshawk', 'rockDove'],
+  group: 'cuckoo', level: 2, similar: ['goshawk', 'rockDove', 'roadrunner'],
   box: [-44, -23, 74, 46],
   draw(ctx) {
     const edge = '#3a3e46';
@@ -624,7 +624,7 @@ const GREENWP_PARTS = [
   { e: [-7.2, 2.6, 5.4, 7.2] },
 ];
 const japaneseGreenWoodpecker = {
-  group: 'woodpecker', level: 2, similar: ['woodpecker', 'pygmyWoodpecker'],
+  group: 'woodpecker', level: 2, similar: ['woodpecker', 'pygmyWoodpecker', 'blackWoodpecker'],
   box: [-32, -50, 16, 57],
   draw(ctx) {
     const edge = '#2c3020';

@@ -620,7 +620,7 @@ const TUFT_PARTS = [
   { p: [[-80, TUFT_WL], [80, TUFT_WL], [80, 60], [-80, 60]], cut: true, k: 1.4 },
 ];
 const tuftedDuck = {
-  group: 'duck', level: 2, similar: ['scaup'],
+  group: 'duck', level: 2, similar: ['scaup', 'smew'],
   box: [-51, -29, 40, 13],
   draw(ctx) {
     const black = '#16161a';

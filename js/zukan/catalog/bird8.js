@@ -196,7 +196,7 @@ const GOOSE_BODY = [
   { e: [5, 20, 9, 6] },
 ];
 const whiteFrontedGoose = {
-  group: 'duck', level: 2, similar: ['spotbill', 'swan', 'mallard'],
+  group: 'duck', level: 2, similar: ['spotbill', 'swan', 'mallard', 'goose'],
   box: [-56, -48, 62, 46],
   draw(ctx) {
     const edge = '#3e3428';

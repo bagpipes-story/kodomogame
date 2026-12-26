@@ -264,7 +264,7 @@ const PEREGRINE_BODY = [
   { c: [-6, -33, 9.6, -8, -23, 15] },
 ];
 const peregrine = {
-  group: 'falcon', level: 1, similar: ['goshawk', 'kite', 'seaEagle'],
+  group: 'falcon', level: 1, similar: ['goshawk', 'kite', 'seaEagle', 'kestrel'],
   box: [-46, -54, 40, 54],
   draw(ctx) {
     const edge = '#262a32';
@@ -495,7 +495,7 @@ const BUDGIE_BODY = [
   { e: [-1.6, 13, 4.6, 3.6] },
 ];
 const budgerigar = {
-  group: 'parrot', level: 1, similar: ['macaw', 'whiteEye', 'toucan', 'cockatiel'],
+  group: 'parrot', level: 1, similar: ['macaw', 'whiteEye', 'toucan', 'cockatiel', 'lovebird'],
   box: [-34, -44, 40, 62],
   draw(ctx) {
     const edge = '#3a4a1c';

@@ -292,7 +292,7 @@ const PHEASANT_BODY = [
 // しっぽの 細い くろい よこじま（間は すこしずつ ちがう）
 const PHEASANT_BANDS = [0.11, 0.19, 0.26, 0.345, 0.42, 0.49, 0.575, 0.65, 0.72, 0.8, 0.875, 0.94].map((t, i) => [t, t + 0.009 + (i % 3) * 0.002, 'rgba(26,20,14,0.82)']);
 const pheasant = {
-  group: 'pheasant', level: 2, similar: ['copperPheasant', 'peacock', 'chicken'],
+  group: 'pheasant', level: 2, similar: ['copperPheasant', 'peacock', 'chicken', 'goldenPheasant'],
   box: [-66, -44, 82, 42],
   draw(ctx) {
     const edge = '#16281e';
@@ -582,7 +582,7 @@ const vulture = {
 // 上面は はいいろがかった 茶に こい すじと 白い 点。下面は 白っぽい〜うす茶に こい ちゃいろの 太い たての すじ。つばさと しっぽに しま。
 // あしは ゆびまで 羽に おおわれ、つめは くろい
 const owl = {
-  group: 'owl', level: 1, similar: ['goshawk', 'vulture', 'ptarmigan', 'barnOwl', 'kakapo'],
+  group: 'owl', level: 1, similar: ['goshawk', 'vulture', 'ptarmigan', 'barnOwl', 'kakapo', 'frogmouth'],
   box: [-80, -82, 84, 88],
   draw(ctx) {
     const edge = '#3a2c20';
@@ -959,7 +959,7 @@ const WOODPECKER_BODY = [
   { e: [-5.6, 0, 5, 6.4] },
 ];
 const woodpecker = {
-  group: 'woodpecker', level: 1, similar: ['tit', 'crestedKingfisher', 'starling'],
+  group: 'woodpecker', level: 1, similar: ['tit', 'crestedKingfisher', 'starling', 'blackWoodpecker'],
   box: [-40, -52, 20, 58],
   draw(ctx) {
     const edge = '#2a221c';
@@ -1051,7 +1051,7 @@ const PEACOCK_BODY = [
   { e: [0, 31, 9.6, 8] },
 ];
 const peacock = {
-  group: 'pheasant', level: 1, similar: ['pheasant', 'copperPheasant', 'cassowary', 'wildTurkey'],
+  group: 'pheasant', level: 1, similar: ['pheasant', 'copperPheasant', 'cassowary', 'wildTurkey', 'lyrebird'],
   box: [-76, -68, 76, 54],
   draw(ctx) {
     const C = [0, 8];

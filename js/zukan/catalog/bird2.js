@@ -266,7 +266,7 @@ const GOSHAWK_BODY = [
   { c: [-6, -34, 9, -8, -24, 14] },
 ];
 const goshawk = {
-  group: 'hawk', level: 2, similar: ['vulture', 'owl', 'crow'],
+  group: 'hawk', level: 2, similar: ['vulture', 'owl', 'crow', 'harpyEagle'],
   box: [-44, -56, 46, 70],
   draw(ctx) {
     const edge = '#3a3e46';

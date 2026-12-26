@@ -182,7 +182,7 @@ const NUTHATCH_PARTS = NH.parts([
   { e: [2, 9.2, 7, 5.4] },
 ]);
 const nuthatch = {
-  group: 'nuthatch', level: 3, similar: ['variedTit', 'pygmyWoodpecker'],
+  group: 'nuthatch', level: 3, similar: ['variedTit', 'pygmyWoodpecker', 'wagtail'],
   box: [-37, -53, 42, 53],
   draw(ctx) {
     const { p, line, P, dir } = NH;
@@ -1145,7 +1145,7 @@ function tufts(ctx, list, col) {
   ctx.fill();
 }
 const weaverBird = {
-  group: 'weaver', level: 2, similar: ['canary', 'narcissusFlycatcher'],
+  group: 'weaver', level: 2, similar: ['canary', 'narcissusFlycatcher', 'greenfinch'],
   box: [-75, -75, 82, 39],
   draw(ctx) {
     const edge = 'rgba(150,104,18,0.8)';

@@ -848,7 +848,7 @@ function drawHoopoe(ctx, folded) {
   birdEye(ctx, -29.4, -14.6, 1.7, { iris: '#22140e' });
 }
 const hoopoe = {
-  group: 'hoopoe', level: 3, similar: ['crestedKingfisher', 'jay', 'woodpecker'],
+  group: 'hoopoe', level: 3, similar: ['crestedKingfisher', 'jay', 'woodpecker', 'hoatzin'],
   box: [-60, -44, 58, 28],
   draw(ctx) {
     drawHoopoe(ctx, false);

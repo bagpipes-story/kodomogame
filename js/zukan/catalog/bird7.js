@@ -164,7 +164,7 @@ const VTIT_BODY = [
   { e: [-8, 18, 6, 4.6] },
 ];
 const variedTit = {
-  group: 'tit', level: 2, similar: ['tit', 'redstart', 'sparrow'],
+  group: 'tit', level: 2, similar: ['tit', 'redstart', 'sparrow', 'nuthatch'],
   box: [-57, -30, 52, 32],
   draw(ctx) {
     const edge = '#3e342c';
@@ -466,7 +466,7 @@ const ONAGA_BODY = [
   { e: [3, 15.6, 5.2, 4] },
 ];
 const azureMagpie = {
-  group: 'crow', level: 2, similar: ['jay', 'crow', 'wagtail'],
+  group: 'crow', level: 2, similar: ['jay', 'crow', 'wagtail', 'magpie'],
   box: [-47, -29, 104, 31],
   draw(ctx) {
     const edge = '#4a4a50';

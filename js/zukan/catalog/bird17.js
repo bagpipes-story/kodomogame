@@ -665,7 +665,7 @@ function soarHead(ctx, top) {
 // 文の 資料: 全長 33〜40cm。あたまは 立った 高さの 3ぶんの 1。つばさの 先は しっぽの 先か すこし 先まで。目は 小さめで まっくろ。
 // 色: かおは まっ白な ハートに きんいろの ふち、せなかは きんいろがかった うす茶に はいいろの くもりと 小さな 白黒の しずくの 点。おなかと あしは 白
 const barnOwl = {
-  group: 'barnOwl', level: 2, similar: ['owl', 'snowyOwl'],
+  group: 'barnOwl', level: 2, similar: ['owl', 'snowyOwl', 'whiteFacedOwl'],
   box: [-34, -68, 28, 64],
   draw(ctx) {
     const gold = ['#e2b878', '#cf9f5c', '#ac7c40'];
@@ -989,7 +989,7 @@ function stripes(r, t0, t1, gap, fill) {
 const TIP = '#c98a4e';
 const BAND = '#1c130d';
 const wildTurkey = {
-  group: 'pheasant', level: 2, similar: ['peacock', 'chicken', 'copperPheasant'],
+  group: 'pheasant', level: 2, similar: ['peacock', 'chicken', 'copperPheasant', 'guineafowl'],
   box: [-51, -53, 63, 61],
   draw(ctx) {
     shadowAt(ctx, -8, 57.8, 30, 1.8);

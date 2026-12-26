@@ -682,7 +682,7 @@ function wavyBars(ctx, { f }, w, r, t0, color) {
   ctx.fill();
 }
 const kakapo = {
-  group: 'kakapo', level: 2, similar: ['owl', 'kiwi', 'whiteBelliedPigeon'],
+  group: 'kakapo', level: 2, similar: ['owl', 'kiwi', 'whiteBelliedPigeon', 'kea'],
   box: [-56, -28, 62, 45],
   draw(ctx) {
     const edge = '#2e3416';
@@ -1156,7 +1156,7 @@ function gripFoot(ctx, x, y, s, R, col, edge) {
 }
 
 const canary = {
-  group: 'finch', level: 2, similar: ['greenfinch', 'whiteEye', 'narcissusFlycatcher'],
+  group: 'finch', level: 2, similar: ['greenfinch', 'whiteEye', 'narcissusFlycatcher', 'weaverBird'],
   box: [-36, -38, 42, 46],
   draw(ctx) {
     const H = canaryHead;
