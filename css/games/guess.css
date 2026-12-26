@@ -625,6 +625,9 @@ button.kgb-guess-zukan-cell:active {
   padding: 0;
   list-style: none;
   font-size: 16px;
+  /* 長い 種の 名前も ことばの とちゅうで おりかえさない（v0.50.0） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .kgb-guess-zukan-tax li {

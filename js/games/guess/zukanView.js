@@ -26,6 +26,13 @@ function softBreaks(name) {
     i >= 3 && all.length - i >= 3 && !/[ァィゥェォッャュョヮンー）]/.test(ch) ? `\u200b${ch}` : ch)).join(''));
 }
 
+// 詳細ページの 大きな 名前: 11文字 いじょうの ことばは「レッドテールキャットフィッ／シュ」の ように おわりで きれて いた（v0.50.0）。
+// よく ある おわりの ことばの まえに「おりかえして よい ところ」を 入れる（はばに 入る ときは 1行の まま）
+const TAILS = /(キャットフィッシュ|ノーズフィッシュ|スティングレイ|フィッシュ|シードラゴン|チョウチンアンコウ|オオツノハナムグリ|クワガタ|オオカブト|キンチャクダイ|オランウータン|ヤマアラシ|プレーリードッグ|カンガルー|キツネザル|バンディクート|サンショウウオ|アオガエル|アオジタトカゲ|ノボリトカゲ|ガラガラヘビ|コンニャク|カメムシ|トカゲモドキ)$/;
+function titleBreaks(name) {
+  return name.replace(/[^\s（）]{11,}/g, (word) => word.replace(TAILS, '\u200b$1'));
+}
+
 export function openZukanView(overlay, opts) {
   const ctrl = new AbortController();
   const signal = ctrl.signal;
@@ -204,7 +211,7 @@ export function openZukanView(overlay, opts) {
       if (i) book.append(' ');
       book.append(el('span', 'kgb-guess-zukan-bookpart', i < labels.length - 1 ? `${s} ／` : s));
     });
-    head.append(el('p', 'kgb-guess-zukan-title', d.name), book);
+    head.append(el('p', 'kgb-guess-zukan-title', titleBreaks(d.name)), book);
     // ひとこと（v0.30.0）: 名前の すぐ 下に 出す（「きょうりゅう では ない」を 見おとさない ように）
     if (d.note) head.append(el('p', 'kgb-guess-zukan-caution', d.note));
     const pic = el('div', 'kgb-guess-zukan-bigwrap');
@@ -229,7 +236,7 @@ export function openZukanView(overlay, opts) {
       d.tax.forEach(([rank, name], i) => {
         const li = el('li');
         li.style.paddingLeft = `${i * 16}px`;
-        li.append(el('span', 'kgb-guess-zukan-rank', rank), el('span', '', name));
+        li.append(el('span', 'kgb-guess-zukan-rank', rank), el('span', '', titleBreaks(name)));
         ul.append(li);
       });
       parts.push(ul);

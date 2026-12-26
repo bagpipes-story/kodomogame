@@ -601,7 +601,7 @@ const UPSIDE_T = {
   gill: [[-24, -13.6], [-19.6, -5], [-20, 4], [-24, 12], [-27, 19.6]],
 };
 const upsideDownCatfish = {
-  group: 'worldCatfish', level: 2, similar: ['corydoras', 'torrentCatfish', 'catfish'],
+  group: 'worldCatfish', level: 2, similar: ['corydoras', 'torrentCatfish', 'pleco'], // ナマズは 入れない（名前に「ナマズ」が 入って いて、どちらも 正しく 見える）
   box: [-76, -57, 82, 66],
   draw(ctx) {
     const F = handBody(UPSIDE_T);
