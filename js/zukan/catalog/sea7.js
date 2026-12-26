@@ -797,7 +797,7 @@ function hsSpine(ctx, finPts, [A, T], w) {
 }
 
 const hornshark = {
-  group: 'shark', level: 3, similar: ['whiteshark', 'whaleshark', 'remora'],
+  group: 'shark', level: 3, similar: ['whiteshark', 'whaleshark', 'remora', 'sandTigerShark'],
   box: [-88, -49, 91, 35],
   draw(ctx) {
     const edge = '#2e1e10';
@@ -903,7 +903,7 @@ const MI_BOT = [[-37.6, 6.6], [-34, 9.6], [-30.6, 15.2], [-25.4, 21.8], [-18.4, 
 const MI_BAND1 = [[-21.6, -30], [-13.4, -36], [-8.6, -33], [-9.4, -18], [-10.8, -2], [-10, 14], [-7.6, 26], [-6.4, 37], [-18, 33.4], [-23, 24], [-25.6, 12], [-27.2, -2], [-27.4, -12], [-25.2, -22]];
 const MI_BAND2 = [[3, -37], [13, -31], [16.6, -22], [16.2, -8], [15.8, 6], [16.8, 18], [18, 28], [9, 33], [2.6, 36], [3.4, 22], [4, 8], [3.6, -8], [2.6, -24]];
 const moorishidol = {
-  group: 'perch', level: 2, similar: ['bluetang', 'clownfish', 'filefish'],
+  group: 'perch', level: 2, similar: ['bluetang', 'clownfish', 'filefish', 'emperorAngelfish'],
   box: [-50, -75, 80, 60],
   draw(ctx) {
     const edge = '#1c1a14';

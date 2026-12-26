@@ -1250,7 +1250,7 @@ function oysterOpen(ctx) {
 }
 
 const pacificOyster = {
-  group: 'bivalve', level: 2, similar: ['shell', 'hardclam', 'manilaclam'],
+  group: 'bivalve', level: 2, similar: ['shell', 'hardclam', 'manilaclam', 'mussel'],
   box: [-79, -47, 92, 46],
   draw(ctx) {
     oysterClosed(ctx);

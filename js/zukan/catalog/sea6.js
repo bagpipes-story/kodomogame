@@ -929,7 +929,7 @@ const hairycrab = {
 // - あるく あしは 4つい（ほそい）。はらは 6つの ふし、尾は 5まいの うちわ
 // - 生きて いる 色: せなかは こい みどりちゃいろ〜あおみの ある くろ。ふしの つなぎめ・はさみの こぶ・とげの 先は オレンジ、触角は あかい オレンジ（赤いのは ゆでた とき）
 const americanlobster = {
-  group: 'shrimp', level: 2, similar: ['lobster', 'prawn', 'mantisshrimp'],
+  group: 'shrimp', level: 2, similar: ['lobster', 'prawn', 'mantisshrimp', 'bandedCoralShrimp'],
   box: [-114, -48, 66, 48],
   draw(ctx) {
     const edge = '#121a0e';
@@ -1434,7 +1434,7 @@ const blueringedoctopus = {
 //   （前の 下から のぞく しろい あしも ためしたが、からの 下に はさまった 棒に 見えたので 描かない）
 // - ハマグリ（つやつや・殻頂が まんなか・三角っぽい）や ホタテ（おうぎ形で 耳と 太い すじ）と ちがう ところを はっきり
 const manilaclam = {
-  group: 'bivalve', level: 2, similar: ['shell', 'turban'],
+  group: 'bivalve', level: 2, similar: ['shell', 'turban', 'razorClam'],
   box: [-60, -47, 92, 40],
   draw(ctx) {
     const edge = '#4a3524';

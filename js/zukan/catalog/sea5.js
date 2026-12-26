@@ -252,7 +252,7 @@ const cutlassfish = {
 // おの つけねの きいろの 中に、たおした ナイフの ような しろっぽい とげ（刃は 前むき）。
 // 比率: 体長（口先〜おの つけね）87・高さ 44・おびれ 18
 const bluetang = {
-  group: 'perch', level: 2, similar: ['clownfish', 'napoleonwrasse'],
+  group: 'perch', level: 2, similar: ['clownfish', 'napoleonwrasse', 'emperorAngelfish'],
   box: [-51, -31, 56, 30],
   draw(ctx) {
     const edge = '#0c1630';
@@ -346,7 +346,7 @@ const bluetang = {
 // せなかの 面と おなかの 面は ななめに 見える ので、稜の 外の 板は たてに ちぢめる（はこの 立体感）。
 // トラフグ（まるく やわらかい からだ・大きな くろい もん）・ハリセンボン（とげ）と 見分ける。比率: はこ 72×36・おびれ 26
 const boxfish = {
-  group: 'puffer', level: 2, similar: ['puffer', 'porcupinefish'],
+  group: 'puffer', level: 2, similar: ['puffer', 'porcupinefish', 'pineconefish', 'clownTriggerfish'],
   box: [-51, -24, 63, 23],
   draw(ctx) {
     const edge = '#4a3410';

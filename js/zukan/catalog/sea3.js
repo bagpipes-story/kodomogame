@@ -20,7 +20,7 @@ import {
 // せびれの うしろで わきばらへ しろが のびる。せびれの うしろに はいいろの もよう（サドルパッチ）。
 // オスの せびれは まっすぐ 高い 三角（2メートルちかく。メスは ひくい かま形）。むなびれは 大きな うちわ形。くちばしは ない
 const orca = {
-  group: 'whale', level: 1, similar: ['dolphin', 'whiteshark', 'beluga'],
+  group: 'whale', level: 1, similar: ['dolphin', 'whiteshark', 'beluga', 'whiteSidedDolphin'],
   box: [-84, -60, 86, 42],
   draw(ctx) {
     const edge = '#07080a';
@@ -573,7 +573,7 @@ const leatherback = {
 // おどろくと 水を のんで まるく ふくらみ、とげを 立てる。大きな まるい 目、くちばしの ような 歯（上下 1まいずつ）。
 // せなかに 黒い はんてん（目の 下・むなびれの 上・せびれの まわり）と 小さな 黒点。ひれには 点が ない（ネズミフグは ひれにも 点）
 const porcupinefish = {
-  group: 'puffer', level: 1, similar: ['puffer', 'sunfish', 'urchin'],
+  group: 'puffer', level: 1, similar: ['puffer', 'sunfish', 'urchin', 'pineconefish'],
   box: [-54, -48, 62, 48],
   draw(ctx) {
     const edge = '#3a321c';

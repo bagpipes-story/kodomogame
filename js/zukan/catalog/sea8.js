@@ -172,7 +172,7 @@ function limbS(ctx, a, b, wa, wb, fill, edge, lw = 0.3) {
 //   （べつべつに つけると あしの つけねに かげの 帯が 出て つなぎめに 見えた＝見なおし v0.33.0）
 // - セイウチ（きば・ひげの クッション）・アシカ（耳たぶ・長い まえあし）と ちがう ところを 描かない ように する
 const elephantseal = {
-  group: 'seal', level: 2, similar: ['seal', 'walrus', 'sealion'],
+  group: 'seal', level: 2, similar: ['seal', 'walrus', 'sealion', 'harpSeal'],
   box: [-96, -52, 92, 44],
   draw(ctx) {
     const edge = '#3e3228';
@@ -1443,7 +1443,7 @@ const hardclamClosed = {
 // - まるみの ある さんかく（殻頂は まんなかより すこし 前）、表面は なめらかで つやつや（つよい 光）、ちゃいろの ジグザグの 帯（成長線に そう）
 // - からの ふちは あつい（口の ふちに しろい ふちどり＝からの あつみ）。下の から は 外へ まるく ふくらむ
 const hardclam = {
-  group: 'bivalve', level: 2, similar: ['manilaclam', 'shell', 'giantclam'],
+  group: 'bivalve', level: 2, similar: ['manilaclam', 'shell', 'giantclam', 'pearlOyster'],
   box: [-77, -42, 82, 54],
   draw(ctx) {
     const edge = '#5a4228';

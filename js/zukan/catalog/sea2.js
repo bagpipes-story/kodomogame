@@ -41,7 +41,7 @@ function ridge(ctx, pts, dark = 'rgba(8,18,30,0.45)', light = 'rgba(210,226,238,
 // 形は 立体で 決める: からだは「口先から おへ ならぶ だえんの 輪切り」（はば A・高さ Bh・中心 YC ZC）、ひれは 立体の 中の 板。
 // それを 同じ むき（YAW・PITCH）で 画面に うつすので、もようや もりあがりが からだの まるみに そって まがる
 const whaleshark = {
-  group: 'shark', level: 1, similar: ['whiteshark', 'whale', 'manta'],
+  group: 'shark', level: 1, similar: ['whiteshark', 'whale', 'manta', 'thresherShark'],
   box: [-84, -53, 80, 57],
   draw(ctx) {
     const edge = '#121e2a';
@@ -243,7 +243,7 @@ const whaleshark = {
 // せなかの はいいろと おなかの 白の さかいが はっきり（ぎざぎざ）。高い 三角の 第1せびれ、小さな 第2せびれと しりびれ。
 // おの つけねに 左右へ はり出す りゅうき。おびれは 上と 下が ほぼ 同じ 大きさの 三日月（マグロと 同じ はやく およぐ 形）
 const whiteshark = {
-  group: 'shark', level: 1, similar: ['whaleshark', 'hammerhead', 'dolphin'],
+  group: 'shark', level: 1, similar: ['whaleshark', 'hammerhead', 'dolphin', 'sandTigerShark'],
   box: [-90, -40, 92, 38],
   draw(ctx) {
     const edge = '#14181c';
@@ -368,7 +368,7 @@ const hammerhead = {
 // あたまの 両わきに へらの ような「あたまびれ」が あり、ひろげて プランクトンを 口へ あつめる。口は あたまの 前（アカエイは 下）。
 // せなかは 黒く、かたに 白い もよう。おは ほそい むちで、アカエイの ような どくの とげは ない
 const manta = {
-  group: 'shark', level: 1, similar: ['ray', 'leatherback', 'hammerhead'],
+  group: 'shark', level: 1, similar: ['ray', 'leatherback', 'hammerhead', 'spottedEagleRay'],
   box: [-44, -60, 70, 60],
   draw(ctx) {
     const edge = '#050608';

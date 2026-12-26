@@ -114,7 +114,7 @@ function fingerRay(ctx, pts, w0, w1, tone, edge, joints = 5) {
 const KS_TOP = [[-61, -1.6], [-59.6, -5.6], [-56.4, -10], [-51.6, -14.2], [-45.6, -17.8], [-38.6, -20.8], [-30, -22.8], [-18, -23.8], [-4, -22.8], [10, -19.8], [22, -15.2], [32, -10.8], [40, -8.2], [45, -7.4]];
 const KS_BOT = [[-60, 3.6], [-57, 8.2], [-51, 12.6], [-43, 16.4], [-32, 19.6], [-20, 21], [-6, 20.4], [8, 17.6], [20, 13.6], [30, 10.2], [38, 8.2], [45, 7.4]];
 const scorpionfish = {
-  group: 'scorpionfish', level: 2, similar: ['lionfish', 'devilStinger'],
+  group: 'scorpionfish', level: 2, similar: ['lionfish', 'devilStinger', 'frogfish'],
   box: [-62, -41, 66, 36],
   draw(ctx) {
     const edge = '#3a160c';
@@ -260,7 +260,7 @@ const scorpionfish = {
 const OK_TOP = [[-55.8, -16.4], [-53.6, -15.6], [-51.2, -14.2], [-49, -14], [-46.8, -15.6], [-44.6, -18.4], [-41, -19.6], [-37, -19.4], [-34, -18.2], [-30, -17.6], [-24, -18], [-12, -18.2], [0, -16.8], [12, -14.2], [24, -10.8], [34, -7.6], [42, -5.8]];
 const OK_BOT = [[-56.4, -12.4], [-55.6, -7.6], [-54, -2.4], [-51.6, 2.6], [-48.4, 7], [-44, 10.6], [-38, 13.4], [-30, 15.4], [-16, 15.4], [0, 13.2], [14, 10.4], [26, 7.8], [36, 6], [42, 5.8]];
 const devilStinger = {
-  group: 'scorpionfish', level: 2, similar: ['scorpionfish', 'lionfish'],
+  group: 'scorpionfish', level: 2, similar: ['scorpionfish', 'lionfish', 'frogfish'],
   box: [-61, -40, 62, 24],
   draw(ctx) {
     const edge = '#16100c';
@@ -677,7 +677,7 @@ const barredKnifejaw = {
 const KD_TOP = [[-62.4, 4.6], [-60.6, -1.6], [-57, -8], [-51, -14.4], [-43, -20.2], [-33, -24.8], [-20, -27.2], [-6, -27.2], [8, -24.6], [22, -19], [34, -12.6], [44, -7.6], [50, -5.4], [54, -4.6]];
 const KD_BOT = [[-62, 8.4], [-58.4, 12], [-50, 15.8], [-38, 19.8], [-24, 22.8], [-8, 23.8], [8, 21.6], [22, 16.6], [34, 11], [44, 7], [50, 5.4], [54, 4.8]];
 const blackSeabream = {
-  group: 'perch', level: 2, similar: ['seabream', 'barredKnifejaw'],
+  group: 'perch', level: 2, similar: ['seabream', 'barredKnifejaw', 'kobudai'],
   box: [-63, -44, 76, 35],
   draw(ctx) {
     const edge = '#101216';
@@ -1494,7 +1494,7 @@ export const MARK_POINTS = {
   stripedCatfish: [[-20, -3], [-80, 6], [56, 0], [-47, -14]],
   stellerSeaLion: [[36, 10], [-40, -24], [-45, -70], [-31.3, -50.6]],
   northernFurSeal: [[0, -12], [-59, -44], [38, 39.4], [-50, 39]],
-  minkeWhale: [[-30, 15], [-72, -2], [28, -21], [0, -10]],
+  minkeWhale: [[-29.5, 21], [-72, -2], [28, -21], [0, -10]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 

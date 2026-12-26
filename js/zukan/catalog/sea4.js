@@ -93,7 +93,7 @@ function jointLeg(ctx, pts, ws, fill, edge, { spine = null, spineLen = 2, spineF
 // ふちの とげは ふしと ひとつづき、せなかがわの とげは 上から 見た 円すい（まるい つけねと あかるい 先）で 描く。
 // はさみは 手の ひらと 2本の ゆび（先は くろっぽい）。こうらは みぞで 分かれた ふくらみ（胃・心ぞう・えらの ところ）を 描く
 const kingcrab = {
-  group: 'hermit', level: 2, similar: ['crab', 'swimmingcrab', 'hermitcrab'],
+  group: 'hermit', level: 2, similar: ['crab', 'swimmingcrab', 'hermitcrab', 'coconutCrab'],
   box: [-93, -64, 93, 68],
   draw(ctx) {
     const edge = '#2a0a10';
@@ -418,7 +418,7 @@ const swimmingcrab = {
 // あたまの 先に ぎざぎざの つの（額角。上に 9〜10 の 歯）。長い ひげ（第2触角）。あるく あし 5つい（前の 3ついは 小さな はさみ）と
 // およぐ あし 5つい。おの 先は 青と きいろ。昼は すなに もぐり、夜に 出て あるく
 const prawn = {
-  group: 'shrimp', level: 1, similar: ['lobster', 'hermitcrab', 'crab'],
+  group: 'shrimp', level: 1, similar: ['lobster', 'hermitcrab', 'crab', 'bandedCoralShrimp'],
   box: [-92, -48, 68, 54],
   draw(ctx) {
     const edge = '#33221a';
@@ -755,7 +755,7 @@ const nautilus = {
 // からに 太い つの（管の ような とげ）が 2れつ（波の しずかな 海の ものは つのが ない ことも ある）。らせんの うね。
 // 口には 石灰の かたい ふた（外がわは 白っぽく、うずまきの つぶつぶ）。口の 内がわは しんじゅの 色。からの 外は 海そうが ついて くすんだ みどりちゃ
 const turban = {
-  group: 'snail', level: 1, similar: ['shell', 'hermitcrab', 'nautilus'],
+  group: 'snail', level: 1, similar: ['shell', 'hermitcrab', 'nautilus', 'cowrie'],
   box: [-50, -45, 48, 45],
   draw(ctx) {
     const edge = '#20241a';
@@ -857,7 +857,7 @@ const turban = {
 // あたまに つのの ような でっぱりが 2つ。むねの 左右の つばさの ような あしを はばたいて およぐ。下は ほそく とがる。
 // 白い 紙の 上でも 見える ように、うすい 青で ぬって 青い ふちを つけて ある
 const clione = {
-  group: 'seaslug', level: 1, similar: ['jellyfish', 'seahare', 'squid'],
+  group: 'seaslug', level: 1, similar: ['jellyfish', 'seahare', 'squid', 'combJelly'],
   box: [-31, -46, 31, 44],
   draw(ctx) {
     const edge = '#3c6c9e';
@@ -1196,7 +1196,7 @@ const crownofthorns = {
 // 青く すきとおった うきぶくろ（上に 三角の ほ。ふちは ピンク）で 海面に うき、風に ふかれて ながれる。
 // うきぶくろの 下に ふさの ような もの（えさを たべる・ふえる ための 個体）と、こい 青の 長い しょくしゅ（つよい どく）
 const manofwar = {
-  group: 'jelly', level: 2, similar: ['jellyfish', 'squid', 'octopus'],
+  group: 'jelly', level: 2, similar: ['jellyfish', 'squid', 'octopus', 'seaNettle'],
   box: [-42, -60, 42, 64],
   draw(ctx) {
     const edge = '#2a3a94';

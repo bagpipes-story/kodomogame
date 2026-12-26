@@ -321,7 +321,7 @@ const tuna = {
 // マダイ: せの 高い からだで、ピンクがかった あか。せなかに あおい 小さな 点が ちらばる。おびれの うしろの ふちが くろい。
 // せびれは 1つに つながり、前の ほうは するどい とげ。目の 上が あおむらさきに ひかる。うろこは 大きく、1まいずつ ふちが こい
 const seabream = {
-  group: 'perch', level: 1, similar: ['clownfish', 'horsemackerel', 'salmon'],
+  group: 'perch', level: 1, similar: ['clownfish', 'horsemackerel', 'salmon', 'kobudai'],
   box: [-66, -43, 78, 38],
   draw(ctx) {
     const edge = '#5a1a18';
@@ -757,7 +757,7 @@ export function ribbonFin(B, i0, i1, h, flip = false) {
 // ニホンウナギ: ヘビの ように ほそながく、うろこが 見えず ぬるぬる。下の あごが 上より 長い。
 // せびれ・おびれ・しりびれが ひとつに つながる。はらびれが ない。せなかは くろっぽく、おなかは しろい
 const eel = {
-  group: 'eel', level: 1, similar: ['moray', 'gardeneel', 'saury'],
+  group: 'eel', level: 1, similar: ['moray', 'gardeneel', 'saury', 'ribbonEel'],
   box: [-86, -18, 86, 18],
   draw(ctx) {
     const edge = '#12140c';
@@ -957,7 +957,7 @@ const moray = {
 // チンアナゴ: すなの そこの あなから からだを のばして 立ち、ながれて くる プランクトンを たべる。おどろくと あなに ひっこむ。
 // しろい からだに くろい 点。えらの ところと からだの まんなかに 大きな くろい もん。目が 大きく、かおが みじかい
 const gardeneel = {
-  group: 'eel', level: 1, similar: ['eel', 'moray', 'seahorse'],
+  group: 'eel', level: 1, similar: ['eel', 'moray', 'seahorse', 'ribbonEel'],
   box: [-36, -66, 36, 36],
   draw(ctx) {
     const edge = '#2a2a26';
@@ -1155,7 +1155,7 @@ const sunfish = {
 // アカエイ（上から 見た すがた・あたまが 左）: ひしがたの ひらたい からだ。むちの ような ながい おに どくの とげ。
 // 目は せなかがわに あり、うしろに いきを する あな（噴水孔）。せなかは ちゃいろで、ふちと 目の まわりは きいろっぽい
 const ray = {
-  group: 'shark', level: 2, similar: ['manta', 'flounder', 'turtle'],
+  group: 'shark', level: 2, similar: ['manta', 'flounder', 'turtle', 'spottedEagleRay'],
   box: [-64, -48, 96, 48],
   draw(ctx) {
     const edge = '#2a1c0c';
@@ -1262,7 +1262,7 @@ const dolphin = {
     const flukes = [[60, -2], [66, -9], [73, -14.6, 1], [71.6, -5], [69.6, 0], [71.6, 6], [73, 13.6, 1], [66, 8], [60, 2]];
     fin(ctx, flukes, grey, edge, { width: 0.5 });
     volume(ctx, flukes, { dark: 0.16, wide: 2.6 });
-    const dorsal = [[-6, -18.6], [2, -31, 1], [8, -27.6], [12, -18], [15, -15.4]];
+    const dorsal = [[-7, -18], [0, -26], [7, -30.4], [14, -32, 1], [11, -26.4], [11.4, -20], [15, -15.4]];
     fin(ctx, dorsal, grey, edge, { width: 0.5 });
     volume(ctx, dorsal, { dark: 0.16, wide: 2.6 });
     const body = [[-66, 4.2], [-61, 1.4], [-56, -1.6], [-52, -7], [-44, -12], [-30, -17], [-12, -19], [8, -17], [26, -12], [42, -6.6], [54, -3.4], [62, -2], [62, 2], [54, 3.6], [42, 6.6], [26, 11], [8, 15], [-12, 16.6], [-30, 15], [-44, 11], [-54, 8.6], [-61, 7.8], [-65.4, 6.6]];
@@ -1718,7 +1718,7 @@ const lobster = {
 // ホンヤドカリ（よこから・左むき）: まき貝の からに 入って くらす（からだが 大きく なると 大きい からに ひっこす）。
 // やわらかい おなかは からの 中。右の はさみが 左より 大きい。あしの さきが しろい。磯の しおだまりに 多い
 const hermitcrab = {
-  group: 'hermit', level: 3, similar: ['kingcrab', 'crab', 'turban'],
+  group: 'hermit', level: 3, similar: ['kingcrab', 'crab', 'turban', 'coconutCrab'],
   box: [-48, -40, 42, 30],
   draw(ctx) {
     const edge = '#1c1a0c';
@@ -2029,7 +2029,7 @@ const seahare = {
 // ホタテガイ: おうぎの 形の 2まいの から。からに ほうしゃ状の すじが 20ぽん あまり。ちょうつがいの 両がわに 耳の ような 出っぱり。
 // からの ふちに 小さな 目が たくさん ならび（あかるさを かんじる）、からを いきおいよく とじて 水を はき、はねる ように およぐ
 const shell = {
-  group: 'bivalve', level: 2, similar: ['turban', 'starfish', 'urchin'],
+  group: 'bivalve', level: 2, similar: ['turban', 'starfish', 'urchin', 'pearlOyster'],
   box: [-44, -40, 44, 48],
   draw(ctx) {
     const edge = '#3a1a16';
@@ -2147,7 +2147,7 @@ const urchin = {
 // ミズクラゲ: すきとおった まるい かさ。かさの まんなかに 4つの わ（胃と 生殖腺。ヨツメクラゲとも よばれる）。
 // かさの ふちに ほそく みじかい 触手が びっしり ならび、下に ひらひらした うで（口腕）が 4ほん。かさを ひらいたり とじたり して およぐ
 const jellyfish = {
-  group: 'jelly', level: 1, similar: ['manofwar', 'octopus', 'clione'],
+  group: 'jelly', level: 1, similar: ['manofwar', 'octopus', 'clione', 'seaNettle'],
   box: [-50, -32, 50, 44],
   draw(ctx) {
     const edge = 'rgba(70,110,170,0.95)';
