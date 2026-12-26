@@ -1335,7 +1335,7 @@ function tomatoEye(ctx, x, y, r, k, px, seed) {
 }
 
 const tomatoFrog = {
-  group: 'narrowMouth', level: 2, similar: ['strawberryPoisonFrog', 'hornedFrog', 'rainFrog'],
+  group: 'narrowMouth', level: 2, similar: ['hornedFrog', 'rainFrog'],
   box: [-74.6, -36, 66.8, 53],
   draw(ctx) {
     const { c, thighJ } = TOMATO;

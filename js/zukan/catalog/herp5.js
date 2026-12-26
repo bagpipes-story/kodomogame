@@ -184,7 +184,7 @@ const JTF = {
   far: chain([[-13, 19, 5], [-8, 30, 3.6], [-11.6, 38, 2.6], [-14.6, 39.8, 2.2]], 3), // むこうの まえあし（てまえより すこし 上＝おく）
 };
 const japaneseTreeFrog = {
-  group: 'treeFrog', level: 1, similar: ['whitesTreeFrog', 'redEyedTreeFrog'],
+  group: 'treeFrog', level: 1, similar: ['whitesTreeFrog', 'redEyedTreeFrog', 'glassFrog'],
   box: [-57, -22, 34, 48],
   draw(ctx) {
     const edge = '#2a4a16';
@@ -267,7 +267,7 @@ const TOAD = {
   far: chain([[-15, 16, 6], [-13.6, 29, 4.4], [-17.6, 40, 3.2], [-22, 42, 2.8]], 3), // むこうの まえあし
 };
 const japaneseToad = {
-  group: 'toad', level: 1, similar: ['bullfrog', 'hornedFrog'],
+  group: 'toad', level: 1, similar: ['bullfrog', 'hornedFrog', 'rainFrog', 'leafHornFrog'],
   box: [-62, -24, 51, 46],
   draw(ctx) {
     const edge = '#3a2a18';
@@ -626,7 +626,7 @@ const HORN = {
   far: chain([[-3, 24, 5.2], [-1.6, 34, 3.8], [-6.6, 41, 3], [-10.4, 42.6, 2.6]], 3), // むこうの まえあし
 };
 const hornedFrog = {
-  group: 'hornedFrog', level: 3, similar: ['japaneseToad'],
+  group: 'hornedFrog', level: 3, similar: ['japaneseToad', 'budgettFrog', 'leafHornFrog'],
   box: [-55, -31, 45, 46],
   draw(ctx) {
     const edge = '#22361a';
@@ -711,7 +711,7 @@ const AGAL = {
   far: chain([[-14, 12, 4], [-9, 27, 2.8], [-14.6, 38.2, 2], [-18, 40.2, 1.8]], 2.5), // むこうの まえあし（てまえより すこし 上＝おく）
 };
 const redEyedTreeFrog = {
-  group: 'treeFrog', level: 3, similar: ['japaneseTreeFrog', 'whitesTreeFrog'],
+  group: 'treeFrog', level: 3, similar: ['japaneseTreeFrog', 'whitesTreeFrog', 'glassFrog'],
   box: [-55, -27, 32, 48],
   draw(ctx) {
     const edge = '#1c3a16';

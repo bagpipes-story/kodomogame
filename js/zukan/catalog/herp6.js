@@ -889,7 +889,7 @@ function spikeMemo(key, make) {
   return spikeStore.get(key);
 }
 const beardedDragon = {
-  group: 'agama', level: 2, similar: ['frilledLizard', 'thornyDevil'],
+  group: 'agama', level: 2, similar: ['frilledLizard', 'thornyDevil', 'tuatara'],
   box: [-98, -12, 97, 37],
   draw(ctx) {
     const edge = '#5a4226';
@@ -1390,7 +1390,7 @@ const MOLOCH = (() => {
   };
 })();
 const thornyDevil = {
-  group: 'agama', level: 2, similar: ['beardedDragon'],
+  group: 'agama', level: 2, similar: ['beardedDragon', 'armadilloLizard'],
   box: [-93, -27, 56, 28],
   draw(ctx) {
     const edge = '#5a3416';
@@ -1787,7 +1787,7 @@ function gripToe(ctx, pts, w, fill, edge, ang, clawLen, nail, bend = -0.42) {
 }
 
 const marineIguana = {
-  group: 'iguana', level: 2, similar: ['greenIguana', 'komodoDragon'],
+  group: 'iguana', level: 2, similar: ['greenIguana', 'komodoDragon', 'tuatara'],
   box: [-100, -20, 98, 45],
   draw(ctx) {
     const edge = '#141618';
@@ -1952,7 +1952,7 @@ function lineStripe(c, M, a, b, th0, hw, color, { i0 = 0, i1 = M.N - 1, taper = 
 // （むこうの わきの 1本は かくれる）。目の うしろに こい すじ。おなかは きいろっぽい。うろこは なめらかで すこし つや。
 // ヤマカガシとの ちがい: あか・くろの わきの もよう と くびの きいろい おびが なく、すっきりした くろい すじ。マムシとの ちがい: ほそながく まるい もようが ない
 const fourLinedSnake = {
-  group: 'colubrid', level: 2, similar: ['yamakagashi', 'mamushi'],
+  group: 'colubrid', level: 2, similar: ['yamakagashi', 'mamushi', 'flyingSnake'],
   box: [-97, -19, 96, 14],
   draw(ctx) {
     const M = snakeBody({

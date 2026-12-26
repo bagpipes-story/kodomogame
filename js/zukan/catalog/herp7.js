@@ -713,7 +713,7 @@ const SULCATA = (() => {
   };
 })();
 const sulcataTortoise = {
-  group: 'tortoise', level: 2, similar: ['galapagosTortoise', 'starTortoise'],
+  group: 'tortoise', level: 2, similar: ['galapagosTortoise', 'starTortoise', 'pancakeTortoise'],
   box: [-92, -40, 80, 39],
   draw(ctx) {
     const T = SULCATA;
@@ -999,7 +999,7 @@ function starScute(ctx, S, u0, u1, f0, f1, rays, seed, yel, dim) {
   shape(ctx, poly, yel, null);
 }
 const starTortoise = {
-  group: 'tortoise', level: 2, similar: ['sulcataTortoise', 'galapagosTortoise'],
+  group: 'tortoise', level: 2, similar: ['sulcataTortoise', 'galapagosTortoise', 'pancakeTortoise'],
   box: [-82, -50, 72, 37],
   draw(ctx) {
     const T = STAR;
@@ -1514,7 +1514,7 @@ const MATA = (() => {
   };
 })();
 const matamata = {
-  group: 'chelid', level: 3, similar: ['alligatorSnappingTurtle', 'snappingTurtle'],
+  group: 'chelid', level: 3, similar: ['alligatorSnappingTurtle', 'snappingTurtle', 'snakeNeckedTurtle'],
   box: [-91, -23, 85, 24],
   draw(ctx) {
     const T = MATA;
@@ -1948,7 +1948,7 @@ const SCHLEGEL = {
   far: chain([[-13, 19, 4.6], [-8, 30, 3.4], [-11.6, 38, 2.4], [-14.6, 39.8, 2]], 3), // むこうの まえあし
 };
 const schlegelsFrog = {
-  group: 'rhacophorid', level: 2, similar: ['japaneseTreeFrog', 'whitesTreeFrog'],
+  group: 'rhacophorid', level: 2, similar: ['japaneseTreeFrog', 'whitesTreeFrog', 'wallacesFlyingFrog'],
   box: [-62, -18, 38, 48],
   draw(ctx) {
     const edge = '#1e4812';

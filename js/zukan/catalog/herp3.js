@@ -1003,7 +1003,7 @@ const yamakagashi = {
 // わきの まだらは 中が うすい。あたまの 上に こげちゃの やじるし（やりの 先）の 形。目から あごへ こい すじ。
 // ひとみは たて長（ニシキヘビの なかまは たて長）だが、こい 目なので 目だたない
 const burmesePython = {
-  group: 'python', level: 2, similar: ['habu'],
+  group: 'python', level: 2, similar: ['habu', 'ballPython'],
   box: [-96, -56, 84, 32],
   draw(ctx) {
     const M = snakeBody({

@@ -1334,7 +1334,7 @@ const TOKAY = (() => {
   };
 })();
 const tokayGecko = {
-  group: 'gecko', level: 3, similar: ['japaneseGecko', 'leopardGecko'],
+  group: 'gecko', level: 3, similar: ['japaneseGecko', 'leopardGecko', 'crestedGecko', 'leafTailedGecko'],
   box: [-99, -18, 94, 24],
   draw(ctx) {
     const edge = '#2a3038';
@@ -1608,7 +1608,7 @@ const KINOBORI = (() => {
   };
 })();
 const okinawaTreeLizard = {
-  group: 'agama', level: 2, similar: ['japaneseGrassLizard', 'greenAnole'],
+  group: 'agama', level: 2, similar: ['japaneseGrassLizard', 'greenAnole', 'flyingLizard'],
   box: [-93, -27, 60, 43],
   draw(ctx) {
     const edge = '#22361a';
@@ -1779,7 +1779,7 @@ function ringedHorn(ctx, base, tip, w0, bend, fill, edge, ringC) {
 }
 
 const jacksonsChameleon = {
-  group: 'chameleon', level: 2, similar: ['veiledChameleon'],
+  group: 'chameleon', level: 2, similar: ['veiledChameleon', 'pantherChameleon'],
   box: [-78, -36, 58, 41],
   draw(ctx) {
     const edge = '#1a3412';
@@ -1892,7 +1892,7 @@ const RAT = {
   ],
 };
 const japaneseRatSnake = {
-  group: 'colubrid', level: 3, similar: ['yamakagashi', 'fourLinedSnake', 'mamushi'],
+  group: 'colubrid', level: 3, similar: ['yamakagashi', 'fourLinedSnake', 'mamushi', 'cornSnake'],
   box: [-50, -24, 32, 21],
   draw(ctx) {
     const M = spikeMemo('ratJ7', () => snakeBody({
@@ -2097,7 +2097,7 @@ const ratSnakeAdult = {
 // あたまの 上は こい ちゃいろ。おなかは しろっぽい。うろこは なめらかで すこし つや。
 // エラブウミヘビとの ちがい: ほそい・あたまが ひらたく ひろい・しっぽは まるく ほそい。サンゴヘビとの ちがい: あか・きいろが ない、あたまが ひらたく 目が 見える
 const japaneseOddToothSnake = {
-  group: 'colubrid', level: 3, similar: ['seaKrait', 'coralSnake', 'mamushi'],
+  group: 'colubrid', level: 3, similar: ['seaKrait', 'coralSnake', 'mamushi', 'eggEatingSnake'],
   box: [-79, -19, 88, 17],
   draw(ctx) {
     const M = spikeMemo('odd', () => snakeBody({
@@ -2579,7 +2579,7 @@ const seaKrait = {
 //  - しっぽの 先を からだの 上へ まいて もどす 形を やめた。くろと きいろの 輪の まるい 先が、くろい はなさきに きいろい おびの
 //    あたまと そっくりで、あたまが 2つ ある ヘビや、どちらが あたまか わからない 絵に 見えた。しっぽは ひくく うしろへ ながし、ほそく とがらせる
 const coralSnake = {
-  group: 'elapid', level: 2, similar: ['japaneseOddToothSnake', 'seaKrait'],
+  group: 'elapid', level: 2, similar: ['japaneseOddToothSnake', 'seaKrait', 'cornSnake'],
   box: [-61, -20, 74, 16],
   draw(ctx) {
     const M = spikeMemo('coral', () => snakeBody({

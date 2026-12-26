@@ -1547,7 +1547,7 @@ function croKnob(ctx, x, y, r, rnd, orange, tip = 0.5) {
   shape(ctx, k, null, 'rgba(10,6,4,0.55)', 0.35);
 }
 const crocodileNewt = {
-  group: 'newt', level: 3, similar: ['swordtailNewt', 'fireSalamander'],
+  group: 'newt', level: 3, similar: ['swordtailNewt', 'fireSalamander', 'greatCrestedNewt'],
   box: [-89, -12, 86, 21],
   draw(ctx) {
     const C = CROC;
@@ -1680,7 +1680,7 @@ const SWORD = (() => {
   };
 })();
 const swordtailNewt = {
-  group: 'newt', level: 3, similar: ['crocodileNewt', 'fireSalamander'],
+  group: 'newt', level: 3, similar: ['crocodileNewt', 'fireSalamander', 'greatCrestedNewt'],
   box: [-98, -10, 96, 21],
   draw(ctx) {
     const S = SWORD;

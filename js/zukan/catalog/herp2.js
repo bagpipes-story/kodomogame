@@ -398,7 +398,7 @@ const LEO = (() => {
   };
 })();
 const leopardGecko = {
-  group: 'eyelidGecko', level: 3, similar: ['japaneseGecko'],
+  group: 'eyelidGecko', level: 3, similar: ['japaneseGecko', 'crestedGecko'],
   box: [-94, -18, 66, 28],
   draw(ctx) {
     const edge = '#4a3418';
@@ -886,7 +886,7 @@ function mitten(ctx, w, top, bar, fill, farFill, edge, lean = 1) {
 }
 
 const veiledChameleon = {
-  group: 'chameleon', level: 1, similar: ['greenIguana'],
+  group: 'chameleon', level: 1, similar: ['greenIguana', 'pantherChameleon'],
   box: [-78, -60, 76, 48],
   draw(ctx) {
     const edge = '#1a3412';

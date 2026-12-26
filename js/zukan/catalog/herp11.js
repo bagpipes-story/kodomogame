@@ -1994,7 +1994,7 @@ function ballBody() {
   return M;
 }
 const ballPython = {
-  group: 'python', level: 2, similar: ['burmesePython', 'greenAnaconda'],
+  group: 'python', level: 2, similar: ['burmesePython'],
   box: [-93, -34, 52, 25],
   draw(ctx) {
     const M = spikeMemo('ball', ballBody);
@@ -2659,5 +2659,5 @@ export const MARK_POINTS = {
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 
 // 2まいめの 絵
-armadilloLizard.alt = { ...lizardWalking, marks: [[1, -26.7, -8], [2, 33, 0], [3, 4, 5]] };
+armadilloLizard.alt = { ...lizardWalking, marks: [[1, -20, -9, 1], [2, 33, 0], [3, 4, 5]] };
 ballPython.alt = { ...ballRolled, marks: [[0, -17.4, -4.6], [2, -2.5, -17.7], [3, 11.6, -30]] };

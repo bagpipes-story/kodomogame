@@ -861,7 +861,7 @@ const TORTOISE = (() => {
   };
 })();
 const galapagosTortoise = {
-  group: 'tortoise', level: 1, similar: ['reevesTurtle'],
+  group: 'tortoise', level: 1, similar: ['reevesTurtle', 'redFootTortoise'],
   box: [-96, -43, 66, 45],
   draw(ctx) {
     const T = TORTOISE;
