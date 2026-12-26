@@ -33,8 +33,8 @@ const LOADERS = {
     import('./catalog/bird17.js'), import('./catalog/bird18.js'), import('./catalog/bird19.js'), import('./catalog/bird20.js'),
     import('../i18n/zukan/bird.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
-  // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）、fresh5・fresh6.js = v0.28.0 で 足した 20種、fresh7〜fresh9.js = v0.40.0 で 足した 27種、fresh10.js = v0.40.1 で 入れかえた 3種（にほんの いきものを 先に）
-  fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('./catalog/fresh5.js'), import('./catalog/fresh6.js'), import('./catalog/fresh7.js'), import('./catalog/fresh8.js'), import('./catalog/fresh9.js'), import('./catalog/fresh10.js'), import('../i18n/zukan/fresh.js')])
+  // たんすい（v0.23.0）: fresh.js = なかまと タブ、fresh2〜fresh4.js = 絵（30種）、fresh5・fresh6.js = v0.28.0 で 足した 20種、fresh7〜fresh9.js = v0.40.0 で 足した 27種、fresh10.js = v0.40.1 で 入れかえた 3種（にほんの いきものを 先に）、fresh11〜fresh14.js = v0.50.0 の 20種（水族館・ペットで 人気の もの）
+  fresh: () => Promise.all([import('./catalog/fresh.js'), import('./catalog/fresh2.js'), import('./catalog/fresh3.js'), import('./catalog/fresh4.js'), import('./catalog/fresh5.js'), import('./catalog/fresh6.js'), import('./catalog/fresh7.js'), import('./catalog/fresh8.js'), import('./catalog/fresh9.js'), import('./catalog/fresh10.js'), import('./catalog/fresh11.js'), import('./catalog/fresh12.js'), import('./catalog/fresh13.js'), import('./catalog/fresh14.js'), import('../i18n/zukan/fresh.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
   // しんかい（v0.24.0）: deep.js = なかまと タブ、deep2〜deep4.js = 絵（30種）、deep5・deep6.js = v0.29.0 で 足した 20種、deep7・deep8.js = v0.41.0 で 足した 種類、deep9・deep10.js = v0.42.0 で 足した 11種
   deep: () => Promise.all([import('./catalog/deep.js'), import('./catalog/deep2.js'), import('./catalog/deep3.js'), import('./catalog/deep4.js'), import('./catalog/deep5.js'), import('./catalog/deep6.js'), import('./catalog/deep7.js'), import('./catalog/deep8.js'), import('./catalog/deep9.js'), import('./catalog/deep10.js'), import('../i18n/zukan/deep.js')])

@@ -79,6 +79,10 @@ import * as freshCatalog7 from '../js/zukan/catalog/fresh7.js';
 import * as freshCatalog8 from '../js/zukan/catalog/fresh8.js';
 import * as freshCatalog9 from '../js/zukan/catalog/fresh9.js';
 import * as freshCatalog10 from '../js/zukan/catalog/fresh10.js';
+import * as freshCatalog11 from '../js/zukan/catalog/fresh11.js';
+import * as freshCatalog12 from '../js/zukan/catalog/fresh12.js';
+import * as freshCatalog13 from '../js/zukan/catalog/fresh13.js';
+import * as freshCatalog14 from '../js/zukan/catalog/fresh14.js';
 import { ZUKAN_TEXT as freshText } from '../js/i18n/zukan/fresh.js';
 import * as deepCatalog1 from '../js/zukan/catalog/deep.js';
 import * as deepCatalog2 from '../js/zukan/catalog/deep2.js';
@@ -345,16 +349,16 @@ assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('greyHeron'), 'ペ�
 assert.ok(hasZukanArt('fresh'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['fresh', freshCatalog1], ['fresh2', freshCatalog2], ['fresh3', freshCatalog3], ['fresh4', freshCatalog4], ['fresh5', freshCatalog5], ['fresh6', freshCatalog6], ['fresh7', freshCatalog7], ['fresh8', freshCatalog8], ['fresh9', freshCatalog9], ['fresh10', freshCatalog10]]) {
+  for (const [file, cat] of [['fresh', freshCatalog1], ['fresh2', freshCatalog2], ['fresh3', freshCatalog3], ['fresh4', freshCatalog4], ['fresh5', freshCatalog5], ['fresh6', freshCatalog6], ['fresh7', freshCatalog7], ['fresh8', freshCatalog8], ['fresh9', freshCatalog9], ['fresh10', freshCatalog10], ['fresh11', freshCatalog11], ['fresh12', freshCatalog12], ['fresh13', freshCatalog13], ['fresh14', freshCatalog14]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4, freshCatalog5, freshCatalog6, freshCatalog7, freshCatalog8, freshCatalog9, freshCatalog10);
+const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4, freshCatalog5, freshCatalog6, freshCatalog7, freshCatalog8, freshCatalog9, freshCatalog10, freshCatalog11, freshCatalog12, freshCatalog13, freshCatalog14);
 const nFresh = checkSet('fresh', freshCatalog, freshText);
-assert.strictEqual(nFresh, 80); // v0.40.0 で 80種（fresh7〜fresh9 に 30種。v0.28.0 は 50種）。v0.40.1 で 3種を 入れかえ（fresh10 に 3種）
+assert.strictEqual(nFresh, 100); // v0.50.0 で 100種（fresh11〜fresh14 に 20種）。v0.40.0 で 80種（fresh7〜fresh9 に 30種。v0.28.0 は 50種）。v0.40.1 で 3種を 入れかえ（fresh10 に 3種）
 for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // しんかい（v0.24.0）: 30種（バランスゲームと 同じ ID）。deep.js は なかまと タブ、絵は deep2〜deep4.js
