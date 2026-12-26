@@ -116,6 +116,10 @@ import * as herpCatalog6 from '../js/zukan/catalog/herp6.js';
 import * as herpCatalog7 from '../js/zukan/catalog/herp7.js';
 import * as herpCatalog8 from '../js/zukan/catalog/herp8.js';
 import * as herpCatalog9 from '../js/zukan/catalog/herp9.js';
+import * as herpCatalog10 from '../js/zukan/catalog/herp10.js';
+import * as herpCatalog11 from '../js/zukan/catalog/herp11.js';
+import * as herpCatalog12 from '../js/zukan/catalog/herp12.js';
+import * as herpCatalog13 from '../js/zukan/catalog/herp13.js';
 import { ZUKAN_TEXT as herpText } from '../js/i18n/zukan/herp.js';
 import * as plantCatalog1 from '../js/zukan/catalog/plant.js';
 import * as plantCatalog2 from '../js/zukan/catalog/plant2.js';
@@ -403,22 +407,22 @@ assert.strictEqual(nDino, 70); // v0.44.0 で 70種（つみきと 同じ 30種 
 }
 for (const id of Object.keys(dinoText.species)) assert.ok(dinoCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
-// はちゅうるい・りょうせいるい（v0.26.0。v0.31.0 で 50種、v0.34.0 で 70種）: ずかんだけの なかま。herp.js は なかまと タブ、絵は herp2〜herp9.js
+// はちゅうるい・りょうせいるい（v0.26.0。v0.31.0 で 50種、v0.34.0 で 70種、v0.51.0 で 90種）: ずかんだけの なかま。herp.js は なかまと タブ、絵は herp2〜herp13.js
 assert.ok(hasZukanArt('herp'));
 assert.ok(!BLOCK_SETS.herp, 'はちゅうるい・りょうせいるいは つみきに しない（ずかんだけ）');
 for (const s of ZUKAN_ONLY_SETS) assert.ok(hasZukanArt(s), `ずかんだけの なかま ${s} に ずかん画が ない`);
 {
   const seen = new Set();
-  for (const [file, cat] of [['herp', herpCatalog1], ['herp2', herpCatalog2], ['herp3', herpCatalog3], ['herp4', herpCatalog4], ['herp5', herpCatalog5], ['herp6', herpCatalog6], ['herp7', herpCatalog7], ['herp8', herpCatalog8], ['herp9', herpCatalog9]]) {
+  for (const [file, cat] of [['herp', herpCatalog1], ['herp2', herpCatalog2], ['herp3', herpCatalog3], ['herp4', herpCatalog4], ['herp5', herpCatalog5], ['herp6', herpCatalog6], ['herp7', herpCatalog7], ['herp8', herpCatalog8], ['herp9', herpCatalog9], ['herp10', herpCatalog10], ['herp11', herpCatalog11], ['herp12', herpCatalog12], ['herp13', herpCatalog13]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herpCatalog4, herpCatalog5, herpCatalog6, herpCatalog7, herpCatalog8, herpCatalog9);
+const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herpCatalog4, herpCatalog5, herpCatalog6, herpCatalog7, herpCatalog8, herpCatalog9, herpCatalog10, herpCatalog11, herpCatalog12, herpCatalog13);
 const nHerp = checkSet('herp', herpCatalog, herpText);
-assert.strictEqual(nHerp, 70); // v0.31.0 で 50種（herp6・herp7 に 20種）、v0.34.0 で 70種（herp8・herp9 に 20種）
+assert.strictEqual(nHerp, 90); // v0.51.0 で 90種（herp10〜herp13 に 20種）。v0.31.0 で 50種（herp6・herp7 に 20種）、v0.34.0 で 70種（herp8・herp9 に 20種）
 for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 {
   // つみきが ないので かんたん（level 1）・ふつう（level 2 まで）の 顔ぶれも ずかん画から。10問に 足りる 数（同じ 子ばかりに しない）
