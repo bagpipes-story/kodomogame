@@ -290,7 +290,7 @@ const goldfish = {
 // うろこは なく ぬるぬる。せびれは とても 小さい。しりびれは とても 長く、小さな まるい おびれに つながる。
 // 色: くろっぽい オリーブちゃいろに うすい まだら（イワトコナマズの ような きいろい 雲もようは ない）。おなかは 白っぽい
 const catfish = {
-  group: 'catfish', level: 1, similar: ['rockCatfish', 'loach'],
+  group: 'catfish', level: 1, similar: ['rockCatfish', 'loach', 'redtailCatfish'],
   box: [-90, -31, 86, 27],
   draw(ctx) {
     const edge = '#16140a';
@@ -472,7 +472,7 @@ const BASS_T = {
   gill: [[-38, -18.4], [-32, -7], [-32.4, 5], [-37.6, 14.4], [-43, 17.4]],
 };
 const largemouthBass = {
-  group: 'sunfish', level: 1, similar: ['bluegill', 'snakehead'],
+  group: 'sunfish', level: 1, similar: ['bluegill', 'snakehead', 'akame', 'auchaPerch'],
   box: [-78, -36, 80, 33],
   draw(ctx) {
     const T = BASS_T;
@@ -533,7 +533,7 @@ const GILL_T = {
   gill: [[-32, -23], [-26, -12], [-25, -2], [-28, 8], [-33, 16], [-38, 18.6]],
 };
 const bluegill = {
-  group: 'sunfish', level: 2, similar: ['largemouthBass'],
+  group: 'sunfish', level: 2, similar: ['largemouthBass', 'auchaPerch'],
   box: [-55, -44, 70, 41],
   draw(ctx) {
     const T = GILL_T;
@@ -607,7 +607,7 @@ const RAIGYO_T = {
   gill: [[-46, -10.4], [-41, -3], [-41.6, 5], [-46, 10.6], [-50.6, 11.6]],
 };
 const snakehead = {
-  group: 'snakehead', level: 2, similar: ['largemouthBass', 'eel'],
+  group: 'snakehead', level: 2, similar: ['largemouthBass', 'eel', 'polypterus'],
   box: [-81, -25, 82, 23],
   draw(ctx) {
     const T = RAIGYO_T;

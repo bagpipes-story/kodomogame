@@ -71,7 +71,7 @@ const SALA = {
   ],
 };
 const giantSalamander = {
-  group: 'salamander', level: 1, similar: ['newt', 'rockCatfish', 'softshellTurtle'],
+  group: 'salamander', level: 1, similar: ['newt', 'rockCatfish', 'softshellTurtle', 'baikalSeal'],
   box: [-70, -28, 72, 30],
   draw(ctx) {
     const edge = '#2a1c12';
@@ -405,7 +405,7 @@ function walkLimb(ctx, a, b, w, n, tone, edge, { paddle = 1, seed = 1, clawC = '
 // 資料の 数字: こうら 15〜30cm。こうらは まるい だえんで 平たく、やわらかい 皮に おおわれて 板の くぎり（もよう）が ない。ふちは やわらかい。
 // はなさきは つつの ように つき出る。くびが 長い。あしに 大きな みずかき、つめは 3本。オリーブがかった はいいろ〜はいちゃいろ
 const softshellTurtle = {
-  group: 'turtle', level: 2, similar: ['pondTurtle', 'giantSalamander', 'riverCrab'],
+  group: 'turtle', level: 2, similar: ['pondTurtle', 'giantSalamander', 'riverCrab', 'freshwaterRay'],
   box: [-78, -40, 46, 40],
   draw(ctx) {
     const edge = '#26281a';

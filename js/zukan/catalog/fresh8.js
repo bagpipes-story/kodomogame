@@ -136,7 +136,7 @@ function finDots(c, pts, n, seed, color, r0 = 0.5) {
 // おびれは 切れこみ、上の 先が 下より 長い（1.45ばい。ナマズ・イワトコナマズは ほぼ 同じ）。せなかと わきは もようの ない くろっぽい はいいろ、おなかは 白く、さかいが くっきり。
 // 目は 小さく 口の かどの すぐ 上。ひげは 2つい（上あごの 長い ひげと あごの 下の みじかい ひげ）。せびれは とても 小さく、しりびれは 長く おびれに つながる
 const biwaCatfish = {
-  group: 'catfish', level: 3, similar: ['catfish', 'rockCatfish'],
+  group: 'catfish', level: 3, similar: ['catfish', 'rockCatfish', 'redtailCatfish'],
   box: [-102, -31, 104, 28],
   draw(ctx) {
     const edge = '#14171a';
@@ -754,7 +754,7 @@ function drawGambusia(ctx, male) {
   });
 }
 const mosquitofish = {
-  group: 'livebearer', level: 2, similar: ['medaka', 'guppy'],
+  group: 'livebearer', level: 2, similar: ['medaka', 'guppy', 'fourEyedFish', 'swordtail'],
   box: [-63, -27, 70, 30],
   draw(ctx) {
     drawGambusia(ctx, false);

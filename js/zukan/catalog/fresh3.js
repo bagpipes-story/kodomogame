@@ -430,7 +430,7 @@ const sculpin = {
 // むなびれは 小さく まるい。はらびれは ない。せびれ・おびれ・しりびれが ひとつづき（せびれは からだの 1/3 あたりから）。
 // 色: せなかは こい オリーブ〜あおぐろ、おなかは 白〜きいろっぽい。もようは ない。うろこは ひふに うもれて 見えない
 const eel = {
-  group: 'eel', level: 1, similar: ['lamprey', 'loach', 'rockCatfish'],
+  group: 'eel', level: 1, similar: ['lamprey', 'loach', 'rockCatfish', 'lungfish'],
   box: [-80, -29, 81, 31],
   draw(ctx) {
     const edge = '#12140c';

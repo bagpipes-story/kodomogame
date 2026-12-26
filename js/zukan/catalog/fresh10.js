@@ -167,7 +167,7 @@ const KOI_HI_HEAD = [[-70.6, -10.4], [-64, -15.6], [-57, -19.6], [-51, -22.4], [
 const KOI_HI_MID = [[-33, -27], [-33.6, -18], [-31, -11.4], [-27.4, -8], [-25.4, -2.6], [-19.6, 0.8], [-13.4, 2], [-8.4, -0.6], [-3, 1.2], [3, 2.6], [8.6, 0.2], [11.4, -5], [15.6, -9.4], [17, -15], [16.4, -21], [17.4, -27]];
 const KOI_HI_REAR = [[26, -24], [26.4, -14.6], [29, -9.6], [30.6, -4.6], [35.6, -1.6], [41, -0.6], [45.6, -3.4], [50, -5], [52.4, -9.6], [53.4, -17]];
 const koi = {
-  group: 'carp', level: 1, similar: ['carp', 'goldfish', 'crucianCarp'],
+  group: 'carp', level: 1, similar: ['carp', 'goldfish', 'crucianCarp', 'ranchu'],
   box: [-80, -39, 87, 35],
   draw(ctx) {
     const T = KOI_T;
@@ -538,7 +538,7 @@ function archerF(ctx, Q, open = false) {
   };
 }
 const archerfish = {
-  group: 'archerfish', level: 2, similar: ['angelfish', 'bluegill'],
+  group: 'archerfish', level: 2, similar: ['angelfish', 'bluegill', 'greenPuffer'],
   box: [-66, -37, 71, 40],
   draw(ctx) {
     fishAt(ctx, archerF(ctx, FLAT), FLAT);

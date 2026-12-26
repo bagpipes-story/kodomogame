@@ -196,7 +196,7 @@ const neonTetra = {
 // 1.5〜2.5m。ふとく ながい つつ形で、おの 先へ ほそく とがる。あたまは ひらたく、目は 小さい。のど（あごの 下）が オレンジ。
 // せびれ・はらびれ・おびれは なく、しりびれ 1まいが おなかがわに おの 先まで 長く つづく（これを 波うたせて およぐ）。むなびれは 小さい
 const electricEel = {
-  group: 'electricEel', level: 1, similar: ['eel', 'snakehead'],
+  group: 'electricEel', level: 1, similar: ['eel', 'snakehead', 'lungfish'],
   box: [-87, -24, 85, 24],
   draw(ctx) {
     const edge = '#16140f';
@@ -249,7 +249,7 @@ const electricEel = {
 // 2〜3m。長い つつ形の からだ。あたまは ひらたく ほねばって みどりがかり、口は うわむき（下あごが 前へ 出る）。うろこは とても 大きい。
 // からだの うしろ半分は うろこの ふちが あかく、おへ むかって あかが ふえる。せびれと しりびれは うしろに より、小さく まるい おびれの すぐ 前まで つづく
 const arapaima = {
-  group: 'arowana', level: 2, similar: ['arowana', 'alligatorGar'],
+  group: 'arowana', level: 2, similar: ['arowana', 'alligatorGar', 'riverDolphin'],
   box: [-90, -27, 85, 28],
   draw(ctx) {
     const edge = '#262e2a';
@@ -307,7 +307,7 @@ const arapaima = {
 // 3〜5cm の 小さな さかな（絵は 大きく）。からだは ほそく、口は うわむき、目が 大きい。おびれが からだと 同じ くらい 長い 大きな おうぎ形で、
 // オレンジ〜あかに くろい まだら（モザイク）、つけねに あおい つや。せびれは 旗の ように うしろへ なびく
 const guppy = {
-  group: 'livebearer', level: 1, similar: ['medaka', 'neonTetra'],
+  group: 'livebearer', level: 1, similar: ['medaka', 'neonTetra', 'swordtail', 'betta'],
   box: [-64, -35, 71, 34],
   draw(ctx) {
     const edge = '#3a3424';
@@ -369,7 +369,7 @@ const guppy = {
 // まるく ひらたい 円ばんの からだに、上へ 高く のびる せびれと 下へ 長く のびる しりびれ（ぜんたいは たてに 長い 三角〜ひし形）。
 // はらびれは 糸の ように 長い。ぎんいろに くろい たての しま 4本（1本は 目を とおる。3本めが いちばん 太く、ひれまで つづく）。目は あかい
 const angelfish = {
-  group: 'cichlid', level: 1, similar: ['piranha', 'bluegill'],
+  group: 'cichlid', level: 1, similar: ['piranha', 'bluegill', 'discus'],
   box: [-45, -67, 59, 67],
   draw(ctx) {
     const edge = '#2a2e32';
@@ -427,7 +427,7 @@ const angelfish = {
 // 2〜3m。とても 長い つつ形の からだ。口先は ワニの ように 長く はばが ひろい（v0.28.2: 口を ひらいて するどい 歯を 見せる）。
 // うろこは ひし形で かたく、ななめの 列に ならぶ。せびれと しりびれは おの すぐ 前。おびれは まるく、上が すこし 長い。うしろの からだと ひれに くろい まだら
 const alligatorGar = {
-  group: 'gar', level: 2, similar: ['arapaima', 'snakehead'],
+  group: 'gar', level: 2, similar: ['arapaima', 'snakehead', 'polypterus'],
   box: [-94, -23, 92, 24],
   draw(ctx) {
     const edge = '#262a1a';

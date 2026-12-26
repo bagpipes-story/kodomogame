@@ -840,7 +840,7 @@ const GIGI_T = {
   gill: [[-43, -9.2], [-39, -3], [-39.6, 5], [-43, 10.2]],
 };
 const gigi = {
-  group: 'catfish', level: 3, similar: ['catfish', 'torrentCatfish', 'rockCatfish'],
+  group: 'catfish', level: 3, similar: ['catfish', 'torrentCatfish', 'rockCatfish', 'redtailCatfish'],
   box: [-78, -32, 86, 26],
   draw(ctx) {
     const T = GIGI_T;
@@ -921,7 +921,7 @@ const gigi = {
 //   ひげは ねもとを 太く、口の まわりから 4本が べつべつの むきへ（「ひげの ある ナマズ」が さいしょに 見える ように）。
 //   ひれは からだの りんかくから はっきり はみ出す 大きさに（小さいと つつ だけが 目に 入る）。白い つやの すじは 描かない
 const torrentCatfish = {
-  group: 'catfish', level: 3, similar: ['gigi', 'loach', 'catfish'],
+  group: 'catfish', level: 3, similar: ['gigi', 'loach', 'catfish', 'upsideDownCatfish'],
   box: [-84, -20, 80, 23],
   draw(ctx) {
     const edge = '#4a1c0c';
