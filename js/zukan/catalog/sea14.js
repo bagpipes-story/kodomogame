@@ -1492,7 +1492,7 @@ export const MARK_POINTS = {
   pearlOyster: [[26, -36], [-42.6, 53.6], null, null],
   mussel: [[-37, 35], [42, -2], [10, 45], [-74, 49]],
   razorClam: [[-34, -10], [-8, 0], [108, 38], [-78, -21]],
-  combJelly: [[-18.8, -28.2], [10.8, -8], [19, 40], [-9.8, 3.4]],
+  combJelly: [[-22.0, -28.2], [10.8, -8], [19, 40], [-9.8, 3.4]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 
