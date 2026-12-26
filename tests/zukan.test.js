@@ -68,6 +68,10 @@ import * as birdCatalog17 from '../js/zukan/catalog/bird17.js';
 import * as birdCatalog18 from '../js/zukan/catalog/bird18.js';
 import * as birdCatalog19 from '../js/zukan/catalog/bird19.js';
 import * as birdCatalog20 from '../js/zukan/catalog/bird20.js';
+import * as birdCatalog21 from '../js/zukan/catalog/bird21.js';
+import * as birdCatalog22 from '../js/zukan/catalog/bird22.js';
+import * as birdCatalog23 from '../js/zukan/catalog/bird23.js';
+import * as birdCatalog24 from '../js/zukan/catalog/bird24.js';
 import { ZUKAN_TEXT as birdText } from '../js/i18n/zukan/bird.js';
 import * as freshCatalog1 from '../js/zukan/catalog/fresh.js';
 import * as freshCatalog2 from '../js/zukan/catalog/fresh2.js';
@@ -335,16 +339,16 @@ assert.strictEqual(makeSet(animalCatalog, animalText).taxOrderOf('lion'), 'ネ�
 assert.ok(hasZukanArt('bird'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['bird', birdCatalog1], ['bird2', birdCatalog2], ['bird3', birdCatalog3], ['bird4', birdCatalog4], ['bird5', birdCatalog5], ['bird6', birdCatalog6], ['bird7', birdCatalog7], ['bird8', birdCatalog8], ['bird9', birdCatalog9], ['bird10', birdCatalog10], ['bird11', birdCatalog11], ['bird12', birdCatalog12], ['bird13', birdCatalog13], ['bird14', birdCatalog14], ['bird15', birdCatalog15], ['bird16', birdCatalog16], ['bird17', birdCatalog17], ['bird18', birdCatalog18], ['bird19', birdCatalog19], ['bird20', birdCatalog20]]) {
+  for (const [file, cat] of [['bird', birdCatalog1], ['bird2', birdCatalog2], ['bird3', birdCatalog3], ['bird4', birdCatalog4], ['bird5', birdCatalog5], ['bird6', birdCatalog6], ['bird7', birdCatalog7], ['bird8', birdCatalog8], ['bird9', birdCatalog9], ['bird10', birdCatalog10], ['bird11', birdCatalog11], ['bird12', birdCatalog12], ['bird13', birdCatalog13], ['bird14', birdCatalog14], ['bird15', birdCatalog15], ['bird16', birdCatalog16], ['bird17', birdCatalog17], ['bird18', birdCatalog18], ['bird19', birdCatalog19], ['bird20', birdCatalog20], ['bird21', birdCatalog21], ['bird22', birdCatalog22], ['bird23', birdCatalog23], ['bird24', birdCatalog24]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const birdCatalog = mergeCatalogs(birdCatalog1, birdCatalog2, birdCatalog3, birdCatalog4, birdCatalog5, birdCatalog6, birdCatalog7, birdCatalog8, birdCatalog9, birdCatalog10, birdCatalog11, birdCatalog12, birdCatalog13, birdCatalog14, birdCatalog15, birdCatalog16, birdCatalog17, birdCatalog18, birdCatalog19, birdCatalog20);
+const birdCatalog = mergeCatalogs(birdCatalog1, birdCatalog2, birdCatalog3, birdCatalog4, birdCatalog5, birdCatalog6, birdCatalog7, birdCatalog8, birdCatalog9, birdCatalog10, birdCatalog11, birdCatalog12, birdCatalog13, birdCatalog14, birdCatalog15, birdCatalog16, birdCatalog17, birdCatalog18, birdCatalog19, birdCatalog20, birdCatalog21, birdCatalog22, birdCatalog23, birdCatalog24);
 const nBird = checkSet('bird', birdCatalog, birdText);
-assert.strictEqual(nBird, 160); // 48種（つみきと 同じ ID）＋ v0.22.2 の 32種 ＋ v0.35.0 の 20種（ひがたの とり など）＋ v0.36.0 の 20種（ひがたと その まわりの とり）＋ v0.37.0 の 20種（にほんで みられる とり）＋ v0.48.0 の 20種（せかいの にんきの とり）
+assert.strictEqual(nBird, 180); // 48種（つみきと 同じ ID）＋ v0.22.2 の 32種 ＋ v0.35.0 の 20種（ひがたの とり など）＋ v0.36.0 の 20種（ひがたと その まわりの とり）＋ v0.37.0 の 20種（にほんで みられる とり）＋ v0.48.0 の 20種（せかいの にんきの とり）＋ v0.52.0 の 20種
 for (const id of Object.keys(birdText.species)) assert.ok(birdCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('sparrow'), 'スズメ');
 assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('greyHeron'), 'ペリカン');
