@@ -472,7 +472,7 @@ assert.strictEqual(a.name('ladybug'), 'ナナホシテントウ');
 assert.strictEqual(await loadZukanSet('pref'), null);
 
 assert.strictEqual((await loadZukanSet('sea')).name('whale'), 'シロナガスクジラ');
-assert.strictEqual((await loadZukanSet('sea')).ids.length, 140);
+assert.strictEqual((await loadZukanSet('sea')).ids.length, 160);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
