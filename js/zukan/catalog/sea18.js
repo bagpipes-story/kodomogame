@@ -152,7 +152,7 @@ const mxX = (tab, y) => {
   return tab[tab.length - 1][1];
 };
 const murexComb = {
-  group: 'snail', level: 2, similar: ['tritonTrumpet', 'turban'],
+  group: 'snail', level: 2, similar: ['turban', 'spiderConch'],
   box: [-60, -92, 82, 106],
   draw(ctx) {
     const edge = 'rgb(92,66,38)';
@@ -859,11 +859,13 @@ const flowerHatJelly = {
 // なぜ: 平らな 絵として かさと うでを べつべつに 描くと「おわんに 入れた レタス」「お皿の 上の ヒトデ」に 見えた。
 // 1つの 立体を 見る 高さだけ かえて うつせば、うでの つけねが 1つの まんなかに あつまり、かさも 平たい まま すじが つながる。
 // - かさ: はば 150 の ひらたい やわらかい 円ばん。18の ゆるい 波（1つずつ もちあがり方が ちがう）に、ちいさな 弁が 4まいずつ。
-//   大きな 弁だけだと 貝がらや パイの ふちに 見えた。色は まんなかの ちゃいろから ふちの すきとおった 乳いろへ
-// - うで: 8ほん。ふとい つけね → 5〜6ぽんの わき枝 → 小枝。芯は つけねがわで 見え、先ほど ちぢれた ふさに かくれる
+//   大きな 弁だけだと 貝がらや パイの ふちに 見えた。色は まんなかだけ ちゃいろ、外がわは すきとおった 青白い ゼリーの 色へ
+//   （ぜんぶ ちゃいろだと イソギンチャクや 料理の 皿に 見えた）
+// - うで: 8ほん。つけね → 4〜5ほんの わき枝 → 小枝。芯は つけねがわで 見え、先ほど ちぢれた ふさに かくれる
+//   よこからの 絵では むこうと よこの 5ほんを 高く 立てて、花たばの ように すきまを あけて ひらく
 //   （芯を ぜんぶ 上に のせると シカの つの・葉の すじ、ぜんぶ かくすと ポップコーンの かたまりに 見えた）
-// - ふさ: ふちどりを しないで、小さな まるい ひだを 光の むきで 6つの 色に わけて かさねる（ふちどると 1つずつ ビスケットに 見えた）
-// - ふさの あいだから、ひらたい へら形の かざり（付属器。白・うすい 青）が ところどころ 出る。ふちに 糸の しょくしゅは 描かない（本物に ない）
+// - ふさ: ふちどりを しないで、ほそく まるい ひだを 光の むきで 色わけして かさね、まわりに ぼんやりした もやを おく（ふちどると 1つずつ ビスケットに 見えた）
+// - うでの くきから、ひらたい へら形の かざり（付属器。白・うすい 青）が すこしだけ はえる。ふちに 糸の しょくしゅは 描かない（本物に ない）
 const UD_N = 18; // ふちの 波の 数
 const UD_LAP = 4; // 波 1つに ならぶ ちいさな 弁の 数
 const udWarp = (a) => 0.24 * Math.sin(a * 2 + 1) + 0.16 * Math.sin(a * 5 + 0.4); // 波の はばを ふぞろいに
@@ -873,14 +875,14 @@ const udAng = (k) => { // 波の 番号 → むき（むきが 番号に ゆが�
   return a;
 };
 // かさの 形: R = 半径、lift = もちあがる ところ [むき, はば, たかさ]、up = 波の そりの 大きさ
-function udBell({ R, lift = [], up = 2.4, wob = 0.02 }) {
+function udBell({ R, lift = [], up = 2.4, wob = 0.02, lobe = 1 }) {
   const bent = (k) => Math.sin(k * 2.4 + 0.6) * 0.6 + Math.sin(k * 5.1 + 2) * 0.55;
   const rim = (k) => {
     const a = udAng(k);
     const f = k - Math.floor(k);
     const n = ((Math.floor(k) % UD_N) + UD_N) % UD_N;
     const b = (0.5 - 0.5 * Math.cos(2 * PI * f)) ** 0.8 * (n ? 1 : 0.4); // かどの ない なだらかな 波（とがった 切れこみだと パイの ふちに 見える）
-    let r = R * (1 + wob * Math.sin(a * 2 + 0.5) + wob * 0.8 * Math.sin(a * 3 + 2)) * (0.95 + (0.032 + 0.018 * bent(n + 3)) * b);
+    let r = R * (1 + wob * Math.sin(a * 2 + 0.5) + wob * 0.8 * Math.sin(a * 3 + 2)) * (0.95 + (0.032 + 0.018 * bent(n + 3)) * b * lobe);
     let z = 3 + 1.6 * Math.sin(a * 2 + 2.2) + 1.1 * Math.sin(a * 5) + up * b * bent(n);
     for (const [c, w, h] of lift) {
       const d = Math.atan2(Math.sin(a - c), Math.cos(a - c)) / w;
@@ -891,7 +893,7 @@ function udBell({ R, lift = [], up = 2.4, wob = 0.02 }) {
     return [a, r, z];
   };
   // ふちの ちいさな 弁（まるい せと あさい くぼみ）。面の いちばん 外がわ だけに きかせる
-  const lap = (k) => 0.017 * (Math.abs(Math.sin(k * UD_LAP * PI)) ** 0.7 - 0.4) * (0.8 + 0.35 * Math.sin(Math.floor(k * UD_LAP) * 2.3));
+  const lap = (k) => 0.012 * (Math.abs(Math.sin(k * UD_LAP * PI)) ** 0.9 - 0.4) * (0.8 + 0.35 * Math.sin(Math.floor(k * UD_LAP) * 2.3));
   return {
     rim,
     // 面の 点: k = 波の 番号（こまかく）、t = まんなか 0 → ふち 1
@@ -911,7 +913,10 @@ const cr = (P, t) => { // とおる 点を なめらかに つなぐ
   const [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(n, i + 2)]];
   return b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u ** 3));
 };
-function udArm({ a, path, seed, w = 9, side = 21, bare = 0.21, fine = 1, paddles = [], sg = seed % 2 ? 1 : -1 }) {
+// forks = わき枝 [bare からの ずれ, 長さの わりあい]。twist = 枝わかれの 面を 芯の まわりに まわす
+// （よこへ のびる うでは そのままだと 枝が 手前と むこうに わかれて、見る 人には 1本の 棒に 見える）
+const UD_FORKS = [[0, 1], [0.13, 0.94], [0.26, 0.8], [0.39, 0.64], [0.51, 0.5]];
+function udArm({ a, path, seed, w = 9, side = 21, bare = 0.21, fine = 1, forks = UD_FORKS, twist = 0, paddles = [], sg = seed % 2 ? 1 : -1 }) {
   const rnd = seeded(seed);
   for (let i = 0; i < 5; i++) rnd();
   const jit = (v) => (rnd() - 0.5) * 2 * v;
@@ -921,7 +926,10 @@ function udArm({ a, path, seed, w = 9, side = 21, bare = 0.21, fine = 1, paddles
   const frame = (C, i) => {
     const T = unit(v3(C[Math.min(C.length - 1, i + 1)], C[Math.max(0, i - 1)], -1));
     const S = unit(cross(T, [0, 0, 1]));
-    return [T, S, cross(S, T)];
+    const U = cross(S, T);
+    if (!twist) return [T, S, U];
+    const [c, q] = [Math.cos(twist), Math.sin(twist)];
+    return [T, v3(v3([0, 0, 0], S, c), U, q), v3(v3([0, 0, 0], U, c), S, -q)];
   };
   // ふさ: 枝の りょうわきから 外へ ひらく 小さな ひだの 扇。from = わきの ふさの はじまり、top = 上がわ（芯を かくす）ふさの はじまり。
   // つけねがわは まばらで 大きく、先ほど こまかく つまる（同じ 大きさが ならぶと ポップコーンに 見える）
@@ -963,19 +971,20 @@ function udArm({ a, path, seed, w = 9, side = 21, bare = 0.21, fine = 1, paddles
     }
     cover(Q, W, lvl < 2 ? 0.2 : 0.14, lvl < 2 ? 0.66 : 0.4, (lvl < 2 ? 3.7 : 3.2) * fine);
   };
+  const low = forks === UD_FORKS ? 0 : 0.2; // 高く 立つ うでは、枝わかれより 下の くきにも ふさを つける（はだかの くきは 木の みきに 見えた）
   const C = [];
   for (let j = 0; j <= 20; j++) C.push(cr(P, j / 20));
   const W = [w, w * 0.3];
   stems.push([C, W, 0]);
   // わき枝は 左右 かわるがわる。先ほど みじかい
-  [[0, 1], [0.13, 0.94], [0.26, 0.8], [0.39, 0.64], [0.51, 0.5]].forEach(([t, k], j) => branch(C, bare + t + jit(0.025), j % 2 ? -sg : sg, side * k * (0.92 + rnd() * 0.16), w * (0.52 - j * 0.05), 1));
-  cover(C, W, bare - 0.05, bare + 0.46, 3.7 * fine);
+  forks.forEach(([t, k], j) => branch(C, bare + t + jit(0.025), j % 2 ? -sg : sg, side * k * (0.92 + rnd() * 0.16), w * (0.52 - j * 0.05), 1));
+  cover(C, W, bare - 0.05 - low, bare + (forks === UD_FORKS ? 0.4 : 0.1), 3.7 * fine);
   // かざり: [芯の どこから, わきの むき, ながさ, はば, 青いか, まがり]
   const flaps = paddles.map(([t, s, L, wd, blue, bend]) => {
     const [T, S, U] = frame(C, Math.round(t * 20));
     return [v3(v3(mix3(C, t), U, 1.5), S, s * w * 0.4), unit(v3(v3(v3([0, 0, 0], T, 0.7), S, s * 0.95), U, 0.6)), L * 1.35, wd, blue, bend];
   });
-  return { C, stems, tufts, flaps };
+  return { C, stems, tufts, flaps, tall: forks !== UD_FORKS };
 }
 
 // 小さな まるい 形を たくさん 1つの パスで ぬる。list = [はじめの 点, 曲線の 6つの 数, …]（ひだ 1つ = 曲線 1本: 点を ならべるより まるくて はやい）。
@@ -998,17 +1007,17 @@ function blobs(ctx, list, color) {
   ctx.fill();
 }
 // かげの 台 → ひだの かげ → 光 → ひだの 先。ちゃいろ・みどりっぽい
-const UD_SKIN = [['#5f4c26', '#7c6333', '#967c44', '#ae985b', '#c6b47e', '#ebe0b9'], ['#544d2b', '#706737', '#898047', '#a2985f', '#bcb27e', '#e4ddb6']];
+const UD_SKIN = [['rgba(120,99,53,0.7)', '#8f7843', '#a28a54', '#b7a16c', '#cab78a', 'rgba(251,244,222,0.6)'], ['rgba(108,100,54,0.7)', '#837a45', '#988e56', '#ada46d', '#c2ba8b', 'rgba(249,245,224,0.6)']];
 
 // 立体の うで → ぬる ための 部品（うつした 点・かさなりの 順・あかるさ）。1ど つくったら とって おく（絵は いつも 同じ）
 function udProject(arm, see, light) {
   const raw = arm.tufts.map(([p, q, r, h, t]) => ({ p: see.p(p), q: see.p(q), r, h, t, d: see.d(q) })).sort((a, b) => b.d - a.d);
   // 手前の ふさに ほとんど かくれる ふさは はぶく（見た目は 同じで はやい）
   const T = [];
-  for (const t of raw) if (!T.some((o) => Math.hypot(o.q[0] - t.q[0], o.q[1] - t.q[1]) < o.r * 0.68)) T.push(t);
+  for (const t of raw) if (!T.some((o) => Math.hypot(o.q[0] - t.q[0], o.q[1] - t.q[1]) < o.r * 0.78)) T.push(t);
   const [d0, d1] = [Math.min(...T.map((t) => t.d)), Math.max(...T.map((t) => t.d))];
   const LAY = 2;
-  const layers = Array.from({ length: LAY }, () => ({ base: [], tip: [], tone: [[], [], [], []] }));
+  const layers = Array.from({ length: LAY }, () => ({ soft: [], base: [], tip: [], tone: [[], [], [], []] }));
   const [twigs, flaps] = [[], []];
   const li = (d) => Math.max(0, Math.min(LAY - 1, Math.floor(((d - d0) / (d1 - d0 + 0.01)) * LAY)));
   // うでの まんなかの 線からの ずれ（左上がわ = 光、右下がわ = かげ）で うで ぜんたいの まるみを 出す
@@ -1018,41 +1027,42 @@ function udProject(arm, see, light) {
     for (const p of axis) { const h = Math.hypot(p[0] - t[0], p[1] - t[1]); if (h < best) [best, a] = [h, p]; }
     return ((a[0] - t[0]) * 0.5 + (a[1] - t[1]) * 0.85) / 13;
   };
-  // ふさ 1つ = 外へ ひらく 小さな ゆび形の ひだの 扇（4〜5まい）。見る 人の ほうを むく ふさは まるく ひらく。
-  // まるい つぶを ならべると ブロッコリーに 見えた。ひだの 先が ばらばらに 出ると レースの へりに 見える
+  // ふさ 1つ = 外へ ひらく ほそい ゆび形の ひだの 扇（6〜8本）。見る 人の ほうを むく ふさは まるく ひらく。
+  // 先の われた はばの ある ひだに こい かげを つけると、かたい 葉（ブロッコリー・サンゴ）に 見えた。
+  // ほそく まるい ひだを うすい 色の 台に かさねると、水に ゆれる やわらかい へりに 見える
   const puff = (L, t, lum, near) => {
     const [vx, vy] = [t.q[0] - t.p[0], t.q[1] - t.p[1]];
     const face = Math.hypot(vx, vy) / t.r; // 1 = 横むき、0 = こちらむき
-    const open = face > 0.45 ? 0.95 + (1 - face) * 1.6 : PI * 0.86;
+    const open = face > 0.45 ? 1.05 + (1 - face) * 1.6 : PI * 0.88;
     const h0 = Math.atan2(vy, vx);
-    const n = t.r > 2.7 ? 5 : 4;
+    const n = t.r > 2.5 ? 7 : 5;
     const [ox, oy] = [t.p[0] + vx * 0.1, t.p[1] + vy * 0.1];
     const hem = [[ox, oy]];
     for (let i = 0; i < n; i++) {
       const e = (i / (n - 1)) * 2 - 1;
-      const h = h0 + e * open + Math.sin(i * 2.7 + t.h * 3) * 0.2;
-      const len = t.r * (1 - 0.2 * Math.abs(e) + 0.26 * Math.sin(i * 4.1 + t.h * 5)) * (0.75 + 0.25 * face);
+      const h = h0 + e * open + Math.sin(i * 2.7 + t.h * 3) * 0.16;
+      const len = t.r * (i % 2 ? 0.94 : 1.2) * (1 - 0.14 * Math.abs(e) + 0.2 * Math.sin(i * 4.1 + t.h * 5)) * (0.75 + 0.25 * face);
       const [cx, cy] = [Math.cos(h), Math.sin(h)];
-      const w = 0.56 + t.r * 0.095 + 0.08 * Math.sin(i * 1.9 + t.h * 7);
+      const w = 0.44 + t.r * 0.08 + 0.07 * Math.sin(i * 1.9 + t.h * 7);
+      const bend = 0.5 * Math.sin(i * 1.3 + t.h * 4);
       const pt = (u, v) => [ox + cx * len * u - cy * w * v, oy + cy * len * u + cx * w * v];
       const tip = pt(0.8, 0);
       if (near.some((o) => Math.hypot(o.m[0] - tip[0], o.m[1] - tip[1]) < o.r * 0.84)) continue; // 手前の ふさに かくれる ひだ
-      const q = lum - cx * 0.7 - cy * 1.05 + Math.sin(i * 3.3 + t.h) * 0.3;
-      // ひだの 先は もう 1ど 2つに わかれる（くぼみの 場所は 1まいずつ ちがう）。まるい 花びら形だと 多肉しょくぶつに 見えた
-      const [nk, nq] = [0.45 * Math.sin(i * 2.3 + t.h * 6), 0.66 + 0.12 * Math.sin(i * 3.1 + t.h * 4)];
-      if (q < 0.8) continue; // かげの ひだは 台の 色の まま（描く 数を へらす）
-      L.tone[Math.min(3, Math.floor(q - 0.5))].push([pt(0.02, 0), [...pt(0.75, -3), ...pt(1.5, -1.5 + nk), ...pt(nq, nk)], [...pt(1.45, 1.5 + nk), ...pt(0.7, 2.9), ...pt(0.02, 0)]]);
-      if (q > (i % 2 ? 2.7 : 2)) L.tip.push([pt(0.48, -0.6), [...pt(0.95, -2.7), ...pt(1.28, -0.7), ...pt(0.48, -0.6)]]);
+      const q = lum - cx * 0.6 - cy * 0.9 + Math.sin(i * 3.3 + t.h) * 0.35;
+      L.tone[Math.max(0, Math.min(3, Math.floor(q - 0.35)))].push([pt(0.12, 0), [...pt(1.32, -3.2 + bend), ...pt(1.32, 3.2 + bend), ...pt(0.12, 0)]]);
+      if (q > (i % 2 ? 2.2 : 1.5)) L.tip.push([pt(0.55, bend * 0.4), [...pt(1.24, -2.3 + bend), ...pt(1.24, 2.3 + bend), ...pt(0.55, bend * 0.4)]]);
     }
-    // かげの 台: ひだの 扇を ひとまわり 大きく つつむ、3つ こぶの 形（ひだと 同じ 数に すると おそい）
+    // 台: ひだの 扇の 根もとを つつむ、3つ こぶの やわらかい 形（ひだの 先は 台から 出して、へりを けばだたせる）
     for (let i = -1; i < 2; i++) {
       const g = open * 0.36;
       const at = (h, u) => [ox + Math.cos(h) * t.r * u, oy + Math.sin(h) * t.r * u];
       const c = h0 + i * open * 0.74;
       const f = 0.8 + 0.2 * face;
-      hem.push([...at(c - g * 1.25, 1.62 * f), ...at(c + g * 1.25, 1.62 * f), ...(i < 1 ? at(c + open * 0.37, 0.72 * f) : [ox, oy])]);
+      hem.push([...at(c - g * 1.25, 1.32 * f), ...at(c + g * 1.25, 1.32 * f), ...(i < 1 ? at(c + open * 0.37, 0.76 * f) : [ox, oy])]);
     }
     L.base.push(hem);
+    const [mx, my] = mix(t.p, t.q, 0.6);
+    if (!L.soft.some((o) => Math.hypot(o[0] - mx, o[1] - my) < 3.9)) L.soft.push([mx, my, 3.8]); // ちかい ものは 1つで まにあう（はやく する）
   };
   T.forEach((t) => { t.m = mix(t.p, t.q, 0.5); });
   T.forEach((t, i) => {
@@ -1067,14 +1077,14 @@ function udProject(arm, see, light) {
     const S0 = unit(cross(d, [0, 0.8, 0.6]));
     const sp = [0, 0.3, 0.65, 1].map((u) => see.p(v3(v3(p, d, L * u), S0, bend * L * Math.sin(u * 2.4) * 0.4)));
     // ひらたい リボンの へら: はばが すこし うねる（つるりと した しずく形だと 水てきに 見える）
-    const W = [1.4, 1.6, 2.4, 2.9, 3.9, 3.8, 4.6, 4.5, 2.8];
+    const W = [3.4, 2.3, 2.1, 2.5, 3.3, 3.7, 4.4, 4.2, 2.6]; // つけねは くきへ なだらかに ひろがる
     const S = snake(sp, W.map((v) => v * wd), 10);
-    const upto = (k) => [...S.up.slice(0, k), S.c[k], ...S.down.slice(0, k).reverse()];
     flaps.push({
       blue,
       outline: S.outline,
       wide: snake(sp, W.map((v) => v * wd + 0.5), 10).outline,
-      root: [upto(6), upto(4)],
+      a: sp[0],
+      b: sp[3],
       side: [...S.c.slice(3, 9), ...S.down.slice(3, 9).reverse()],
       gloss: S.c.slice(3, 9).map((_, i) => mix(S.up[i + 3], S.down[i + 3], 0.38)),
     });
@@ -1083,38 +1093,34 @@ function udProject(arm, see, light) {
 }
 // おなじ 色で かさならない うで どうしを 1つに まとめる（ぬる 回数を へらす）
 const udMerge = (list) => ({
-  layers: list[0].layers.map((_, i) => ({ base: list.flatMap((A) => A.layers[i].base), tip: list.flatMap((A) => A.layers[i].tip), tone: [0, 1, 2, 3].map((q) => list.flatMap((A) => A.layers[i].tone[q])) })),
+  layers: list[0].layers.map((_, i) => ({ soft: list.flatMap((A) => A.layers[i].soft), base: list.flatMap((A) => A.layers[i].base), tip: list.flatMap((A) => A.layers[i].tip), tone: [0, 1, 2, 3].map((q) => list.flatMap((A) => A.layers[i].tone[q])) })),
   twigs: list.flatMap((A) => A.twigs),
   flaps: list.flatMap((A) => A.flaps),
 });
 
 // うで 2ほん 1組を ぬる。far = 遠さ（うすく つめたい 色に する）。奥の 段から: かげ → ひだ（くらい 色 → あかるい 色）
 function udPaintArm(ctx, { layers, twigs, flaps }, { far = 0, skin = 0 } = {}) {
-  const c = (hex) => (far ? mixCol(hex, '#dfe3d6', far) : hex);
+  const c = (col) => (far && col[0] === '#' ? mixCol(col, '#dfe3d6', far) : col);
   const tone = UD_SKIN[skin].map(c);
-  blobs(ctx, twigs, c('#b5a670'));
-  layers.forEach((L, j) => {
-    // かざりは 手前の 段の ふさより さきに 描く: つけねが ふさに かくれて、はえて いる ように 見える
-    if (j) {
-      // 同じ 色は まとめて ぬる: ひとまわり 大きい ふち → からだ → つけねがわの くもり → かげの がわ → つや
-      const of = (f) => flaps.map(f).filter(Boolean);
-      if (flaps.length) {
-        blobs(ctx, of((f) => f.wide), 'rgba(138,136,106,0.8)');
-        blobs(ctx, of((f) => !f.blue && f.outline), '#f1eee0');
-        blobs(ctx, of((f) => f.blue && f.outline), '#cfdedf');
-        blobs(ctx, of((f) => f.root[0]), 'rgba(160,152,112,0.3)');
-        blobs(ctx, of((f) => f.root[1]), 'rgba(160,152,112,0.35)');
-        blobs(ctx, of((f) => f.side), 'rgba(140,146,128,0.22)');
-        lines(ctx, of((f) => f.gloss), 'rgba(255,255,255,0.6)', 0.35);
-      }
-    }
+  blobs(ctx, twigs, c('#d6ccaa'));
+  layers.forEach((L) => {
+    // ふさの まわりの ぼんやりした もや: 細い ひだの あいだを すきとおった 色で うめて、ぬれた ゼリーの やわらかさを 出す
+    for (const [x, y, q] of L.soft) glow(ctx, x, y, q, skin ? '160,154,100' : '172,148,94', 0.42);
     chips(ctx, L.base, tone[0], 0.15, 0.3);
     L.tone.forEach((l, i) => chips(ctx, l, tone[i + 1]));
     chips(ctx, L.tip, tone[5]);
   });
+  // かざりは さいごに 描き、つけねを くきの 色から とかす（ふさの 下から 先だけ 出すと、うでに ついて いない ものに 見えた）
+  for (const f of flaps) {
+    const g = (list) => lgrad(ctx, ...f.a, ...f.b, list);
+    shape(ctx, f.wide, g(['rgba(128,132,112,0)', 'rgba(128,132,112,0.35)', 'rgba(118,132,128,0.8)', 'rgba(118,132,128,0.8)']), null);
+    shape(ctx, f.outline, g(['rgba(226,221,198,0.5)', '#e9e6d6', ...(f.blue ? ['#dfe9e8', '#cfe0e4'] : ['#f3f3ea', '#f6f7f3'])]), null);
+    blobs(ctx, [f.side], 'rgba(130,146,140,0.2)');
+    lines(ctx, [f.gloss], 'rgba(255,255,255,0.7)', 0.4);
+  }
 }
 // うでの かげ: かさの 面に おちる やわらかい かげ（まんなかと 手前ほど こい）。これが ないと うでが 皿の 上に ういて 見える
-const udShade = (arms, see) => [23, 13].map((w) => arms.map((A) => snake(A.C.slice(0, 17).filter((_, i) => i % 4 === 0).map((p) => see.p([p[0] + 1.5, p[1] + 2, 1])), [w * 0.7, w, w, w * 0.7, w * 0.3], 6).outline));
+const udShade = (arms, see) => [24, 17, 10].map((w) => arms.map((A) => snake(A.C.slice(0, A.tall ? 9 : 17).filter((_, i) => i % 4 === 0).map((p) => see.p([p[0] + 1.5, p[1] + 2, 1])), [w * 0.7, w, w, w * 0.7, w * 0.3], 6).outline));
 // 太い つけね 8ほんと 大きな 枝: 1つの かたまりに ぬる（1本ずつ ふちどると、さした くきに 見える）
 function udRootShapes(arms, see) {
   // 先は ふさに かくれる ところで とめる。g = ふちの こい 線の ぶん ふとらせる（線を 引くより はやい）
@@ -1126,16 +1132,16 @@ function udRootShapes(arms, see) {
 }
 function udRoots(ctx, { main, all, wide }, see, hub) {
   const [hx, hy] = see.p([0, 0, hub[1]]);
-  blobs(ctx, wide, '#87764a');
-  blobs(ctx, all, '#b9aa76');
+  blobs(ctx, wide, 'rgba(150,146,112,0.75)');
+  blobs(ctx, all, '#d9d3b8');
   for (const s of main) {
     // まるみ: 右下を くらく、左上を あかるく（太さの むきの グラデーション）
     const [a, b] = s.up[5][0] + s.up[5][1] < s.down[5][0] + s.down[5][1] ? [s.up[5], s.down[5]] : [s.down[5], s.up[5]];
-    shape(ctx, s.outline, lgrad(ctx, a[0], a[1], b[0], b[1], ['#b9aa76', '#d5c99b', '#c1b27f', '#a08e58', '#816f3f']), null);
+    shape(ctx, s.outline, lgrad(ctx, a[0], a[1], b[0], b[1], ['#dddac5', '#f4f3e8', '#e6e4d2', '#d0ccb2', '#b4ae8c']), null);
   }
   // つけねの たての ひだ（つるつるの 棒だと 指や ヒトデに 見える）
-  hairs(ctx, main.flatMap((s, j) => [0.3, 0.52, 0.72].map((u, i) => s.c.slice(2, 10).map((_, n) => mix(s.up[n + 2], s.down[n + 2], u + 0.06 * Math.sin(n * 1.6 + i * 2 + j))))), 'rgba(122,102,54,0.38)', 0.35);
-  glow(ctx, hx - 0.6, hy - 0.6, hub[0], '213,200,160', 1);
+  hairs(ctx, main.flatMap((s, j) => [0.3, 0.52, 0.72].map((u, i) => s.c.slice(2, 10).map((_, n) => mix(s.up[n + 2], s.down[n + 2], u + 0.06 * Math.sin(n * 1.6 + i * 2 + j))))), 'rgba(150,140,100,0.22)', 0.4);
+  glow(ctx, hx - 0.6, hy - 0.6, hub[0], '235,232,215', 1);
 }
 // かさの 面の もよう（どちらの 絵も 同じ つくり方）。形を さきに 計算して とって おき、ぬる ときは 色ごとに まとめる
 function udSkinShapes(B, see, rnd) {
@@ -1177,10 +1183,10 @@ function udSkinShapes(B, see, rnd) {
   return { dip, white, short, grain, spots, canal, rim, band, wet };
 }
 function udSkin(ctx, S) {
-  blobs(ctx, S.dip, 'rgba(92,76,34,0.13)');
-  hairs(ctx, S.canal, 'rgba(236,228,196,0.35)', 0.4);
-  S.white.forEach((l, i) => blobs(ctx, l, `rgba(251,248,234,${[0.36, 0.52][i]})`));
-  blobs(ctx, S.short, 'rgba(251,248,234,0.5)');
+  blobs(ctx, S.dip, 'rgba(84,104,104,0.13)');
+  hairs(ctx, S.canal, 'rgba(246,248,240,0.45)', 0.4);
+  S.white.forEach((l, i) => blobs(ctx, l, `rgba(255,255,252,${[0.42, 0.72][i]})`));
+  blobs(ctx, S.short, 'rgba(255,255,252,0.62)');
   ctx.beginPath();
   for (const [x, y, e] of S.grain) {
     ctx.moveTo(x - e * 1.3, y);
@@ -1188,9 +1194,9 @@ function udSkin(ctx, S) {
     ctx.lineTo(x + e * 1.3, y);
     ctx.lineTo(x, y + e);
   }
-  ctx.fillStyle = 'rgba(86,70,28,0.26)';
+  ctx.fillStyle = 'rgba(98,86,46,0.24)';
   ctx.fill();
-  blobs(ctx, S.spots, 'rgba(255,254,246,0.72)');
+  blobs(ctx, S.spots, 'rgba(255,255,252,0.9)');
 }
 // ふちへ むかって すきとおる: 輪を かさねて うすく する（ふとい 線を きりぬきの 中で 引くと おそい）
 function udMargin(ctx, S) {
@@ -1198,23 +1204,23 @@ function udMargin(ctx, S) {
     ctx.beginPath();
     trace(ctx, S.rim, true);
     trace(ctx, l, true);
-    ctx.fillStyle = 'rgba(236,243,238,0.4)';
+    ctx.fillStyle = 'rgba(240,247,250,0.42)';
     ctx.fill();
   }
   blobs(ctx, S.wet, 'rgba(255,255,255,0.7)');
 }
-const UD_JELLY = ['#77673a', '#80703f', '#8d7e48', '#a09159', '#b9ad78', '#d3cba0'];
+const UD_JELLY = ['#83723c', '#8e7e46', '#9d9159', '#b0ab7f', '#bdc6b8', '#cbd9d9', '#dee9eb'];
 const udCache = new Map();
 const udOnce = (key, make) => { if (!udCache.has(key)) udCache.set(key, make()); return udCache.get(key); };
 
 const upsideDownJelly = {
   group: 'jelly', level: 2, similar: ['jellyfish', 'spottedjelly', 'nomuraJellyfish'],
-  box: [-74, -70, 76, 43],
+  box: [-77, -83, 77, 43.6],
   draw(ctx) {
     // 35度 上から 見る: 奥ゆきは 0.57ばい、高さは 0.82ばいに うつる
     const y = (p) => p[1] * 0.57 - p[2] * 0.82;
     const see = { y, p: (p) => [p[0], y(p)], d: (p) => p[1] * 0.8 + p[2] * 0.6 };
-    const B = udBell({ R: 76, lift: [[3.6, 0.42, 12], [0.75, 0.32, 7]], up: 3 });
+    const B = udBell({ R: 76, lift: [[3.6, 0.42, 10], [0.75, 0.32, 7]], up: 4, lobe: 1.4 });
     const skin = udOnce('sideSkin', () => udSkinShapes(B, see, seeded(18401)));
     const { rim } = skin;
     // ---- かさの 外がわ（下）: ふちの すぐ下に 見える やわらかい あつみ。波に そって まるく まわりこむ ----
@@ -1226,9 +1232,9 @@ const upsideDownJelly = {
       return mix(q, mix([q[0] * 0.95, q[1] * 0.95], [Math.cos(a) * r * 0.965, Math.sin(a) * r * 0.56 + 3 * f - 1.7], Math.max(0, Math.min(1, Math.sin(a) * 4))), g);
     };
     const under = Array.from({ length: UD_N * 4 }, (_, i) => low(i / 4));
-    shape(ctx, under, vgrad(ctx, 8, 46, ['#c3b98e', '#b6ab7c', '#dfe0cf']), 'rgba(143,129,86,0.8)', 0.4);
+    shape(ctx, under, vgrad(ctx, 8, 46, ['#cbd8d6', '#c6d4d4', '#e6eef0']), 'rgba(126,148,152,0.6)', 0.35);
     // しろい すじは ふちを こえて 外がわへ つづく（1つの からだに 見せる）
-    blobs(ctx, Array.from({ length: UD_N }, (_, k) => k + 0.5).filter((k) => Math.sin(udAng(k)) > 0.1).map((k) => [low(k - 0.17, 0), low(k + 0.17, 0), low(k + 0.12, 0.6), low(k, 0.88), low(k - 0.12, 0.6)]), 'rgba(252,249,236,0.5)');
+    blobs(ctx, Array.from({ length: UD_N }, (_, k) => k + 0.5).filter((k) => Math.sin(udAng(k)) > 0.1).map((k) => [low(k - 0.17, 0), low(k + 0.17, 0), low(k + 0.12, 0.6), low(k, 0.88), low(k - 0.12, 0.6)]), 'rgba(255,255,253,0.6)');
     // ---- かさの 内がわ（上の 面） ----
     ctx.save();
     ctx.scale(1, 0.62);
@@ -1237,27 +1243,30 @@ const upsideDownJelly = {
     // もようは ふちの 中に おさまる 形なので、きりぬき（おそい）は 使わない
     udSkin(ctx, skin);
     udMargin(ctx, skin);
-    shape(ctx, rim, null, 'rgba(146,132,88,0.85)', 0.4);
+    shape(ctx, rim, null, 'rgba(122,146,150,0.75)', 0.35);
     // ---- うで 8ほん: むこう → よこ → 手前 ----
     const { shade, arms } = udOnce('side', () => {
       // 色の おなじ 2ほんずつ（かさならない 組）を いっしょに ぬる
+      // むこうと よこの うでは 立ちあがって 花たばの ように ひらく。上の ほうで 枝わかれし、下は ほそい くきだけに して、
+      // うでと うでの あいだに すきまを あける（ぜんぶ ふさで うめると、かげが イソギンチャクと 同じ 丸い かたまりに なった）
+      const tall = { side: 27, bare: 0.3, fine: 0.98, forks: [[0, 0.8], [0.13, 1], [0.27, 0.95], [0.4, 0.75], [0.53, 0.55]] };
       const pairs = [
-        [{ far: 0.2 }, // むこう
-          { a: -1.36, path: [[4, 7], [15, 18], [28, 33, 0.05], [39, 45, 0.12], [51, 47, 0.26]], w: 10.5, bare: 0.18, seed: 18412, side: 24, paddles: [[0.66, 1, 9, 0.75, false, 0.3]] },
-          { a: -2.1, path: [[4, 7], [16, 18], [29, 32], [42, 44, -0.08], [54, 45, -0.2]], w: 10.5, bare: 0.18, seed: 18411, side: 24, paddles: [[0.55, 1, 13, 0.9, true, 0.3]] }],
-        [{ far: 0.07, skin: 1 }, // ななめ むこう
-          { a: -0.6, path: [[4, 7], [17, 17], [32, 33], [46, 43, 0.05], [60, 43, 0.12]], side: 23, seed: 18414, paddles: [[0.6, -1, 13, 0.9, false, 0.3], [0.8, 1, 11, 0.7, false, -0.3]] },
-          { a: -2.92, path: [[4, 7], [18, 15], [34, 29, 0.03], [49, 38, 0.06], [63, 37, 0.02]], side: 24, seed: 18413, paddles: [[0.66, -1, 10, 0.85, false, -0.3]] }],
+        [{ far: 0.12 }, // むこう
+          { a: -1.3, path: [[4, 7], [11, 22, 0.06], [20, 41, 0.14], [32, 55, 0.1], [50, 58, 0.12]], w: 8, seed: 18412, ...tall, side: 20, sg: 1 },
+          { a: -2.16, path: [[4, 7], [13, 22, -0.1], [25, 39, -0.18], [41, 50, -0.12], [60, 50, -0.16]], w: 8, seed: 18411, ...tall, side: 20, sg: -1 }],
+        [{ far: 0.04, skin: 1 }, // ななめ むこう
+          { a: -0.56, path: [[4, 7], [16, 19, 0.06], [31, 34, 0.12], [48, 43, 0.08], [67, 41, 0.02]], seed: 18414, ...tall, side: 24 },
+          { a: -2.92, path: [[4, 7], [18, 16, -0.06], [34, 33, -0.1], [52, 41, -0.06], [70, 40, -0.02]], seed: 18413, ...tall, side: 22, paddles: [[0.42, -1, 12, 1, true, 0.35]] }],
         [{}, // よこ
-          { a: 0.16, path: [[4, 7], [19, 12], [35, 18], [50, 18, 0.05], [63, 11, 0.1]], seed: 18416, paddles: [[0.7, -1, 16, 1.1, false, -0.3], [0.45, 1, 9, 0.7, true, 0.3]] },
-          { a: 2.58, path: [[4, 7], [18, 11], [34, 15, -0.04], [49, 14, 0.02], [63, 8, 0.1]], seed: 18415, paddles: [[0.6, -1, 13, 0.95, false, 0.3]] }],
+          { a: 0.16, path: [[4, 7], [20, 13, 0.1], [38, 22, 0.08], [56, 32, 0], [73, 33, -0.04]], seed: 18416, ...tall, twist: 0.8, paddles: [[0.5, -1, 12, 0.95, false, 0.4]] },
+          { a: 2.58, path: [[4, 7], [18, 11], [33, 15, -0.04], [47, 15, 0.02], [60, 10, 0.1]], seed: 18415 }],
         [{ skin: 1 }, // 手前
-          { a: 0.94, path: [[4, 7], [18, 10], [35, 14], [52, 13, 0.04], [68, 7, 0.1]], seed: 18418, paddles: [[0.72, 1, 15, 1, true, -0.3]] },
-          { a: 1.76, path: [[4, 7], [18, 9], [36, 13, 0.03], [55, 12, 0.02], [73, 5, -0.06]], seed: 18417, paddles: [[0.5, 1, 12, 0.85, false, 0.3], [0.74, -1, 10, 0.7, false, -0.3]] }],
-      ].map(([q, ...two]) => [q, two.map((o) => udArm({ w: 12, side: 27, ...o }))]);
+          { a: 0.94, path: [[4, 7], [18, 11], [34, 16], [49, 16, 0.04], [62, 11, 0.1]], seed: 18418, paddles: [[0.62, 1, 13, 1, true, -0.3]] },
+          { a: 1.76, path: [[4, 7], [18, 10], [35, 15, 0.03], [52, 15, 0.02], [67, 9, -0.06]], seed: 18417 }],
+      ].map(([q, ...two]) => [q, two.map((o) => udArm({ w: 8.2, side: 24, fine: 0.92, ...o }))]);
       return { shade: udShade(pairs.flatMap((g) => g[1]), see), arms: pairs.map(([q, two]) => [udMerge(two.map((A) => udProject(A, see, 0))), q, udRootShapes(two, see)]) };
     });
-    shade.forEach((l) => blobs(ctx, l, 'rgba(70,56,22,0.22)'));
+    shade.forEach((l) => blobs(ctx, l, 'rgba(74,72,44,0.12)'));
     for (const [A, q, roots] of arms) {
       udRoots(ctx, roots, see, [11, 9]);
       udPaintArm(ctx, A, q);
@@ -1267,7 +1276,7 @@ const upsideDownJelly = {
 
 // サカサクラゲを ま上から（2まいめ）: かさの 円ばんの 3分の2を、枝わかれした うで 8ほんの ふさが レースの ように おおう。
 // 45度ずつを すこし くずす（まっすぐ そろえると 雪の けっしょうに 見える）。つけねの 8ほんは 数えられる ように ふさを つけない
-const UD_PAD = [[[0.66, 1, 14, 1, false, 0.3]], [[0.5, -1, 9, 0.7, false, 0.3], [0.8, 1, 10, 0.75, false, -0.3]], [[0.72, -1, 15, 1, true, 0.3]], [[0.6, 1, 11, 0.85, false, -0.3]], [[0.74, 1, 13, 0.95, false, 0.3], [0.42, -1, 8, 0.65, true, 0.3]], [[0.62, -1, 14, 1.05, false, -0.3]], [[0.78, 1, 11, 0.8, false, 0.3]], [[0.7, -1, 13, 0.9, true, 0.3], [0.46, 1, 9, 0.7, false, 0.3]]];
+const UD_PAD = [[[0.6, 1, 13, 1, false, 0.3]], [], [[0.62, -1, 14, 1, true, 0.3]], [[0.55, 1, 11, 0.85, false, -0.3]], [], [[0.6, -1, 13, 1, false, -0.3]], [], [[0.6, -1, 13, 0.9, true, 0.3]]];
 const upsideDownJellyTop = {
   box: [-71, -71, 72, 71],
   draw(ctx) {
@@ -1279,7 +1288,7 @@ const upsideDownJellyTop = {
     shape(ctx, rim, rgrad(ctx, -4, -4, 76, UD_JELLY), null);
     udSkin(ctx, skin);
     udMargin(ctx, skin);
-    shape(ctx, rim, null, 'rgba(140,126,82,0.85)', 0.5);
+    shape(ctx, rim, null, 'rgba(118,142,146,0.85)', 0.5);
     const { shade, arms } = udOnce('top', () => {
       const list = [];
       for (let k = 0; k < 8; k++) {
@@ -1290,7 +1299,7 @@ const upsideDownJellyTop = {
       }
       return { shade: udShade(list, see), arms: [0, 1, 2, 3].map((k) => [udMerge([udProject(list[k], see, 0.5), udProject(list[k + 4], see, 0.5)]), { skin: k % 2 }, udRootShapes([list[k], list[k + 4]], see)]) };
     });
-    shade.forEach((l) => blobs(ctx, l, 'rgba(70,56,22,0.18)'));
+    shade.forEach((l) => blobs(ctx, l, 'rgba(74,72,44,0.11)'));
     for (const [A, q, roots] of arms) {
       udRoots(ctx, roots, see, [11, 7]);
       udPaintArm(ctx, A, q);
@@ -1493,6 +1502,11 @@ function treeWorm(ctx, x0, y0, k, pal, seed, { hide = false, lean = 0, tall = 1 
     within(ctx, [at(-36, -60), at(36, -60), [...at(36, 0), 1], [...at(RX - 1.6, 0.6), 1], at(7, 3), at(0, 3.9), at(-7, 3), [...at(-RX + 1.6, 0.6), 1], [...at(-36, 0), 1]], () => {
       gillPair(ctx, [-1, 1].map((sd) => cone(sd, { b: P(sd * 6.8, 3), t: P(sd * 13.4, -40 - sd * 1.6), R: 17 * k, fold: 0.24, turns: 5 })));
     });
+    // 2つの えらの つけねを つつむ 1つの やわらかい えり: あなの 中の 1つの からだから 出て いると わかる ように、いちばん 手前に かぶせる
+    // （えらだけだと、あなに べつべつに さした 2本の 木に 見えた）
+    const sock = [[-10.2, -7], [-7.2, -8], [-4, -5.6], [0, -3.4], [4, -5.6], [7.2, -8], [10.2, -7], [9.2, -2.8], [8.4, 1.4], [5, 3.7], [0, 4.2], [-5, 3.7], [-8.4, 1.4], [-9.2, -2.8]].map(([x, y]) => P(x, y));
+    shape(ctx, sock, vgrad(ctx, P(0, -7)[1], P(0, 4)[1], [skin[0], skin[1], mixCol(dark, base, 0.55)]), clear(dark, 0.7), hair * 0.8);
+    lines(ctx, [-7, -4.4, -1.6, 1.6, 4.4, 7].map((x) => [P(x * 0.86, 2.6), P(x * 0.96, -1.6), P(x * 1.12, -4.8)]), clear(dark, 0.35), hair * 0.7);
     operculum(-1.6, -3.4, [[1.6, 3.4], [1.4, 1.4], [0, -1], [-1.2, -2.8]]);
     lip();
     over();
@@ -1586,7 +1600,7 @@ export const SPECIES = {
 };
 export const MARK_POINTS = {
   christmasTreeWorm: [[-27, -46], [31, -33], [-57, 1], [-10.6, 12.6]],
-  upsideDownJelly: [[22, 40.6], [-33, -31], [66, -12], [-58, 5.4]],
+  upsideDownJelly: [[22, 40.6], [-21.5, -65], [68, 3], [-40, 15]],
   flowerHatJelly: [[-45.4, -28.5], [42.5, -56.4], [-16, -11], [-5.6, 12.6]],
   spiderConch: [[-46, 13], [-67, -46], [6, -14.5], [12, 24]],
   murexComb: [[46, -3], [-14, 82], [-8.4, -26], [4, -50]],

@@ -1318,7 +1318,7 @@ function ttWhorlAt(k, u, v) {
 }
 
 const tritonTrumpet = {
-  group: 'snail', level: 2, similar: ['turban', 'murexComb'],
+  group: 'snail', level: 2, similar: ['turban', 'spiderConch'],
   box: [-40, -95, 44, 91],
   draw(ctx) {
     const edge = '#3a2414';

@@ -1005,7 +1005,7 @@ function drawGuitarfish(ctx, view) {
 }
 
 const bowmouthGuitarfish = {
-  group: 'shark', level: 3, similar: ['sawfish', 'whaleshark'],
+  group: 'shark', level: 3, similar: ['sawfish', 'hornshark'],
   box: [-64, -51, 91, 38],
   draw(ctx) {
     drawGuitarfish(ctx, { yaw: 0.62, elev: 0.77, ox: 0, oy: 0, near: 0.003, droop: [5.2, -2.8], swing: (x) => { const t = Math.max(0, x - 34) / 66; return -0.17 * Math.sin(Math.min(1, t * 1.7) * PI) + 0.7 * t * t; } });
@@ -1632,7 +1632,7 @@ export const SPECIES = { dangoLumpsucker, bowmouthGuitarfish, electricRay, manda
 export const MARK_POINTS = {
   boxerCrab: [[52, -34], [0, -5], [47, 20]],
   mandarinfish: [[40, -3, 1], [30, -28], [-49, 0], [-26, 30]],
-  electricRay: [[-22, 10], [64, 24], [30.5, 9.5], [-60.5, -28]],
+  electricRay: [[-55, 10], [64, 24], [32.5, 7.6], [-60.5, -28]],
   bowmouthGuitarfish: [[-52, 24], [-20.4, -5.4], [9.1, -26.9], [6.7, 1.4]],
   dangoLumpsucker: [[30, -8], [-10, 39.4], [-43.6, 5], [6, -24]],
 };

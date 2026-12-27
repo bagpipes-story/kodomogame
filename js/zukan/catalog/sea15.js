@@ -751,7 +751,7 @@ export const SPECIES = { razorfish, halfbeak, mahimahi, sandfish, atkaMackerel }
 // 見分けポイントの 印の 場所（marks の じゅんに 1つずつ、描いた ところの 上）
 export const MARK_POINTS = {
   razorfish: [[-37, 46], [-38.4, 13], [-25.6, -14], [-51.4, 81]],
-  halfbeak: [[-66, -10.8], [-74.5, -13.8], [2, 5], [50, 5.4]],
+  halfbeak: [[-66, -10.8], [-83, -15.8], [2, 5], [46, 19]],
   mahimahi: [[-68, -20], [0, 6], [-34, -36], [80.6, 7]],
   sandfish: [[-14, 24], [-66, -4], [-28, -24], [40.5, -2, 1]],
   atkaMackerel: [[1.6, -15.8], [65.4, 21.6], [-9.4, -6.6], [22, 13.4]],

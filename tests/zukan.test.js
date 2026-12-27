@@ -318,6 +318,10 @@ assert.ok(hasZukanArt('sea'));
 const seaCatalog = mergeCatalogs(seaCatalog1, seaCatalog2, seaCatalog3, seaCatalog4, seaCatalog5, seaCatalog6, seaCatalog7, seaCatalog8, seaCatalog9, seaCatalog10, seaCatalog11, seaCatalog12, seaCatalog13, seaCatalog14, seaCatalog15, seaCatalog16, seaCatalog17, seaCatalog18);
 const nSea = checkSet('sea', seaCatalog, seaText);
 assert.strictEqual(nSea, 160); // v0.53.0 で 160種（sea15〜sea18 に 20種）
+// まぎれやすい 組は、クイズで いっしょに 出にくい ように おたがいの similar に 入れない（v0.53.0。あとの 直しで もどさない ため）
+for (const [x, y] of [['halfbeak', 'saury'], ['murexComb', 'tritonTrumpet'], ['bowmouthGuitarfish', 'whaleshark'], ['electricRay', 'ray'], ['atkaMackerel', 'pacificcod'], ['commersonsDolphin', 'orca'], ['upsideDownJelly', 'seaanemone']]) {
+  assert.ok(!seaCatalog.SPECIES[x].similar.includes(y) && !seaCatalog.SPECIES[y].similar.includes(x), `${x} と ${y} は similar に 入れない`);
+}
 for (const id of Object.keys(seaText.species)) assert.ok(seaCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 assert.strictEqual(makeSet(seaCatalog, seaText).taxOrderOf('tuna'), 'スズキ');
 assert.strictEqual(makeSet(insectCatalog, insectText).taxOrderOf('ladybug'), 'コウチュウ');
