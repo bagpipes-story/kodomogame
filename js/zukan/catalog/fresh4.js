@@ -137,7 +137,7 @@ const NEWT = {
   farHind: chain([[18, 4, 3.6], [24, 11, 2.8], [19, 15.6, 2.2]], 2.5),
 };
 const newt = {
-  group: 'newt', level: 2, similar: ['giantSalamander', 'tadpole', 'treeFrog'],
+  group: 'newt', level: 2, similar: ['giantSalamander', 'tadpole', 'treeFrog', 'kajikaFrog'],
   box: [-60, -20, 78, 28],
   draw(ctx) {
     const edge = '#1a1210';
@@ -279,7 +279,7 @@ const TREEFROG = {
   far: chain([[-22, 16, 5], [-16, 29, 3.6], [-22, 39.6, 2.7], [-26, 41.8, 2.3]], 3),
 };
 const treeFrog = {
-  group: 'frog', level: 2, similar: ['tadpole', 'newt', 'softshellTurtle'],
+  group: 'frog', level: 2, similar: ['blackSpottedFrog', 'bullfrog', 'tadpole', 'newt', 'softshellTurtle'],
   box: [-76, -28, 50, 54],
   draw(ctx) {
     const edge = '#1c3a18';

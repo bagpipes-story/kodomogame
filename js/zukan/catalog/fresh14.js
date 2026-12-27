@@ -651,7 +651,7 @@ function sealFore(ctx, front, tips, rear, wrist, tone, edge, nail) {
   taper(ctx, [mix(front[0], front[1], 0.4), ...front.slice(1), ...web, ...rear.slice(0, -1), mix(rear[rear.length - 2], rear[rear.length - 1], 0.6)], 0.75, edge);
 }
 const baikalSeal = {
-  group: 'freshSeal', level: 2, similar: ['riverDolphin', 'giantSalamander', 'nutria'],
+  group: 'freshSeal', level: 2, similar: ['riverDolphin', 'giantSalamander'],
   box: [-73, -29, 95, 46],
   draw(ctx) {
     const edge = '#2b3034';

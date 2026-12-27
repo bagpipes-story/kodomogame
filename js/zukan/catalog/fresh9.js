@@ -592,7 +592,7 @@ const appleSnailEggs = {
 //   ふしの ある おなかを 長く 出し、おは 2本を はっきり ひらく。目に 白い 光を 入れない（かおに 見える）
 const TS_SHIELD = sym([[0, -88], [10, -87], [18, -83], [23, -75], [25.6, -64], [26, -52], [25, -42], [22.4, -34.6], [17.6, -30.4], [12.4, -31.4], [8.4, -35], [5.4, -39.6], [2.6, -42.4], [0, -43]]);
 const tadpoleShrimp = {
-  group: 'tadpoleShrimp', level: 2, similar: ['fairyShrimp', 'tadpole', 'waterFlea', 'waterBear'],
+  group: 'tadpoleShrimp', level: 2, similar: ['fairyShrimp', 'tadpole', 'waterFlea'],
   box: [-52, -91, 52, 80],
   draw(ctx) {
     const edge = '#352c12';

@@ -1094,7 +1094,7 @@ function flatLeg(ctx, J, w, tone, edge, hair, dots, rnd) {
   return m.pts; // 長節の 形（こうらの 下の かげを この 形の 中だけに おとす）
 }
 const mittenCrab = {
-  group: 'crab', level: 2, similar: ['riverCrab'],
+  group: 'crab', level: 2, similar: ['riverCrab', 'kurobenkeiCrab'],
   box: [-121, -69, 121, 76],
   draw(ctx) {
     const edge = '#1c1a0a';

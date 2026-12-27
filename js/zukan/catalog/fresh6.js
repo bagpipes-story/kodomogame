@@ -648,7 +648,7 @@ const waterStrider = {
 // 1〜3mm（絵は 大きく）。真横。すきとおった まるい からが からだを つつみ、おしりに とげ。あたまに くろい 大きな 目が 1つ。
 // えだわかれした 大きな うで（第2触角）を ふって およぐ。からの 中に みどりの ちょう（腸）と、せなかの へやに まるい たまご
 const waterFlea = {
-  group: 'waterFlea', level: 2, similar: ['tadpole', 'paramecium'],
+  group: 'waterFlea', level: 2, similar: ['tadpole', 'fairyShrimp'],
   box: [-34, -66, 54, 52],
   draw(ctx) {
     const edge = '#4a6a78';

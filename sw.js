@@ -6,7 +6,7 @@
 //   タップで skipWaiting → controllerchange で再読み込み（ゲーム途中に勝手に入れ替わらない）。
 // 外部通信は一切しない（同一オリジンのGETだけ扱う）。
 
-const VERSION = 'v0.54.0';
+const VERSION = 'v0.54.1';
 const CACHE_NAME = `kgb-${VERSION}`;
 
 // プリキャッシュ一覧（相対パス。tests/sw.test.js が「存在する」「漏れがない」を検査する）
@@ -148,6 +148,7 @@ const PRECACHE = [
   './js/zukan/catalog/fresh16.js',
   './js/zukan/catalog/fresh17.js',
   './js/zukan/catalog/fresh18.js',
+  './js/zukan/catalog/fresh19.js',
   './js/zukan/catalog/deep.js',
   './js/zukan/catalog/deep2.js',
   './js/zukan/catalog/deep3.js',
