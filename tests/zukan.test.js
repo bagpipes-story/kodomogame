@@ -96,6 +96,8 @@ import * as freshCatalog16 from '../js/zukan/catalog/fresh16.js';
 import * as freshCatalog17 from '../js/zukan/catalog/fresh17.js';
 import * as freshCatalog18 from '../js/zukan/catalog/fresh18.js';
 import * as freshCatalog19 from '../js/zukan/catalog/fresh19.js';
+import * as freshCatalog20 from '../js/zukan/catalog/fresh20.js';
+import * as freshCatalog21 from '../js/zukan/catalog/fresh21.js';
 import { ZUKAN_TEXT as freshText } from '../js/i18n/zukan/fresh.js';
 import * as deepCatalog1 from '../js/zukan/catalog/deep.js';
 import * as deepCatalog2 from '../js/zukan/catalog/deep2.js';
@@ -370,14 +372,14 @@ assert.strictEqual(makeSet(birdCatalog, birdText).taxOrderOf('greyHeron'), 'ペ�
 assert.ok(hasZukanArt('fresh'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['fresh', freshCatalog1], ['fresh2', freshCatalog2], ['fresh3', freshCatalog3], ['fresh4', freshCatalog4], ['fresh5', freshCatalog5], ['fresh6', freshCatalog6], ['fresh7', freshCatalog7], ['fresh8', freshCatalog8], ['fresh9', freshCatalog9], ['fresh10', freshCatalog10], ['fresh11', freshCatalog11], ['fresh12', freshCatalog12], ['fresh13', freshCatalog13], ['fresh14', freshCatalog14], ['fresh15', freshCatalog15], ['fresh16', freshCatalog16], ['fresh17', freshCatalog17], ['fresh18', freshCatalog18], ['fresh19', freshCatalog19]]) {
+  for (const [file, cat] of [['fresh', freshCatalog1], ['fresh2', freshCatalog2], ['fresh3', freshCatalog3], ['fresh4', freshCatalog4], ['fresh5', freshCatalog5], ['fresh6', freshCatalog6], ['fresh7', freshCatalog7], ['fresh8', freshCatalog8], ['fresh9', freshCatalog9], ['fresh10', freshCatalog10], ['fresh11', freshCatalog11], ['fresh12', freshCatalog12], ['fresh13', freshCatalog13], ['fresh14', freshCatalog14], ['fresh15', freshCatalog15], ['fresh16', freshCatalog16], ['fresh17', freshCatalog17], ['fresh18', freshCatalog18], ['fresh19', freshCatalog19], ['fresh20', freshCatalog20], ['fresh21', freshCatalog21]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4, freshCatalog5, freshCatalog6, freshCatalog7, freshCatalog8, freshCatalog9, freshCatalog10, freshCatalog11, freshCatalog12, freshCatalog13, freshCatalog14, freshCatalog15, freshCatalog16, freshCatalog17, freshCatalog18, freshCatalog19);
+const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4, freshCatalog5, freshCatalog6, freshCatalog7, freshCatalog8, freshCatalog9, freshCatalog10, freshCatalog11, freshCatalog12, freshCatalog13, freshCatalog14, freshCatalog15, freshCatalog16, freshCatalog17, freshCatalog18, freshCatalog19, freshCatalog20, freshCatalog21);
 const nFresh = checkSet('fresh', freshCatalog, freshText);
 assert.strictEqual(nFresh, 120); // v0.54.1 で 5種を 入れかえ（けんびきょうの いきもの・ヌートリア → 日本の カニ・エビ・カエル）。v0.54.0 で 120種（fresh15〜fresh18 に 20種）。v0.50.0 で 100種（fresh11〜fresh14 に 20種）。v0.40.0 で 80種（fresh7〜fresh9 に 30種。v0.28.0 は 50種）。v0.40.1 で 3種を 入れかえ（fresh10 に 3種）
 // まぎれやすい 組は おたがいの similar に 入れない（v0.54.0。キンギョの ひんしゅ、同じ しゅるいの ヒメマスと ベニザケ、形の にた もの）
