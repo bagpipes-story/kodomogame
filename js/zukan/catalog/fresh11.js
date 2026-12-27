@@ -427,7 +427,7 @@ const RAN_EDGE = (() => {
   };
 })();
 const ranchu = {
-  group: 'carp', level: 2, similar: ['telescopeGoldfish', 'koi'],
+  group: 'carp', level: 2, similar: ['telescopeGoldfish', 'koi', 'pearlscale', 'bubbleEye'],
   box: [-56, -29, 71, 40],
   draw(ctx) {
     const { body, top, bot } = RAN;
@@ -591,7 +591,7 @@ function popEye(ctx, x, y, r, dx, dy, look = [0, 0], flat = [1, 1]) {
   disc(ctx, x - r * 0.32, y - r * 0.36, r * 0.13, 'rgba(255,255,255,0.88)');
 }
 const telescopeGoldfish = {
-  group: 'carp', level: 2, similar: ['ranchu', 'koi'],
+  group: 'carp', level: 2, similar: ['ranchu', 'koi', 'bubbleEye'],
   box: [-57, -56, 124, 66],
   draw(ctx) {
     const F = handBody(TELE_T);
@@ -1057,7 +1057,7 @@ function drawDiscus(ctx, calm = false) {
   tapers(ctx, [[F.slice(3, 13).map(([x, y]) => [x + 1.1, y - 0.9]), 0.9, 1, 1]], teal[1]);
 }
 const discus = {
-  group: 'cichlid', level: 2, similar: ['angelfish', 'bluegill'],
+  group: 'cichlid', level: 2, similar: ['angelfish', 'bluegill', 'oscar'],
   box: [-54, -55, 71, 62],
   draw(ctx) { drawDiscus(ctx); },
 };
@@ -1109,7 +1109,7 @@ const BET_T = {
   gill: [[-42, -10.6], [-38.4, -4], [-38.8, 3.4], [-42.4, 9.2]],
 };
 const betta = {
-  group: 'labyrinth', level: 2, similar: ['guppy', 'angelfish'],
+  group: 'labyrinth', level: 2, similar: ['guppy', 'angelfish', 'kissingGourami'],
   box: [-66, -44, 91, 61],
   draw(ctx) {
     const F = handBody(BET_T);

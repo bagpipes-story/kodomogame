@@ -56,7 +56,7 @@ function onEdge(B, t, side, k = 0) {
 // まるく ひらたい からだ（高さは 長さの 半分 ちかく）。あたまは みじかく けわしく、下あごが 前へ 出る（ブルドッグの よう）。
 // ぎんいろ がかった はいいろに こまかい くろい 点。のど・おなか・しりびれが あかい。小さな あぶらびれ。おびれは あさく 切れこみ、ふちが くろい
 const piranha = {
-  group: 'characin', level: 1, similar: ['bluegill', 'angelfish'],
+  group: 'characin', level: 1, similar: ['bluegill', 'angelfish', 'goliathTigerfish'],
   box: [-66, -47, 71, 45],
   draw(ctx) {
     const edge = '#20262a';
@@ -196,7 +196,7 @@ const neonTetra = {
 // 1.5〜2.5m。ふとく ながい つつ形で、おの 先へ ほそく とがる。あたまは ひらたく、目は 小さい。のど（あごの 下）が オレンジ。
 // せびれ・はらびれ・おびれは なく、しりびれ 1まいが おなかがわに おの 先まで 長く つづく（これを 波うたせて およぐ）。むなびれは 小さい
 const electricEel = {
-  group: 'electricEel', level: 1, similar: ['eel', 'snakehead', 'lungfish'],
+  group: 'electricEel', level: 1, similar: ['eel', 'snakehead', 'lungfish', 'blackGhost'],
   box: [-87, -24, 85, 24],
   draw(ctx) {
     const edge = '#16140f';
@@ -369,7 +369,7 @@ const guppy = {
 // まるく ひらたい 円ばんの からだに、上へ 高く のびる せびれと 下へ 長く のびる しりびれ（ぜんたいは たてに 長い 三角〜ひし形）。
 // はらびれは 糸の ように 長い。ぎんいろに くろい たての しま 4本（1本は 目を とおる。3本めが いちばん 太く、ひれまで つづく）。目は あかい
 const angelfish = {
-  group: 'cichlid', level: 1, similar: ['piranha', 'bluegill', 'discus'],
+  group: 'cichlid', level: 1, similar: ['piranha', 'bluegill', 'discus', 'tigerBarb'],
   box: [-45, -67, 59, 67],
   draw(ctx) {
     const edge = '#2a2e32';
@@ -648,7 +648,7 @@ const waterStrider = {
 // 1〜3mm（絵は 大きく）。真横。すきとおった まるい からが からだを つつみ、おしりに とげ。あたまに くろい 大きな 目が 1つ。
 // えだわかれした 大きな うで（第2触角）を ふって およぐ。からの 中に みどりの ちょう（腸）と、せなかの へやに まるい たまご
 const waterFlea = {
-  group: 'waterFlea', level: 2, similar: ['tadpole'],
+  group: 'waterFlea', level: 2, similar: ['tadpole', 'paramecium'],
   box: [-34, -66, 54, 52],
   draw(ctx) {
     const edge = '#4a6a78';

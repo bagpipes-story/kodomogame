@@ -268,7 +268,7 @@ const amago = {
 // 小さな くろい 点が からだ ぜんたい（おなかを のぞく）と せびれ・あぶらびれ・おびれに たくさん。おとなに パーマークは ない
 const RAINBOW_P = { xs: -72, xt: 60, sy: 1.6, dTop: 19.6, dBot: 20.6, pkT: 0.4, pkB: 0.4, ped: 7.6, eT: 0.5, eB: 0.56, xg: -43, mouthX: -58, mouthDrop: 2.8, eyeX: -60.6, eyeY: -3.6, eyeR: 2.7 };
 const rainbowTrout = {
-  group: 'salmon', level: 1, similar: ['yamame', 'ito', 'amago'],
+  group: 'salmon', level: 1, similar: ['yamame', 'ito', 'amago', 'sockeyeSalmon'],
   box: [-74, -36, 82, 30],
   draw(ctx) {
     const P = RAINBOW_P;
@@ -435,7 +435,7 @@ const ITO_T = {
   gill: [[-49, -13.2], [-43, -5], [-42.6, 5], [-46.6, 12], [-52, 14.4]],
 };
 const ito = {
-  group: 'salmon', level: 2, similar: ['rainbowTrout', 'iwana', 'yamame'],
+  group: 'salmon', level: 2, similar: ['rainbowTrout', 'iwana', 'yamame', 'sockeyeSalmon'],
   box: [-88, -30, 88, 29],
   draw(ctx) {
     const T = ITO_T;

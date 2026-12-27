@@ -415,7 +415,7 @@ const MOROKO_T = {
   gill: [[-47, -12], [-43, -4], [-43.6, 4.6], [-47, 10.4]],
 };
 const stoneMoroko = {
-  group: 'carp', level: 3, similar: ['pondSmelt', 'medaka'],
+  group: 'carp', level: 3, similar: ['pondSmelt', 'medaka', 'doctorFish'],
   box: [-72, -31, 80, 27],
   draw(ctx) {
     const T = MOROKO_T;
@@ -607,7 +607,7 @@ const RAIGYO_T = {
   gill: [[-46, -10.4], [-41, -3], [-41.6, 5], [-46, 10.6], [-50.6, 11.6]],
 };
 const snakehead = {
-  group: 'snakehead', level: 2, similar: ['largemouthBass', 'eel', 'polypterus'],
+  group: 'snakehead', level: 2, similar: ['largemouthBass', 'eel', 'polypterus', 'climbingPerch'],
   box: [-81, -25, 82, 23],
   draw(ctx) {
     const T = RAIGYO_T;

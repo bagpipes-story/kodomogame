@@ -911,7 +911,7 @@ const freshwaterRay = {
 // この 絵: 高さ 25%、あたま 25%、あごの 先 ＝ あたまの 高さと 同じ くらい。口は あごの つけねの 上（あごの 先に 口や あなを 描くと「はな」に なる）。
 // まっくろだと 小さい 絵で つぶれるので こい ちゃいろに し、せなかに むらさきの 光
 const elephantnose = {
-  group: 'elephantnose', level: 2, similar: ['electricEel', 'alligatorGar'],
+  group: 'elephantnose', level: 2, similar: ['electricEel', 'alligatorGar', 'blackGhost'],
   box: [-85, -28, 89, 30],
   draw(ctx) {
     const edge = '#140e12';

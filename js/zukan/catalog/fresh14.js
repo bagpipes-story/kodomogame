@@ -651,7 +651,7 @@ function sealFore(ctx, front, tips, rear, wrist, tone, edge, nail) {
   taper(ctx, [mix(front[0], front[1], 0.4), ...front.slice(1), ...web, ...rear.slice(0, -1), mix(rear[rear.length - 2], rear[rear.length - 1], 0.6)], 0.75, edge);
 }
 const baikalSeal = {
-  group: 'freshSeal', level: 2, similar: ['riverDolphin', 'giantSalamander'],
+  group: 'freshSeal', level: 2, similar: ['riverDolphin', 'giantSalamander', 'nutria'],
   box: [-73, -29, 95, 46],
   draw(ctx) {
     const edge = '#2b3034';
@@ -993,7 +993,7 @@ function drawGlassCat(ctx) {
   whisker([[1.5, 1.3], [-2.2, -0.7], [-9.6, -2.2], [-19, -1.4], [-31, 3]], 1.05, '#474f5b'); // 手前の ひげ
 }
 const glassCatfish = {
-  group: 'worldCatfish', level: 2, similar: ['corydoras', 'catfish'],
+  group: 'worldCatfish', level: 2, similar: ['corydoras', 'catfish', 'blindCavefish'],
   box: [-78, -37, 72, 41],
   draw(ctx) { drawGlassCat(ctx); },
 };

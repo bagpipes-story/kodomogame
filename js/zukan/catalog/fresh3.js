@@ -193,7 +193,7 @@ const crucianCarp = {
 // せびれと しりびれは つけねが とても 長く おびれの すぐ 前まで つづく（しりびれの ほうが 前から はじまり 長い）。おびれは 小さく まるい。むなびれは 長く 低い。はらびれは 糸の よう。
 // 色: ぎんいろ。うろこは とても 大きく 5れつ ほどで、1まいずつ ピンク〜あおの かがやき。ひれは はいいろで うしろが ピンクがかる
 const arowana = {
-  group: 'arowana', level: 2, similar: ['carp', 'ito', 'eel'],
+  group: 'arowana', level: 2, similar: ['carp', 'ito', 'eel', 'freshButterflyfish'],
   box: [-91, -21, 79, 29],
   draw(ctx) {
     const edge = '#2c3440';

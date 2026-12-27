@@ -1469,7 +1469,7 @@ const lakePrawn = {
 // 1ばんめ・2ばんめの あしは みじかく、小さな はさみの 先に ブラシの ような 毛の たば（コケを かきとる）。長い うでは ない。
 // 色: すきとおった うすい みどりがかった はいいろ。わきに あかちゃいろの 点線が 3〜4れつ（メスは みじかい 線、オスは まるい 点）。せなかの まんなかに 白っぽい すじ 1本。おうぎの おびれに くろっぽい もよう
 const yamatoShrimp = {
-  group: 'crab', level: 2, similar: ['lakePrawn', 'riverPrawn'],
+  group: 'crab', level: 2, similar: ['lakePrawn', 'riverPrawn', 'beeShrimp'],
   box: [-71, -36, 85, 38],
   draw(ctx) {
     const edge = '#55553e';

@@ -379,6 +379,11 @@ assert.ok(hasZukanArt('fresh'));
 const freshCatalog = mergeCatalogs(freshCatalog1, freshCatalog2, freshCatalog3, freshCatalog4, freshCatalog5, freshCatalog6, freshCatalog7, freshCatalog8, freshCatalog9, freshCatalog10, freshCatalog11, freshCatalog12, freshCatalog13, freshCatalog14, freshCatalog15, freshCatalog16, freshCatalog17, freshCatalog18);
 const nFresh = checkSet('fresh', freshCatalog, freshText);
 assert.strictEqual(nFresh, 120); // v0.54.0 で 120種（fresh15〜fresh18 に 20種）。v0.50.0 で 100種（fresh11〜fresh14 に 20種）。v0.40.0 で 80種（fresh7〜fresh9 に 30種。v0.28.0 は 50種）。v0.40.1 で 3種を 入れかえ（fresh10 に 3種）
+// まぎれやすい 組は おたがいの similar に 入れない（v0.54.0。キンギョの ひんしゅ、同じ しゅるいの ヒメマスと ベニザケ、形の にた もの）
+for (const [x, y] of [['goldfish', 'pearlscale'], ['goldfish', 'bubbleEye'], ['pearlscale', 'bubbleEye'], ['kokanee', 'sockeyeSalmon'], ['greenPuffer', 'pearlscale'], ['bluegill', 'climbingPerch'], ['doctorFish', 'spinedLoach'], ['paramecium', 'euglena'], ['silverHatchet', 'freshButterflyfish']]) {
+  assert.ok(!freshCatalog.SPECIES[x].similar.includes(y) && !freshCatalog.SPECIES[y].similar.includes(x), `${x} と ${y} は similar に 入れない`);
+}
+assert.ok(!freshCatalog.SPECIES.riverCrab.similar.includes('redClawCrab')); // サワガニの 絵（はさみが だいだいいろ）に「アカテガニ」は 名前だけ 読むと 正しく 見える
 for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // しんかい（v0.24.0）: 30種（バランスゲームと 同じ ID）。deep.js は なかまと タブ、絵は deep2〜deep4.js

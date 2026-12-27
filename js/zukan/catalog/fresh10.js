@@ -538,7 +538,7 @@ function archerF(ctx, Q, open = false) {
   };
 }
 const archerfish = {
-  group: 'archerfish', level: 2, similar: ['angelfish', 'bluegill', 'greenPuffer'],
+  group: 'archerfish', level: 2, similar: ['angelfish', 'bluegill', 'greenPuffer', 'silverHatchet'],
   box: [-66, -37, 71, 40],
   draw(ctx) {
     fishAt(ctx, archerF(ctx, FLAT), FLAT);
