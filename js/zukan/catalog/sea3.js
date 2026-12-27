@@ -74,7 +74,7 @@ const orca = {
 // 下あごは ほそく、歯は 下あごだけ（上あごには 歯が おさまる くぼみ）。せびれは ひくい こぶで、うしろに でこぼこが つづく。
 // あたまより うしろの ひふに しわ。ふかく もぐって イカを たべる（あたまに イカの きゅうばんの あと）
 const spermwhale = {
-  group: 'whale', level: 1, similar: ['whale', 'humpback', 'orca'],
+  group: 'whale', level: 1, similar: ['whale', 'humpback', 'orca', 'rightWhale'],
   box: [-90, -26, 92, 30],
   draw(ctx) {
     const edge = '#1a1816';

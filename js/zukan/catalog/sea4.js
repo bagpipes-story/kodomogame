@@ -755,7 +755,7 @@ const nautilus = {
 // からに 太い つの（管の ような とげ）が 2れつ（波の しずかな 海の ものは つのが ない ことも ある）。らせんの うね。
 // 口には 石灰の かたい ふた（外がわは 白っぽく、うずまきの つぶつぶ）。口の 内がわは しんじゅの 色。からの 外は 海そうが ついて くすんだ みどりちゃ
 const turban = {
-  group: 'snail', level: 1, similar: ['shell', 'hermitcrab', 'nautilus', 'cowrie'],
+  group: 'snail', level: 1, similar: ['shell', 'hermitcrab', 'nautilus', 'cowrie', 'spiderConch'],
   box: [-50, -45, 48, 45],
   draw(ctx) {
     const edge = '#20241a';

@@ -660,7 +660,7 @@ const sailfish = {
 // からだに あかちゃいろと 白の ほそい 横じま。目の 上に つのの ような 皮。うしろの せびれ・しりびれ・おびれは まるく すけて、点が ほとんど ない
 // （よく にた ハナミノカサゴは ここに 黒い 点が たくさん ある）。ひれを ひろげて ゆっくり およぎ、小魚を おいつめる
 const lionfish = {
-  group: 'scorpionfish', level: 2, similar: ['seahorse', 'clownfish', 'porcupinefish'],
+  group: 'scorpionfish', level: 2, similar: ['seahorse', 'clownfish', 'porcupinefish', 'mandarinfish'],
   box: [-50, -48, 68, 51],
   draw(ctx) {
     const edge = '#4a1c12';
@@ -789,7 +789,7 @@ const lionfish = {
 const FL_TOP = [[-66, -6.6], [-58, -12.8], [-46, -17.4], [-30, -21.4], [-12, -22.6], [6, -21], [22, -17], [36, -11.6], [46, -6.8], [52.6, -4.6]];
 const FL_BOT = [[-52, 15.8], [-46, 18.8], [-30, 23], [-12, 24.4], [6, 22.6], [22, 18.4], [36, 12.4], [46, 7.2], [52.6, 4.8]];
 const flounder = {
-  group: 'flatfish', level: 1, similar: ['ray', 'seabream', 'sunfish'],
+  group: 'flatfish', level: 1, similar: ['ray', 'seabream', 'sunfish', 'electricRay'],
   box: [-76, -35, 80, 36],
   draw(ctx) {
     const edge = '#34281a';
@@ -871,7 +871,7 @@ const flounder = {
 // おびれは 下が 長く、水面を たたいて いきおいを つける。せなかは あおぐろく、おなかは 白い。目が 大きい。
 // 真横からだと つばさが 1本の 線に なるので、すこし 上から 見た すべって いる すがたを 描く
 const flyingfish = {
-  group: 'saury', level: 1, similar: ['saury', 'mackerel', 'horsemackerel'],
+  group: 'saury', level: 1, similar: ['saury', 'mackerel', 'horsemackerel', 'halfbeak'],
   box: [-72, -43, 76, 43],
   draw(ctx) {
     const edge = '#0c1c2c';

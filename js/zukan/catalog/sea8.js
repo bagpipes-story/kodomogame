@@ -172,7 +172,7 @@ function limbS(ctx, a, b, wa, wb, fill, edge, lw = 0.3) {
 //   （べつべつに つけると あしの つけねに かげの 帯が 出て つなぎめに 見えた＝見なおし v0.33.0）
 // - セイウチ（きば・ひげの クッション）・アシカ（耳たぶ・長い まえあし）と ちがう ところを 描かない ように する
 const elephantseal = {
-  group: 'seal', level: 2, similar: ['seal', 'walrus', 'sealion', 'harpSeal'],
+  group: 'seal', level: 2, similar: ['seal', 'walrus', 'sealion', 'harpSeal', 'leopardSeal'],
   box: [-96, -52, 92, 44],
   draw(ctx) {
     const edge = '#3e3228';
@@ -607,7 +607,7 @@ const hawksbill = {
 //   せまい でっぱり（額）、その 左右に 目を しまう あさい みぞ。うしろの ふちは せまく まっすぐ（まるい おわんの そこに しない）
 // - 左の あるく あしの 1本目は 大きい はさみの うでの 下から 外へ 出す（うでと かさなると あしが 3本に 見えた）
 const fiddlercrab = {
-  group: 'crab', level: 2, similar: ['swimmingcrab', 'hairycrab', 'hermitcrab'],
+  group: 'crab', level: 2, similar: ['swimmingcrab', 'hairycrab', 'hermitcrab', 'boxerCrab'],
   box: [-66, -89, 64, 46],
   draw(ctx) {
     const edge = '#3a2414';
@@ -2344,7 +2344,7 @@ const giantclam = {
 //   ねじの あたまや 電池の はしに 見え、はば 250 の カードで 見えなかった＝見なおし v0.33.0）
 // - いわは 小さく ひくい かたまり だけ
 const seasquirt = {
-  group: 'tunicate', level: 2, similar: ['seaanemone', 'seacucumber', 'barnacle'],
+  group: 'tunicate', level: 2, similar: ['seaanemone', 'seacucumber', 'barnacle', 'christmasTreeWorm'],
   box: [-50, -72, 52, 59],
   draw(ctx) {
     const edge = '#7a2414';
@@ -2652,7 +2652,7 @@ const seasquirt = {
 //   うでを つけねから ひらかせ、かざりも すきとおらせた（白く 不透明な 棒は くいや ろうそくに 見える）
 // - ミズクラゲ（ひらたい かさに 4つの わ・ほそい しょっかく）や カツオノエボシ（あおい うきぶくろ）と ちがう
 const spottedjelly = {
-  group: 'jelly', level: 2, similar: ['jellyfish', 'manofwar', 'octopus'],
+  group: 'jelly', level: 2, similar: ['jellyfish', 'manofwar', 'octopus', 'upsideDownJelly'],
   box: [-50, -62, 50, 54],
   draw(ctx) {
     const rnd = seeded(9001);

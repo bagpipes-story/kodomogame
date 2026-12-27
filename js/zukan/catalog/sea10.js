@@ -1318,7 +1318,7 @@ function ttWhorlAt(k, u, v) {
 }
 
 const tritonTrumpet = {
-  group: 'snail', level: 2, similar: ['turban'],
+  group: 'snail', level: 2, similar: ['turban', 'murexComb'],
   box: [-40, -95, 44, 91],
   draw(ctx) {
     const edge = '#3a2414';
@@ -1680,7 +1680,7 @@ const blueDragon = {
 // その まわりに 白い てんが 5つ、から の 5本の すじに そって 青く ひかる 小さな 点（うすく。こい 青の 線は アオスジガンガゼの しるし）。
 // - ムラサキウニ（ふとく みじかい とげが びっしりで から が かくれる・オレンジの わ なし）と ちがう。おとなは とげが ぜんぶ くろ
 const longSpinedUrchin = {
-  group: 'echinoderm', level: 2, similar: ['urchin', 'crownofthorns'],
+  group: 'echinoderm', level: 2, similar: ['urchin', 'crownofthorns', 'slatePencilUrchin'],
   box: [-92, -90, 92, 88],
   draw(ctx) {
     const rnd = seeded(9801);

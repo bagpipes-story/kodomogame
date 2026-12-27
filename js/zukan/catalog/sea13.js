@@ -1002,7 +1002,7 @@ const peacockMantisShrimp = {
 // 比率: からだ 66（おの 先まで 100）・しょっかく 100〜145・絵の はば 180・手前の はさみあし 100 くらい。
 // あしは ぜんぶで 10ぽん（前の ほそい あし 2つい・大きな はさみ 1つい・うしろの ほそい あし 2つい）。つけねは こうらの ふちの 下に かくす
 const bandedCoralShrimp = {
-  group: 'shrimp', level: 2, similar: ['prawn', 'sweetshrimp', 'americanlobster'],
+  group: 'shrimp', level: 2, similar: ['prawn', 'sweetshrimp', 'americanlobster', 'harlequinShrimp'],
   box: [-100, -90, 80, 50],
   draw(ctx) {
     const edge = '#6e6a76';
@@ -1278,7 +1278,7 @@ function drift(p, len, a0, a1, wob, f, ph, n = 26) {
   return out;
 }
 const seaNettle = {
-  group: 'jelly', level: 2, similar: ['jellyfish', 'manofwar', 'spottedjelly'],
+  group: 'jelly', level: 2, similar: ['jellyfish', 'manofwar', 'spottedjelly', 'flowerHatJelly'],
   box: [-79, -76, 102, 80],
   draw(ctx) {
     const edge = '#8a6a58';

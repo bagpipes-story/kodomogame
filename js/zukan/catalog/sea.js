@@ -647,7 +647,7 @@ const clownfish = {
 // トラフグ: ずんぐりした こん棒の 形。せなかは くろっぽく、おなかは まっしろ。むなびれの うしろに しろい ふちどりの 大きな くろい もん。
 // しりびれが しろい（にた カラスは くろい）。はらびれが ない。口は くちばしの ような 歯。うろこは なく、はだに 小さな とげ。からだに つよい どく
 const puffer = {
-  group: 'puffer', level: 1, similar: ['porcupinefish', 'sunfish', 'clownfish'],
+  group: 'puffer', level: 1, similar: ['porcupinefish', 'sunfish', 'clownfish', 'dangoLumpsucker'],
   box: [-58, -26, 64, 28],
   draw(ctx) {
     const edge = '#141414';
@@ -1054,7 +1054,7 @@ const oarfish = {
 // タツノオトシゴ（オス）: ウマの ような あたまと つつの ような 口。からだは ほねの 板（ふし）で おおわれ、立って およぐ。
 // しっぽを 海そうに まきつける。オスは おなかに ふくろが あり、メスが うんだ たまごを その中で そだてる
 const seahorse = {
-  group: 'pipefish', level: 1, similar: ['gardeneel', 'lionfish', 'clownfish'],
+  group: 'pipefish', level: 1, similar: ['gardeneel', 'lionfish', 'clownfish', 'razorfish'],
   box: [-29, -56, 22, 52],
   draw(ctx) {
     const edge = '#2e1e08';

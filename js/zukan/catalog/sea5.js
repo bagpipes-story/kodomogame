@@ -99,7 +99,7 @@ const sardine = {
 const YT_TOP = [[-20, -15.8], [-2, -15], [16, -12.6], [32, -9], [44, -5.8], [52, -3.6], [58, -2.6]];
 const YT_BOTTOM = [[-20, 16.4], [-2, 15.8], [16, 13.4], [32, 9.6], [44, 6.2], [52, 3.8], [58, 2.8]];
 const yellowtail = {
-  group: 'perch', level: 2, similar: ['horsemackerel', 'bonito', 'tuna'],
+  group: 'perch', level: 2, similar: ['horsemackerel', 'bonito', 'tuna', 'mahimahi'],
   box: [-79, -30, 85, 30],
   draw(ctx) {
     const edge = '#122830';
@@ -996,7 +996,7 @@ const leafyseadragon = {
 // えらあなは おなかがわ なので 描かない。色は せなかが むじの はいいろ、のこぎりは ねもとほど こい、歯は 白、ひれの ふちは うすい はいいろ。
 // シュモクザメ（かなづちの あたま）・アカエイ（ひしがた・むちの お）・バショウカジキ（まるい やり・よこむき）と 見分ける
 const sawfish = {
-  group: 'shark', level: 2, similar: ['hammerhead', 'ray', 'sailfish'],
+  group: 'shark', level: 2, similar: ['hammerhead', 'ray', 'sailfish', 'bowmouthGuitarfish'],
   box: [-97, -32, 96, 32],
   draw(ctx) {
     const edge = '#2e3234';
