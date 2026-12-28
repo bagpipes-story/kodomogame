@@ -889,7 +889,7 @@ function spikeMemo(key, make) {
   return spikeStore.get(key);
 }
 const beardedDragon = {
-  group: 'agama', level: 2, similar: ['frilledLizard', 'thornyDevil', 'tuatara'],
+  group: 'agama', level: 2, similar: ['frilledLizard', 'thornyDevil', 'tuatara', 'rainbowAgama'],
   box: [-98, -12, 97, 37],
   draw(ctx) {
     const edge = '#5a4226';
@@ -1025,7 +1025,7 @@ function crossBand(ctx, spine, x0, w, top, bot, color, seed, { jag = 1.2, lean =
 }
 
 const blueTongueSkink = {
-  group: 'skink', level: 2, similar: ['gilaMonster', 'japaneseSkink'],
+  group: 'skink', level: 2, similar: ['gilaMonster', 'japaneseSkink', 'shingleback', 'tegu', 'kishinoueSkink', 'glassLizard'],
   box: [-106, -12, 91, 18],
   draw(ctx) {
     const edge = '#3e3428';
@@ -1624,7 +1624,7 @@ function beadToes(ctx, J, toes, w, fill, edge, nail, clawLen, G, light) {
   }
 }
 const gilaMonster = {
-  group: 'helo', level: 3, similar: ['leopardGecko', 'blueTongueSkink'],
+  group: 'helo', level: 3, similar: ['leopardGecko', 'blueTongueSkink', 'shingleback', 'tegu'],
   box: [-98, -9, 68, 34],
   draw(ctx) {
     const edge = '#0c0a08';
@@ -1952,7 +1952,7 @@ function lineStripe(c, M, a, b, th0, hw, color, { i0 = 0, i1 = M.N - 1, taper = 
 // （むこうの わきの 1本は かくれる）。目の うしろに こい すじ。おなかは きいろっぽい。うろこは なめらかで すこし つや。
 // ヤマカガシとの ちがい: あか・くろの わきの もよう と くびの きいろい おびが なく、すっきりした くろい すじ。マムシとの ちがい: ほそながく まるい もようが ない
 const fourLinedSnake = {
-  group: 'colubrid', level: 2, similar: ['yamakagashi', 'mamushi', 'flyingSnake'],
+  group: 'colubrid', level: 2, similar: ['yamakagashi', 'mamushi', 'flyingSnake', 'glassLizard'],
   box: [-97, -19, 96, 14],
   draw(ctx) {
     const M = snakeBody({

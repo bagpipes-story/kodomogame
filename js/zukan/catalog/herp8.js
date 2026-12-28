@@ -1334,7 +1334,7 @@ const TOKAY = (() => {
   };
 })();
 const tokayGecko = {
-  group: 'gecko', level: 3, similar: ['japaneseGecko', 'leopardGecko', 'crestedGecko', 'leafTailedGecko'],
+  group: 'gecko', level: 3, similar: ['japaneseGecko', 'leopardGecko', 'crestedGecko', 'leafTailedGecko', 'giantDayGecko'],
   box: [-99, -18, 94, 24],
   draw(ctx) {
     const edge = '#2a3038';
@@ -1484,7 +1484,7 @@ const ANOLE = (() => {
   };
 })();
 const greenAnole = {
-  group: 'iguana', level: 2, similar: ['okinawaTreeLizard', 'greenIguana'],
+  group: 'iguana', level: 2, similar: ['okinawaTreeLizard', 'greenIguana', 'rainbowAgama', 'giantDayGecko'],
   box: [-96, -20, 24, 51],
   draw(ctx) {
     const edge = '#1e4a14';
@@ -1608,7 +1608,7 @@ const KINOBORI = (() => {
   };
 })();
 const okinawaTreeLizard = {
-  group: 'agama', level: 2, similar: ['japaneseGrassLizard', 'greenAnole', 'flyingLizard'],
+  group: 'agama', level: 2, similar: ['japaneseGrassLizard', 'greenAnole', 'flyingLizard', 'rainbowAgama'],
   box: [-93, -27, 60, 43],
   draw(ctx) {
     const edge = '#22361a';
@@ -1892,7 +1892,7 @@ const RAT = {
   ],
 };
 const japaneseRatSnake = {
-  group: 'colubrid', level: 3, similar: ['yamakagashi', 'fourLinedSnake', 'mamushi', 'cornSnake'],
+  group: 'colubrid', level: 3, similar: ['yamakagashi', 'fourLinedSnake', 'mamushi', 'cornSnake', 'glassLizard'],
   box: [-50, -24, 32, 21],
   draw(ctx) {
     const M = spikeMemo('ratJ7', () => snakeBody({

@@ -999,7 +999,7 @@ function starScute(ctx, S, u0, u1, f0, f1, rays, seed, yel, dim) {
   shape(ctx, poly, yel, null);
 }
 const starTortoise = {
-  group: 'tortoise', level: 2, similar: ['sulcataTortoise', 'galapagosTortoise', 'pancakeTortoise'],
+  group: 'tortoise', level: 2, similar: ['sulcataTortoise', 'galapagosTortoise', 'pancakeTortoise', 'spottedTurtle'],
   box: [-82, -50, 72, 37],
   draw(ctx) {
     const T = STAR;

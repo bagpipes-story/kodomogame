@@ -597,7 +597,7 @@ const headAt = (M, u, a) => M.Sf(u, M.side(Math.round(u)) * a, false);
 // 地色は あかっぽい ちゃいろ。せなかの 左右に「銭形（ぜにがた）」: ふちの こい まるい もようで、まんなかに こい 点が ある。
 // すがた: からだの まんなかを 高く まげると しゃくとりむしに 見えたので、じめんに ぺたりと ねた ひくい S字（なみは 長さに くらべて 小さく）に した
 const mamushi = {
-  group: 'viper', level: 2, similar: ['habu', 'westernDiamondbackRattlesnake'],
+  group: 'viper', level: 2, similar: ['habu', 'westernDiamondbackRattlesnake', 'sidewinder', 'hognoseSnake', 'gaboonViper'],
   box: [-94, -31, 92, 23],
   draw(ctx) {
     // v0.26.1: 前は 太い からだを 1回だけ くねらせて いて、まんなかが ふくれた ツチノコの 形に 見えた（開発者の 指摘）。
@@ -1003,7 +1003,7 @@ const yamakagashi = {
 // わきの まだらは 中が うすい。あたまの 上に こげちゃの やじるし（やりの 先）の 形。目から あごへ こい すじ。
 // ひとみは たて長（ニシキヘビの なかまは たて長）だが、こい 目なので 目だたない
 const burmesePython = {
-  group: 'python', level: 2, similar: ['habu', 'ballPython'],
+  group: 'python', level: 2, similar: ['habu', 'ballPython', 'gaboonViper'],
   box: [-96, -56, 84, 32],
   draw(ctx) {
     const M = snakeBody({
@@ -1145,7 +1145,7 @@ const burmesePython = {
 // とぐろは じめんの 上の ひらたい うずまき（1しゅう ちょっと）。くびは うずの 内がわの うしろから たちあがる。
 // くびを 小さな S字に すると、ななめ上から 見て くびが おりかさなり（おなかと もようの かけらが まざった）見えたので、1つの ゆるい カーブに した
 const westernDiamondbackRattlesnake = {
-  group: 'viper', level: 2, similar: ['mamushi'],
+  group: 'viper', level: 2, similar: ['mamushi', 'sidewinder'],
   box: [-45, -60, 46, 15],
   draw(ctx) {
     const cx = 12;

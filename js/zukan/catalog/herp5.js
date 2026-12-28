@@ -267,7 +267,7 @@ const TOAD = {
   far: chain([[-15, 16, 6], [-13.6, 29, 4.4], [-17.6, 40, 3.2], [-22, 42, 2.8]], 3), // むこうの まえあし
 };
 const japaneseToad = {
-  group: 'toad', level: 1, similar: ['bullfrog', 'hornedFrog', 'rainFrog', 'leafHornFrog'],
+  group: 'toad', level: 1, similar: ['bullfrog', 'hornedFrog', 'rainFrog', 'leafHornFrog', 'fireBelliedToad', 'midwifeToad'],
   box: [-62, -24, 51, 46],
   draw(ctx) {
     const edge = '#3a2a18';
@@ -519,7 +519,7 @@ const PUMI = {
   far: chain([[-15, 7, 4.2], [-11.4, 24, 2.8], [-17.6, 39, 2], [-21, 41.8, 1.8]], 2.5), // むこうの まえあし
 };
 const strawberryPoisonFrog = {
-  group: 'poisonFrog', level: 2, similar: ['redEyedTreeFrog'],
+  group: 'poisonFrog', level: 2, similar: ['redEyedTreeFrog', 'blueDartFrog'],
   box: [-52, -27, 29, 46],
   draw(ctx) {
     const edge = '#4a0c08';
@@ -711,7 +711,7 @@ const AGAL = {
   far: chain([[-14, 12, 4], [-9, 27, 2.8], [-14.6, 38.2, 2], [-18, 40.2, 1.8]], 2.5), // むこうの まえあし（てまえより すこし 上＝おく）
 };
 const redEyedTreeFrog = {
-  group: 'treeFrog', level: 3, similar: ['japaneseTreeFrog', 'whitesTreeFrog', 'glassFrog'],
+  group: 'treeFrog', level: 3, similar: ['japaneseTreeFrog', 'whitesTreeFrog', 'glassFrog', 'milkFrog', 'waxyMonkeyFrog'],
   box: [-55, -27, 32, 48],
   draw(ctx) {
     const edge = '#1c3a16';
@@ -834,7 +834,7 @@ const LITO = {
   far: chain([[-11, 17, 5.4], [-7, 30, 4], [-12.6, 38.6, 2.9], [-16.4, 40.2, 2.5]], 3), // むこうの まえあし（てまえより すこし 上＝おく）
 };
 const whitesTreeFrog = {
-  group: 'treeFrog', level: 3, similar: ['japaneseTreeFrog'],
+  group: 'treeFrog', level: 3, similar: ['japaneseTreeFrog', 'milkFrog', 'waxyMonkeyFrog'],
   box: [-54, -24, 42, 49],
   draw(ctx) {
     const edge = '#1c4428';
@@ -924,7 +924,7 @@ const GOLI = {
   far: chain([[-22, 21, 5.8], [-15.4, 32, 4.4], [-18.4, 40.6, 3.3], [-21.6, 42.6, 2.8]], 3), // むこうの まえあし（手は うしろ足の みずかきの うしろに かくれる）
 };
 const goliathFrog = {
-  group: 'goliath', level: 3, similar: ['bullfrog'],
+  group: 'goliath', level: 3, similar: ['bullfrog', 'clawedFrog'],
   box: [-73, -15, 53, 48],
   draw(ctx) {
     const edge = '#2c2a14';

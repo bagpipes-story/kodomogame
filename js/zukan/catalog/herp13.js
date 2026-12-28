@@ -187,7 +187,7 @@ const GLASS = (() => {
 // すねの ふちの 色: ひざでは すきとおり、すねの まんなかから 先だけ 見える
 const kneeFade = (ctx, { c }, rgb, a) => lgrad(ctx, ...c[0], ...c[Math.round(c.length * 0.6)], [0, 0, a * 0.5, a].map((q) => `rgba(${rgb},${q})`));
 const glassFrog = {
-  group: 'centrolenid', level: 2, similar: ['japaneseTreeFrog', 'redEyedTreeFrog'],
+  group: 'centrolenid', level: 2, similar: ['japaneseTreeFrog', 'redEyedTreeFrog', 'darwinFrog'],
   box: [-94, -62, 110, 62],
   draw(ctx) {
     const { c, torso, head, arms, legs, leaf, rib, veins, stalk } = GLASS;
@@ -864,7 +864,7 @@ function budgettPath(ctx, list) {
   }
 }
 const budgettFrog = {
-  group: 'hornedFrog', level: 3, similar: ['hornedFrog', 'rainFrog'],
+  group: 'hornedFrog', level: 3, similar: ['hornedFrog', 'rainFrog', 'clawedFrog'],
   box: [-67, -32, 79, 20],
   draw(ctx) {
     const { c, eyes, edges, outline, tone, mar, fleck, cream, gloss, mouth, pores } = BUDGETT;
@@ -1020,7 +1020,7 @@ function digitLight(ctx, L, light, dark) {
   }
 }
 const leafHornFrog = {
-  group: 'megophryid', level: 2, similar: ['hornedFrog', 'japaneseToad', 'wrinkledFrog'],
+  group: 'megophryid', level: 2, similar: ['hornedFrog', 'japaneseToad', 'wrinkledFrog', 'darwinFrog'],
   box: [-51, -34, 66, 41],
   draw(ctx) {
     const { body: B, lid, cheek, mouth, armN, armF, foot, shank, thigh } = LEAF;
@@ -1342,7 +1342,7 @@ function palmPatch(ctx, l, rgb) {
   shape(ctx, palm, lgrad(ctx, m[0], m[1], tip[0], tip[1], [`rgba(${rgb},0)`, `rgb(${rgb})`, `rgb(${rgb})`, `rgba(${rgb},0.7)`, `rgba(${rgb},0)`]), null);
 }
 const wallacesFlyingFrog = {
-  group: 'rhacophorid', level: 2, similar: ['schlegelsFrog', 'redEyedTreeFrog'],
+  group: 'rhacophorid', level: 2, similar: ['schlegelsFrog', 'redEyedTreeFrog', 'waxyMonkeyFrog'],
   box: [-75, -77, 97, 68],
   draw(ctx) {
     const { c, limbs, fans } = FLY;

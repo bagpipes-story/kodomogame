@@ -1531,7 +1531,7 @@ function ringLeg(ctx, { J, toes }, n, edge, body, tail, on) {
 }
 
 const armadilloLizard = {
-  group: 'girdledLizard', level: 2, similar: ['thornyDevil', 'beardedDragon'],
+  group: 'girdledLizard', level: 2, similar: ['thornyDevil', 'beardedDragon', 'shingleback'],
   box: [-63, -43, 59, 53],
   draw(ctx) {
     const edge = '#4a2f12';
@@ -2195,7 +2195,7 @@ const CORN = {
   log: { x0: -40, x1: 73, top: -2, bar: 8.6 },
 };
 const cornSnake = {
-  group: 'colubrid', level: 2, similar: ['japaneseRatSnake', 'coralSnake'],
+  group: 'colubrid', level: 2, similar: ['japaneseRatSnake', 'coralSnake', 'hognoseSnake'],
   box: [-88, -34, 87, 24],
   draw(ctx) {
     const ramp = (x, x0, x1) => Math.min(1, Math.max(0, (x - x0) / (x1 - x0)));

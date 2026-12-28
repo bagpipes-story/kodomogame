@@ -644,7 +644,7 @@ const REDFOOT = (() => {
 })();
 
 const redFootTortoise = {
-  group: 'tortoise', level: 2, similar: ['galapagosTortoise', 'boxTurtle', 'starTortoise'],
+  group: 'tortoise', level: 2, similar: ['galapagosTortoise', 'boxTurtle', 'starTortoise', 'spottedTurtle'],
   box: [-99, -46, 83, 44],
   draw(ctx) {
     const T = REDFOOT;
@@ -1335,7 +1335,7 @@ function tomatoEye(ctx, x, y, r, k, px, seed) {
 }
 
 const tomatoFrog = {
-  group: 'narrowMouth', level: 2, similar: ['hornedFrog', 'rainFrog'],
+  group: 'narrowMouth', level: 2, similar: ['hornedFrog', 'rainFrog', 'goldenPoisonFrog'],
   box: [-74.6, -36, 66.8, 53],
   draw(ctx) {
     const { c, thighJ } = TOMATO;

@@ -552,7 +552,7 @@ function boxShell(ctx, S, P, edge, seed, { keel0 = 0.05 } = {}) {
 }
 
 const boxTurtle = {
-  group: 'pondTurtle', level: 2, similar: ['reevesTurtle', 'redEaredSlider'],
+  group: 'pondTurtle', level: 2, similar: ['reevesTurtle', 'redEaredSlider', 'ryukyuLeafTurtle'],
   box: [-79, -30, 68, 31],
   draw(ctx) {
     const T = BOX;
@@ -1012,7 +1012,7 @@ const WRINKLED = (() => {
   };
 })();
 const wrinkledFrog = {
-  group: 'trueFrog', level: 2, similar: ['japaneseToad', 'montaneBrownFrog', 'japaneseBrownFrog'],
+  group: 'trueFrog', level: 2, similar: ['japaneseToad', 'montaneBrownFrog', 'japaneseBrownFrog', 'fireBelliedToad', 'midwifeToad'],
   box: [-57, -8, 46, 46],
   draw(ctx) {
     const W = WRINKLED;
@@ -1147,7 +1147,7 @@ function raggedBlot(cx, cy, rx, ry, rot, rnd) {
   return out;
 }
 const ishikawaFrog = {
-  group: 'trueFrog', level: 3, similar: ['schlegelsFrog', 'hornedFrog'],
+  group: 'trueFrog', level: 3, similar: ['schlegelsFrog', 'hornedFrog', 'fireBelliedToad'],
   box: [-64, -21, 52, 62],
   draw(ctx) {
     const edge = '#2a3a10';
@@ -1403,7 +1403,7 @@ const BDART = {
   far: chain([[-11, 22, 4.2], [-7.6, 31.6, 3.2], [-13.6, 38.6, 2.3], [-16.6, 40.4, 2]], 3), // むこうの まえあし
 };
 const blueDartFrog = {
-  group: 'poisonFrog', level: 2, similar: ['strawberryPoisonFrog'],
+  group: 'poisonFrog', level: 2, similar: ['strawberryPoisonFrog', 'redEyedTreeFrog'],
   box: [-60, -9, 48, 50],
   draw(ctx) {
     const edge = '#0c2250';
@@ -1808,7 +1808,7 @@ const HAKONE = (() => {
   };
 })();
 const hakoneSalamander = {
-  group: 'hynobiid', level: 3, similar: ['tokyoSalamander', 'swordtailNewt'],
+  group: 'hynobiid', level: 3, similar: ['tokyoSalamander', 'swordtailNewt', 'bekkoSalamander', 'blackSalamander'],
   box: [-97, -9, 97, 16],
   draw(ctx) {
     const H = HAKONE;

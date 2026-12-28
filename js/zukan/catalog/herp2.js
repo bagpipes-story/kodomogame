@@ -292,7 +292,7 @@ const GECKO = (() => {
   };
 })();
 const japaneseGecko = {
-  group: 'gecko', level: 1, similar: ['leopardGecko'],
+  group: 'gecko', level: 1, similar: ['leopardGecko', 'giantDayGecko'],
   box: [-94, -14, 92, 18],
   draw(ctx) {
     const edge = '#3a3026';
@@ -512,7 +512,7 @@ const SKINK = (() => {
   };
 })();
 const japaneseSkink = {
-  group: 'skink', level: 1, similar: ['japaneseGrassLizard'],
+  group: 'skink', level: 1, similar: ['japaneseGrassLizard', 'kishinoueSkink'],
   box: [-95, -8, 93, 18],
   draw(ctx) {
     const edge = '#0e0c0e';
@@ -610,7 +610,7 @@ const KANA = (() => {
   };
 })();
 const japaneseGrassLizard = {
-  group: 'lacertid', level: 2, similar: ['japaneseSkink'],
+  group: 'lacertid', level: 2, similar: ['japaneseSkink', 'kishinoueSkink'],
   box: [-95, -11, 95, 17],
   draw(ctx) {
     const edge = '#3a2814';

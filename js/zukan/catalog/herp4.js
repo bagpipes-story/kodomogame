@@ -676,7 +676,7 @@ const REEVES = (() => {
   };
 })();
 const reevesTurtle = {
-  group: 'pondTurtle', level: 2, similar: ['redEaredSlider', 'alligatorSnappingTurtle'],
+  group: 'pondTurtle', level: 2, similar: ['redEaredSlider', 'alligatorSnappingTurtle', 'ryukyuLeafTurtle'],
   box: [-88, -30, 70, 31],
   draw(ctx) {
     const T = REEVES;
@@ -1977,7 +1977,7 @@ const FIRE = (() => {
   };
 })();
 const fireSalamander = {
-  group: 'newt', level: 3, similar: ['axolotl'],
+  group: 'newt', level: 3, similar: ['axolotl', 'bekkoSalamander'],
   box: [-96, -16, 96, 27],
   draw(ctx) {
     const F = FIRE;

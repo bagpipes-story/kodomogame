@@ -453,6 +453,10 @@ const herpCatalog = mergeCatalogs(herpCatalog1, herpCatalog2, herpCatalog3, herp
 const nHerp = checkSet('herp', herpCatalog, herpText);
 assert.strictEqual(nHerp, 110); // v0.55.0 で 110種（herp14〜herp18 に 20種）。v0.51.0 で 90種（herp10〜herp13 に 20種）。v0.31.0 で 50種（herp6・herp7 に 20種）、v0.34.0 で 70種（herp8・herp9 に 20種）
 for (const id of Object.keys(herpText.species)) assert.ok(herpCatalog.SPECIES[id], `文字だけ ある: ${id}`);
+// similar に 入れると むずかしい・おとなで いっしょに 出やすく なる。名前や 形が 近い 組は 入れない（v0.55.0）
+for (const [x, y] of [['goldenPoisonFrog', 'strawberryPoisonFrog'], ['goldenPoisonFrog', 'blueDartFrog'], ['blackSalamander', 'tokyoSalamander'], ['tegu', 'komodoDragon']]) {
+  assert.ok(!herpCatalog.SPECIES[x].similar.includes(y) && !herpCatalog.SPECIES[y].similar.includes(x), `${x} と ${y} は similar に 入れない`);
+}
 {
   // つみきが ないので かんたん（level 1）・ふつう（level 2 まで）の 顔ぶれも ずかん画から。10問に 足りる 数（同じ 子ばかりに しない）
   const levels = Object.values(herpCatalog.SPECIES).map((sp) => sp.level);
