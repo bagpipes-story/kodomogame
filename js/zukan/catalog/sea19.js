@@ -540,7 +540,7 @@ const zebraPup = {
   marks: [[1, 70, 0], [3, -86, -12]],
 };
 const zebraShark = {
-  group: 'shark', level: 2, similar: ['hornshark', 'thresherShark', 'whaleshark'],
+  group: 'shark', level: 2, similar: ['hornshark', 'thresherShark', 'whaleshark', 'bandedHoundshark'],
   box: [-93, -24, 96, 39],
   draw(ctx) {
     drawZebra(ctx, warp([[-91, 11], [-62, 5], [-30, 0], [2, 0], [34, 7], [64, 6], [92, -12]], -100, 100), ADULT, ZEBRA);

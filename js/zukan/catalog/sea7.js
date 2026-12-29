@@ -797,7 +797,7 @@ function hsSpine(ctx, finPts, [A, T], w) {
 }
 
 const hornshark = {
-  group: 'shark', level: 3, similar: ['whiteshark', 'whaleshark', 'remora', 'sandTigerShark', 'zebraShark'],
+  group: 'shark', level: 3, similar: ['whiteshark', 'whaleshark', 'remora', 'sandTigerShark', 'zebraShark', 'bandedHoundshark'],
   box: [-88, -49, 91, 35],
   draw(ctx) {
     const edge = '#2e1e10';

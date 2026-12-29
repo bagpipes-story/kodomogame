@@ -7,7 +7,7 @@
 // - すじ・かわの かけら・まだらは 数が 多いので、同じ 色を 1回で まとめて ぬる（1本ずつ ぬると 描く 時間が 4ばいに なった）
 
 import {
-  PI, ell, shape, stroke, oval, within, vgrad, lgrad, rgrad, seeded, resample, disc, bbox, snake,
+  PI, ell, shape, stroke, within, vgrad, hgrad, lgrad, rgrad, seeded, resample, disc, bbox, snake,
 } from '../draw.js';
 
 // ---------- 部品（いくつかの 種類で 使う） ----------
@@ -164,7 +164,8 @@ const SHELL = [[0, [104, 84, 74]], [0.3, [176, 156, 138]], [0.55, [226, 210, 190
 const strip = (at, fL, fR, qs) => [...qs.map((q) => at(q, clamp(fL(q)))), ...qs.map((q) => at(q, clamp(fR(q)))).reverse()];
 
 // アカガイの から 1まいの 外がわ。sg = 1 てまえの から・-1 むこうの から
-// from = どこから 上だけを 描くか（むこうの からは てっぺんの まわりしか 見えないので、ほかを はぶく）、S = からの 形
+// from = どこから 上だけを 描くか（むこうの からは てっぺんの まわりしか 見えないので、ほかを はぶく。すじは 前から うしろまで ぜんぶ 描く。
+// 01・11 では すじが てっぺんを すっぽり つつむ。とちゅうで やめると、左の かたに すじの ない ところが たてに 切れて 見えた）、S = からの 形
 // すじは 1本を 1つの グラデーションで ぬる（こまかい 面に 分けて ぬると おそく、だんも 見えた）
 function arkValve(ctx, cam, sg, seed, { hair = 1, side = sg, deep = 3.1, from = 0, S = arkS } = {}) {
   const rnd = seeded(seed);
@@ -190,6 +191,17 @@ function arkValve(ctx, cam, sg, seed, { hair = 1, side = sg, deep = 3.1, from = 
   loops.forEach((l, i) => {
     if (i) fillAll(ctx, [[...l, ...loops[i - 1].slice().reverse()]], css(mix3([172, 142, 114], [226, 200, 172], Math.sin(Math.min(1.5, rings[i]) * 1.05))));
   });
+
+  if (!from && deep > 1) {
+    // てっぺんから うしろの ちょうつがいへ 下がる 肩: まるみの むこうへ すじが まわりこむ ところ。
+    // りんかくに そって すじを つづける（ぬっただけだと、三角の つぎはぎに 見えた。01 では 肩まで すじが ある）
+    const line = (t, w) => { // t = 0（りんかくの がわ）〜 1（すじの がわ）。てっぺんで ほそく、下で ひろい
+      const [ex, ey] = [mixNum(23.4, 17.6, t), mixNum(-33.6, -35.6, t)];
+      return [[9.6, -43.9], [mixNum(9.6, ex, 0.5) - 0.28 * w, mixNum(-43.9, ey, 0.5) + 0.4 * w], [ex - 0.55 * w, ey + 0.8 * w], [ex + 0.55 * w, ey - 0.8 * w], [mixNum(9.6, ex, 0.5) + 0.28 * w, mixNum(-43.9, ey, 0.5) - 0.4 * w]];
+    };
+    fillAll(ctx, [0.27, 0.6, 0.93].map((t) => line(t, 0.24)), '#f3e6d5');
+    fillAll(ctx, [0.12, 0.44, 0.77].map((t) => line(t, 0.09)), 'rgba(116,70,36,0.86)');
+  }
 
   // 2. みぞの 中の けの ような かわ: ふちの ほうは こく つまり、上は すりへって 茶いろい 線で のこる
   const dark = [];
@@ -220,16 +232,15 @@ function arkValve(ctx, cam, sg, seed, { hair = 1, side = sg, deep = 3.1, from = 
   const stops = [0, 0.05, 0.1, 0.16, 0.24, 0.36, 0.55, 0.8, 1.1, 1.5, 2, 2.6];
   for (let i = 0; i < ARK_N; i++) {
     const f = (i + 0.5) / ARK_N;
-    if (from && f < 0.3) continue;
     const half = (q) => 0.5 / ARK_N - gap(q);
-    const qs = steps(from, deep, from ? 12 : deep < 1 ? 10 : 21).filter((q) => seen(q, f));
+    const qs = steps(from, deep, from ? 16 : deep < 1 ? 10 : 21).filter((q) => seen(q, f));
     if (qs.length < 2) continue;
     const [a, b] = [at(qs[0], f), at(qs[qs.length - 1], f)];
     const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1;
     const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
     const wob = (rnd() - 0.5) * 0.06;
     const skinAt = hind(f) * 1.5 + 0.36 + (rnd() - 0.5) * 0.5;
-    for (const q of stops) {
+    for (const q of from ? [0.4, 0.8, 1.2, 1.7, 2.3, 2.9] : stops) { // むこうの からは 細くしか 見えないので あらく
       if (q > qs[qs.length - 1]) break;
       if (q < from) continue;
       const n = nrm(q, f);
@@ -276,7 +287,7 @@ const arkShell = {
   draw(ctx) {
     const [yaw, pitch, roll] = [-14, 14, 0];
     const cam = camera([12, 44, 4], yaw, pitch, roll);
-    arkValve(ctx, cam, -1, 5, { hair: 0, from: 0.7, S: arkO });
+    arkValve(ctx, cam, -1, 5, { hair: 0, from: 0.4, S: arkO });
     // ちょうつがいの ひらたい ところ（黒い じん帯）: 2まいの てっぺんの あいだの すきま
     fillAll(ctx, [1, -1].map((sg) => [[-24, ARK_Y, 0], [-12, 0, sg * 5], [14, 0, sg * 5], [28, ARK_Y, 0]].map(cam)), '#3a281e');
     arkValve(ctx, cam, 1, 3, { S: arkO });
@@ -393,7 +404,8 @@ function arkBody(ctx, L) {
     return P;
   };
   const GILL = [[0, [120, 44, 28]], [0.5, [172, 74, 46]], [1, [206, 112, 78]]];
-  const FOOT = [[0, [122, 24, 12]], [0.3, [174, 44, 20]], [0.58, [206, 66, 30]], [0.82, [224, 90, 46]], [1, [236, 124, 80]]];
+  // あしの 赤は すこし くすませる（まっかに すると、ひかって いる ように 見えて 生きものの みに 見えない）
+  const FOOT = [[0, [112, 32, 20]], [0.3, [160, 52, 32]], [0.58, [192, 74, 46]], [0.82, [210, 100, 64]], [1, [226, 136, 98]]];
   ctx.save();
   ctx.beginPath();
   poly(ctx, skirt(0.86, 0));
@@ -664,16 +676,21 @@ const IV_SKIN = ['#fff9ee', '#f1e3cb', '#d3bb97'];
 function ivorySpeck(ctx, pts, seed, count, al, box = bbox(pts)) {
   const rnd = seeded(seed);
   const [x0, y0, x1, y1] = box;
-  within(ctx, pts, () => fillAll(ctx, Array.from({ length: count }, () => { const r = 0.2 + rnd() * rnd() * 0.75; return ell(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), r * 1.25, r, 8); }), `rgba(84,60,46,${al})`));
+  within(ctx, pts, () => fillAll(ctx, Array.from({ length: count }, () => { const r = 0.2 + rnd() * rnd() * 0.75; return ell(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), r * 1.25, r, r > 0.4 ? 14 : 7); }), `rgba(84,60,46,${al})`));
 }
 // 先の ほそい くだ・しょっかく
 function ivoryTube(ctx, spine, widths, stops, count, seed) {
-  const { outline, c } = snake(spine, widths, 30);
+  const { up, down, c } = snake(spine, widths, 30);
+  const [e, e1, wide] = [c[29], c[27], widths[widths.length - 1] / 2];
+  const dir = Math.atan2(e[1] - e1[1], e[0] - e1[0]);
+  // 先は 半円で とじる（2点で とじると、切りおとした ように かどが 出た）
+  const outline = [...up, ...steps(-PI / 2, PI / 2, 8).slice(1, 8).map((a) => [e[0] + Math.cos(dir + a) * wide, e[1] + Math.sin(dir + a) * wide]), ...down.reverse()];
   const [p, q] = [c[14], c[16]];
   const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
   const [nx, ny] = [(-(q[1] - p[1]) / l) * widths[0] * 0.5, ((q[0] - p[0]) / l) * widths[0] * 0.5];
-  fillAll(ctx, [resample([...outline, outline[0]], 90)], lgrad(ctx, p[0] + nx, p[1] + ny, p[0] - nx, p[1] - ny, stops), IV_EDGE, 0.6);
+  fillAll(ctx, [resample([...outline, outline[0]], 90)], lgrad(ctx, p[0] + nx, p[1] + ny, p[0] - nx, p[1] - ny, stops));
   ivorySpeck(ctx, outline, seed, count, 0.5);
+  stroke(ctx, outline, IV_EDGE, 0.6); // つけねは とじない（とじると、あたまとの さかいに わの すじが のこる）
   return c;
 }
 function ivoryBody(ctx) {
@@ -682,10 +699,10 @@ function ivoryBody(ctx) {
   // あし: 前は ひろく まるい へり、うしろへ うすく ひくく のびる（高く すると ナメクジに 見える）
   const foot = [[-81, 29.6], [-79.4, 26.6], [-74, 25], [-66, 24], [-57, 21.6], [-46, 14], [-36, 10], [-10, 9], [10, 13], [27, 19.4], [41, 24], [55, 27.4], [67.6, 30], [68.6, 31.4], [56, 31.9], [40, 32.2], [22, 32], [2, 32.5], [-20, 32.2], [-42, 32.6], [-62, 32.2], [-76, 32.2], [-80.4, 31.4]];
   shape(ctx, foot, vgrad(ctx, 6, 33, ['#a98a66', '#d6c0a0', '#f3e6d0', '#f0e1c8', '#cdb48e']), IV_EDGE, 0.7);
-  ivorySpeck(ctx, foot, 52, 440, 0.42, [-80, 10, 68, 32]);
+  ivorySpeck(ctx, foot, 52, 360, 0.42, [-80, 10, 68, 32]);
   within(ctx, foot, () => {
     // からの かげ と、じめんに つく うすい へり（まっすぐな 線を ひくと 口に 見えたので、うすい ひだだけに する）
-    for (let i = 0; i < 16; i++) stroke(ctx, [[-44, 7], [-20, 13 - i * 0.2], [12, 14.4 - i * 0.2], [36, 14]], 'rgba(92,60,36,0.05)', 18 - i);
+    for (let i = 0; i < 10; i++) stroke(ctx, [[-44, 7], [-20, 13 - i * 0.32], [12, 14.4 - i * 0.32], [36, 14]], 'rgba(92,60,36,0.078)', 18 - i * 1.6);
     for (let i = 0; i < 8; i++) stroke(ctx, [[-82, 32], [-40, 33], [20, 33], [70, 32]], 'rgba(120,86,56,0.06)', 7 - i * 0.7);
     const rnd = seeded(8);
     for (let i = 0; i < 30; i++) { const x = -77 + i * 4.8 + rnd() * 2; stroke(ctx, [[x, 27.4 + rnd() * 1.6], [x + 0.7, 29.6], [x + 0.3, 32]], `rgba(140,106,74,${0.1 + rnd() * 0.16})`, 0.5); }
@@ -696,7 +713,8 @@ function ivoryBody(ctx) {
   within(ctx, head, () => {
     for (let i = 0; i < 9; i++) stroke(ctx, [[-63, 20], [-58, 24.6], [-48, 26], [-38, 26]], 'rgba(112,78,50,0.045)', 6.4 - i * 0.6);
   });
-  stroke(ctx, [[-38, 9.8], [-45, 10.6], [-51, 11.8], [-57, 14], [-61, 17.4], [-61.4, 21], [-58, 23.8], [-52, 24.9], [-47, 25]], IV_EDGE, 0.55);
+  // あたまの ふちの 線は、うしろへ だんだん うすく きえる（とちゅうで ぷつんと 切ると、かきかけに 見えた）
+  stroke(ctx, [[-40, 10], [-45, 10.6], [-51, 11.8], [-57, 14], [-61, 17.4], [-61.4, 21], [-58, 23.8], [-52, 24.9], [-45, 25.1], [-38, 24.6], [-30, 23.4]], hgrad(ctx, -54, -31, [IV_EDGE, 'rgba(128,96,68,0.6)', 'rgba(128,96,68,0)']), 0.6);
   ivorySpeck(ctx, head, 21, 80, 0.45);
   // 手前の しょっかくと 目（つけねの そとがわの 小さい ふくらみに くろい 点。カタツムリの ように 先には つかない）
   ivoryTube(ctx, [[-53, 16.6], [-61, 13.2], [-69, 11.4], [-79.4, 11.6]], [5.4, 3.9, 2.4, 0.9], IV_SKIN, 22, 14);
@@ -704,28 +722,31 @@ function ivoryBody(ctx) {
     ctx.fillStyle = rgrad(ctx, -51.5, 17, 7, ['rgba(243,230,208,1)', 'rgba(243,230,208,0.95)', 'rgba(243,230,208,0)']); // つけねを あたまに とけこませる
     ctx.fillRect(-59, 9, 15, 15);
   });
-  disc(ctx, -57.2, 17.4, 0.85, '#2a1e18');
+  disc(ctx, -57, 17.4, 1.1, '#2a1e18');
 }
 
 // からの 前の はし: みぞ（水を すう くだの 出口）。くだは みぞの おくから 出て 上へ のびる（09・13）
 function ivorySpout(ctx) {
   // くらい おく → くだ → てまえの ふち の 順に 重ねると、くだが からの 中から 出て 見える
   fillAll(ctx, [[[-33.6, -8], [-38.6, -6], [-40, -2], [-39.6, 3], [-37.6, 7.4], [-33.6, 8]]], '#5d4030');
-  const c = ivoryTube(ctx, [[-33, 0.8], [-42, -0.2], [-51, -4.4], [-59, -12], [-65, -21.6], [-69.6, -31], [-76, -37.6]], [7.4, 7.6, 7, 6.4, 5.8, 5.4, 5], IV_SKIN, 190, 6);
+  // くだは みじかめに して、上へ むかって 1つの むきに まがる（長くして 先を 前へ たおすと、くびと あたまに 見えた）。先へ ゆるく 細くなる
+  const c = ivoryTube(ctx, [[-33, 0.8], [-41, 0.9], [-49, -1.6], [-55.4, -7], [-59.4, -14.4], [-60.8, -22.4], [-59.8, -29.4]], [7.4, 7.8, 7.4, 6.8, 6, 5, 3.6], IV_SKIN, 90, 6);
   const horn = [[-22, -13], [-32, -13.6], [-37, -11], [-40, -7.4], [-40.4, -5.6], [-38.2, -4.6], [-36.3, -1.8], [-36, 2], [-37.2, 5], [-39.4, 7], [-39, 8.4], [-34, 10.4], [-26, 12.6], [-20, 12], [-18, -4]];
   shape(ctx, horn, lgrad(ctx, -40, 0, -23, 2, ['rgba(252,243,229,1)', 'rgba(249,236,218,1)', 'rgba(246,230,210,1)', 'rgba(244,226,204,0.55)', 'rgba(242,222,198,0)']));
   // からの もようを ふちまで つづける
-  for (const [k, al] of [[1.25, 0.25], [1, 0.35], [0.75, 0.4]]) {
+  for (const [k, al] of [[1.18, 0.16], [1.1, 0.22], [1.02, 0.3], [0.94, 0.36], [0.86, 0.4]]) {
     fillAll(ctx, [[-34.6, -9.4, 1.5, 1.2], [-37.6, -7.4, 1, 0.8], [-31.4, -6, 1.3, 1.1], [-33, -2.4, 1.2, 1], [-30.4, 0.4, 1.4, 1.2], [-33.4, 2.8, 1.1, 1], [-31.2, 6.4, 2.6, 1.5], [-36, 7.6, 1.5, 0.8]].map(([x, y, rx, ry]) => ell(x, y, rx * k, ry * k, 14, -0.5)), `rgba(164,92,46,${al})`);
   }
   stroke(ctx, horn.slice(2, 12), '#5a4030', 0.6);
   stroke(ctx, horn.slice(3, 10).map(([x, y]) => [x + 1.1, y]), 'rgba(255,253,246,0.95)', 1);
-  // くだは うすい まくを まるめた もの: 下がわの あわせめと、先の すこし ひらいた ほそい すきま
-  stroke(ctx, c.slice(14, 29).map(([x, y], i) => [x - 1.3 - i * 0.03, y + 1.5 - i * 0.05]), 'rgba(120,86,60,0.45)', 0.45);
-  const [m, k] = [c[29], c[27]];
-  const dir = Math.atan2(m[1] - k[1], m[0] - k[0]);
-  oval(ctx, m[0] + Math.cos(dir) * 0.4, m[1] + Math.sin(dir) * 0.4, 0.8, 2.4, '#f6e8d0', IV_EDGE, 0.5, dir);
-  oval(ctx, m[0] + Math.cos(dir) * 0.6, m[1] + Math.sin(dir) * 0.6, 0.25, 1.5, '#8a6852', null, 0, dir);
+  // くだは うすい まくを まるめた もの: あわせめの ほそい すきまが 先へ むかって すこし ひらく。先は やわらかく とじる
+  // （まるい 切り口を 見せると、ホースや ゾウの はなに 見えた）
+  const side = (i, d) => { const [a, b] = [c[i - 1], c[Math.min(29, i + 1)]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [c[i][0] + ((b[1] - a[1]) / l) * d, c[i][1] - ((b[0] - a[0]) / l) * d]; };
+  const fold = steps(13, 28, 15);
+  for (let i = 0; i < 6; i++) { // すきまの まわりの やわらかい かげ
+    const w = 0.16 + i * 0.2;
+    fillAll(ctx, [[...fold.map((k) => side(k, -0.5 - w * Math.sin(((k - 13) / 15) * 2.7))), ...fold.map((k) => side(k, -0.5 + w * Math.sin(((k - 13) / 15) * 2.7))).reverse()]], 'rgba(120,84,58,0.13)');
+  }
 }
 
 
@@ -749,13 +770,21 @@ const ivoryShell = {
     const tone = (n) => clamp(0.46 + 0.6 * dot(n, LIGHT));
     const GROUND = [[0, [176, 142, 116]], [0.35, [224, 198, 170]], [0.62, [246, 232, 214]], [0.85, [255, 249, 238]], [1, [255, 254, 251]]];
     ivoryBody(ctx);
-    // もようの 1つ: まんなか c と まわりの 点。ふちを ぼかす ため、大きさを かえて うすい 色を 重ねる（1かいで まとめて ぬるので、となりと とけあう）
-    const SOFT = [[1.34, 0.16], [1.23, 0.22], [1.12, 0.28], [1.01, 0.34], [0.9, 0.38], [0.76, 0.4]]; // [大きさ, こさ]
+    // もようの 1つ: まんなか c と まわりの 点。ふちだけを ほそく ぼかす（09・13 の まだらは ふちが くっきりして、ほんの すこし にじむ）。
+    // はば band の 中で SOFT_N だん 重ねる。大きさの わりあいで ひろげると、大きい まだらほど だんが ひらいて、りんかくが なんぼんも 見えた
+    const SOFT_N = 5;
+    const reachOf = (i) => { const t = (i + 0.7) / SOFT_N; return 0.93 * t * t * (3 - 2 * t); }; // i だん 重ねた あとの こさ
+    const SOFT = Array.from({ length: SOFT_N }, (_, i) => (i ? (reachOf(i) - reachOf(i - 1)) / (1 - reachOf(i - 1)) : reachOf(0)));
     let layers = [];
     const away = (n) => Math.sin(END + n * PI * 2) < -0.3; // あきらかに うらがわ（計算を はぶく）
     // a・b = まきに そった 半分の 長さ・切り口に そった 半分の 長さ（からの 高さ = 100 の ものさし）
     const span = (n, v, a, b) => [a / (2 * PI * Math.max(3, ivoryAt(n, v)[0])), b / (n < -1 ? IV_LEN_UP * IV_W ** n : IV_LEN_LAST)];
-    const put = (c, pts, few = false) => SOFT.forEach(([k], i) => (few && i % 2 ? null : layers[i].push(pts.map((p) => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]))));
+    // 小さい 点は まんなかの 3だんだけ（数が 多いので。にじみも 点に あわせて ほそく なる）
+    const put = (c, pts, few = false) => {
+      const r = pts.reduce((q, p) => q + Math.hypot(p[0] - c[0], p[1] - c[1]), 0) / pts.length;
+      const band = Math.min(0.45, r * 0.24) / r;
+      layers.forEach((l, i) => { if (few && (i === 0 || i === SOFT_N - 1)) return; const k = 1 + band * (1 - (2 * i) / (SOFT_N - 1)); l.push(pts.map((p) => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k])); });
+    };
     // まるい 点: 面の 上の まる（たて・よこの 2本の うでだけ 計算する。数が 多いので）
     const dot3 = (n, v, a, b) => {
       if (away(n)) return;
@@ -765,23 +794,23 @@ const ivoryShell = {
       const [u, w] = [[p[0] - c[0], p[1] - c[1], p[2] - c[2]], [q[0] - c[0], q[1] - c[1], q[2] - c[2]]];
       if (cross(u, w)[2] > -0.05) return;
       const [k1, k2] = [rnd() * 0.12, rnd() * 6];
-      put(c, steps(0, PI * 2, 11).slice(1).map((t) => { const e = 1 + k1 * Math.sin(t * 2 + k2); return [c[0] + (u[0] * Math.cos(t) + w[0] * Math.sin(t)) * e, c[1] + (u[1] * Math.cos(t) + w[1] * Math.sin(t)) * e]; }), true);
+      put(c, steps(0, PI * 2, 13).slice(1).map((t) => { const e = 1 + k1 * Math.sin(t * 2 + k2); return [c[0] + (u[0] * Math.cos(t) + w[0] * Math.sin(t)) * e, c[1] + (u[1] * Math.cos(t) + w[1] * Math.sin(t)) * e]; }), true);
     };
     // まだら: ふちが なみうち、すこし まがった ふぞろいな 形（かくばった 形に そろえると、キリンの あみめに 見えた）
     const blot = (n, v, a, b, { lean = 0, bend = 0, rough = 0.16 } = {}) => {
       if (away(n) || normalOf(at, n, v, -1)[2] < 0.02) return;
-      const [hn, hv] = span(n, v, a, b);
+      const [hn, hv] = span(n, v, a * 1.16, b * 1.16);
       const [w1, w2, w3] = [rnd() * 7, rnd() * 7, rnd() * 7];
-      put(at(n, v), steps(0, PI * 2, 24).slice(1).map((t) => {
+      put(at(n, v), steps(0, PI * 2, 26).slice(1).map((t) => {
         const [c, d] = [Math.cos(t), Math.sin(t)];
-        const e = 1 + rough * (Math.sin(t * 2 + w1) + 0.45 * Math.sin(t * 3 + w2) + 0.5 * Math.sin(t * 4 + w3) + 0.4 * Math.sin(t * 7 + w1));
+        const e = 1 + rough * (Math.sin(t * 2 + w1) + 0.45 * Math.sin(t * 3 + w2) + 0.4 * Math.sin(t * 4 + w3) + 0.12 * Math.sin(t * 7 + w1));
         return at(n + e * hn * (c + d * lean + d * d * bend), clamp(v + d * e * hv, 0.004, 1));
       }));
     };
     for (let w = -6; w <= 0; w++) {
       const big = w === 0;
-      const us = steps(w - 0.956, w - 0.432, big ? 16 : 10); // こちらを むいた 半分だけ（うらまで 計算すると、ぬいめの はしに とげの ような きれはしが 出た）
-      const vs = steps(0, 1, big ? 24 : w > -3 ? 14 : 7);
+      const us = steps(w - 0.956, w - 0.432, big ? 16 : w > -3 ? 10 : 7); // こちらを むいた 半分だけ（うらまで 計算すると、ぬいめの はしに とげの ような きれはしが 出た）
+      const vs = steps(0, 1, big ? 24 : w > -3 ? 13 : 6);
       const faces = mesh(at, us, vs, (n) => css(ramp(GROUND, tone(n))), -1);
       const out = hull(faces.flatMap((q) => q.p));
       fillAll(ctx, faces.filter((q) => q.edge).map((q) => q.p), null, '#5a4030', 1.3); // りんかくの 線（はしの ますの まわりだけ。あとで 上から ぬる）
@@ -809,7 +838,7 @@ const ivoryShell = {
       ctx.beginPath();
       poly(ctx, out);
       ctx.clip();
-      layers.forEach((l, i) => { ctx.globalAlpha = SOFT[i][1]; fillAll(ctx, l, '#a45c2e'); });
+      layers.forEach((l, i) => { ctx.globalAlpha = SOFT[i]; fillAll(ctx, l, '#a45c2e'); });
       ctx.globalAlpha = 1;
       // まるみの かげ: 軸に 直角な むきに 左上が あかるく 右下が くらい（もようの 上から まとめて かけると、点ごとに 色を かえなくて すむ）
       const mz = ivoryAt(w - 0.5, 0.5)[1] * size;
@@ -820,11 +849,11 @@ const ivoryShell = {
       ctx.fillRect(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2);
       ctx.restore();
       // ぬいめ: ほそい みぞの かげと、その すぐ 下の 白い ふち
-      const seen = steps(w - 1, w, 60).map((n) => normalOf(at, n, 0.03, -1)[2] > 0.02);
+      const seen = steps(w - 1, w, 44).map((n) => normalOf(at, n, 0.03, -1)[2] > 0.02);
       const seam = (v) => { // 見えて いる ところだけ（いちばん 長い つづき）
         let best = [];
         let run = [];
-        steps(w - 1, w, 60).forEach((n, i) => {
+        steps(w - 1, w, 44).forEach((n, i) => {
           run = seen[i] ? [...run, at(n, v)] : [];
           if (run.length > best.length) best = run;
         });
@@ -856,7 +885,8 @@ const ivoryShell = {
     ivorySpout(ctx);
     // つやの 光
     const shine = (n0, n1, v0, v1, h) => { const ks = steps(0, 1, 14); const p = (k, d) => at(n0 + (n1 - n0) * k + d * h * Math.sin(k * PI), v0 + (v1 - v0) * k); return [...ks.map((k) => p(k, -1)), ...ks.map((k) => p(k, 1)).reverse()]; };
-    for (let i = 1; i <= 10; i++) fillAll(ctx, [shine(-0.57, -0.565, 0.12, 0.66, 0.0046 * i)], 'rgba(255,255,255,0.07)');
+    // ながさも だんごとに かえる（そろえると、はしが しろい くさびの ように とがって まだらの 上に 見えた）
+    for (let i = 1; i <= 12; i++) fillAll(ctx, [shine(-0.57, -0.565, 0.29 - 0.0145 * i, 0.48 + 0.0145 * i, 0.0039 * i)], 'rgba(255,255,255,0.058)');
   },
 };
 

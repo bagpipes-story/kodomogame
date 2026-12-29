@@ -77,7 +77,7 @@ const KB_BOT = [[-60, 24], [-48, 27.2], [-32, 29.6], [-14, 29], [4, 25.4], [20, 
 const KB_LUMP = [[-83, 1.2], [-83.4, -1.6], [-81.6, -4.4], [-78.2, -6, 1], [-81.4, -7.8], [-84.8, -11], [-86, -16.4], [-84.6, -22.6], [-80.8, -28], [-75.4, -31.4], [-69, -32.2], [-63, -30.8], [-58.8, -29]];
 const KB_CHIN = [[-66, 25.4], [-73, 25.4], [-79.4, 23], [-83, 19], [-83.6, 14.8], [-81.8, 11.6], [-78.6, 9.8, 1], [-81.6, 8.8], [-83, 6.4], [-82, 4.2]];
 const kobudai = {
-  group: 'perch', level: 2, similar: ['seabream', 'blackSeabream', 'japaneseSeaperch'],
+  group: 'perch', level: 2, similar: ['seabream', 'blackSeabream', 'japaneseSeaperch', 'tilefish', 'longtoothGrouper'],
   box: [-88, -40, 84, 39],
   draw(ctx) {
     const edge = '#3a1a18';
@@ -306,7 +306,7 @@ function cheekSpine(ctx, cheek, tip, line) {
   stroke(ctx, [[-20.4, 18], [-26, 17.6], [-28.4, 18.4]], line, 0.5);
 }
 const emperorAngelfish = {
-  group: 'perch', level: 2, similar: ['bluetang', 'moorishidol', 'clownTriggerfish', 'butterflyfish'],
+  group: 'perch', level: 2, similar: ['bluetang', 'moorishidol', 'clownTriggerfish', 'butterflyfish', 'yellowTang'],
   box: [-59, -43, 70, 44],
   draw(ctx) {
     const edge = '#0e1438';

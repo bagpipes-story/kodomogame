@@ -114,7 +114,7 @@ function fingerRay(ctx, pts, w0, w1, tone, edge, joints = 5) {
 const KS_TOP = [[-61, -1.6], [-59.6, -5.6], [-56.4, -10], [-51.6, -14.2], [-45.6, -17.8], [-38.6, -20.8], [-30, -22.8], [-18, -23.8], [-4, -22.8], [10, -19.8], [22, -15.2], [32, -10.8], [40, -8.2], [45, -7.4]];
 const KS_BOT = [[-60, 3.6], [-57, 8.2], [-51, 12.6], [-43, 16.4], [-32, 19.6], [-20, 21], [-6, 20.4], [8, 17.6], [20, 13.6], [30, 10.2], [38, 8.2], [45, 7.4]];
 const scorpionfish = {
-  group: 'scorpionfish', level: 2, similar: ['lionfish', 'devilStinger', 'frogfish', 'sandfish'],
+  group: 'scorpionfish', level: 2, similar: ['lionfish', 'devilStinger', 'frogfish', 'sandfish', 'blackRockfish'],
   box: [-62, -41, 66, 36],
   draw(ctx) {
     const edge = '#3a160c';
@@ -410,7 +410,7 @@ const devilStinger = {
 const HB_TOP = [[-72.6, 4.2, 1], [-70.8, 0.4], [-68.6, -3.4], [-66.2, -6.6], [-63.6, -10.6], [-61, -14.2, 1], [-56, -15.4], [-49, -15.6], [-42, -15.6], [-30, -15.4], [-16, -14.4], [0, -12.6], [16, -10.2], [30, -7.6], [42, -5.4], [52, -4.4]];
 const HB_BOT = [[-72.2, 7.2], [-67, 10.4], [-58, 13], [-46, 14.4], [-32, 14.6], [-16, 13.4], [0, 11.4], [16, 9], [30, 6.8], [42, 5], [52, 4.4]];
 const gurnard = {
-  group: 'scorpionfish', level: 2, similar: ['flyingfish', 'devilStinger'],
+  group: 'scorpionfish', level: 2, similar: ['flyingfish', 'devilStinger', 'tilefish'],
   box: [-73, -32, 71, 28],
   draw(ctx) {
     const edge = '#4a100c';
@@ -662,7 +662,7 @@ const kuchiguro = {
   },
 };
 const barredKnifejaw = {
-  group: 'perch', level: 2, similar: ['blackSeabream', 'moorishidol', 'seabream', 'longfinBatfish'],
+  group: 'perch', level: 2, similar: ['blackSeabream', 'moorishidol', 'seabream', 'longfinBatfish', 'longtoothGrouper'],
   box: [-60, -41, 61, 37],
   draw(ctx) {
     knifejaw(ctx, false);
@@ -677,7 +677,7 @@ const barredKnifejaw = {
 const KD_TOP = [[-62.4, 4.6], [-60.6, -1.6], [-57, -8], [-51, -14.4], [-43, -20.2], [-33, -24.8], [-20, -27.2], [-6, -27.2], [8, -24.6], [22, -19], [34, -12.6], [44, -7.6], [50, -5.4], [54, -4.6]];
 const KD_BOT = [[-62, 8.4], [-58.4, 12], [-50, 15.8], [-38, 19.8], [-24, 22.8], [-8, 23.8], [8, 21.6], [22, 16.6], [34, 11], [44, 7], [50, 5.4], [54, 4.8]];
 const blackSeabream = {
-  group: 'perch', level: 2, similar: ['seabream', 'barredKnifejaw', 'kobudai'],
+  group: 'perch', level: 2, similar: ['seabream', 'barredKnifejaw', 'kobudai', 'blackRockfish', 'chickenGrunt'],
   box: [-63, -44, 76, 35],
   draw(ctx) {
     const edge = '#101216';
@@ -776,7 +776,7 @@ const blackSeabream = {
 const SZ_TOP = [[-80, -1.6], [-77, -5.4], [-71, -9.4], [-62, -13.2], [-50, -16.4], [-36, -18.4], [-20, -19], [-2, -17.8], [16, -15], [32, -11.4], [46, -8], [56, -6.2], [64, -5.6]];
 const SZ_BOT = [[-83, 1.2], [-79.6, 5.2], [-72, 8.6], [-60, 12], [-46, 15], [-30, 16.4], [-12, 16], [6, 14], [24, 10.8], [40, 7.8], [52, 6.2], [64, 5.6]];
 const japaneseSeaperch = {
-  group: 'perch', level: 2, similar: ['yellowtail', 'blackSeabream', 'atkaMackerel'],
+  group: 'perch', level: 2, similar: ['yellowtail', 'blackSeabream', 'atkaMackerel', 'blackRockfish', 'chickenGrunt', 'longtoothGrouper'],
   box: [-84, -38, 91, 29],
   draw(ctx) {
     const edge = '#1a2228';
@@ -990,7 +990,7 @@ function gonzui(ctx, T, { full = true, far = 0, lw = 1 } = {}) {
   for (const l of barb) stroke(ctx, M(l), far ? 'rgba(160,146,116,0.85)' : '#eadcb8', (full ? 0.9 : 0.6) * Math.max(0.6, sc));
 }
 const stripedCatfish = {
-  group: 'catfish', level: 2, similar: ['eel', 'mudskipper'],
+  group: 'catfish', level: 2, similar: ['eel', 'mudskipper', 'pikeConger'],
   box: [-88, -23, 72, 20],
   draw(ctx) {
     gonzui(ctx, (x, y) => [x, y]);

@@ -489,7 +489,7 @@ const slipperLobster = {
 // - スルメイカ（ほそい つつ・先だけ ひしがたの ひれ）、コウイカ（すけない 胴に 白い 波の しま・ひれは ほそい ひだ・先に とげ）と ちがう。
 //   すけて 見える ように、ひれは うすく ぬって 紙の 白を すかし、胴も ふちを うすく する（こい 1色で ぬると コウイカに 見える）
 const bigfinReefSquid = {
-  group: 'cephalopod', level: 2, similar: ['cuttlefish', 'squid'],
+  group: 'cephalopod', level: 2, similar: ['cuttlefish', 'squid', 'spearSquid'],
   box: [-96, -38, 120, 38],
   draw(ctx) {
     const edge = 'rgba(96,62,36,0.85)';
@@ -1318,7 +1318,7 @@ function ttWhorlAt(k, u, v) {
 }
 
 const tritonTrumpet = {
-  group: 'snail', level: 2, similar: ['turban', 'spiderConch'],
+  group: 'snail', level: 2, similar: ['turban', 'spiderConch', 'ivoryShell'],
   box: [-40, -95, 44, 91],
   draw(ctx) {
     const edge = '#3a2414';

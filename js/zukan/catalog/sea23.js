@@ -570,7 +570,7 @@ function collar(ctx, bright) {
 const flamboyantCuttlefish = {
   group: 'cephalopod',
   level: 3,
-  similar: ['cuttlefish', 'blueringedoctopus', 'nudibranch'],
+  similar: ['cuttlefish', 'blueringedoctopus', 'nudibranch', 'oceanOctopus'],
   box: [-86, -66, 109, 42],
   draw(ctx) {
     const c = BRIGHT;

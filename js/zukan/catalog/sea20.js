@@ -344,7 +344,7 @@ const BF_TAIL = [[41.6, -1, 1], [46, -1.2], [53, -3.4], [61, -7.6], [70.6, -11.8
 const BF_UNDER = [[45.4, 16.6], [50.4, 23], [51.6, 31], [48.6, 38.6], [40, 43.8], [27, 46.4], [11, 47.8], [-6, 47.6], [-22, 45], [-36, 39.4], [-48, 31.4], [-58, 23.4], [-66.6, 17.8], [-73, 14.8], [-75.2, 13.6]];
 
 const butterflyfish = {
-  group: 'perch', level: 2, similar: ['moorishidol', 'emperorAngelfish', 'clownTriggerfish'],
+  group: 'perch', level: 2, similar: ['moorishidol', 'emperorAngelfish', 'clownTriggerfish', 'yellowTang'],
   box: [-77, -61, 76, 58],
   draw(ctx) {
     const body = [...BF_FRONT, ...BF_BACK, ...BF_TAIL, ...BF_UNDER];
@@ -576,7 +576,7 @@ const FG_TOP = [[0, -1], [1.4, -4.4], [4.6, -8.4], [10, -11.8], [18, -13.8], [30
 const FG_BOT = [[0.6, 2.2], [3.4, 5.4], [8, 8.4], [16, 11.2], [27, 13.2], [42, 14.4], [60, 14.8], [80, 14.4], [98, 13], [112, 11.2], [123, 9.6], [131, 9.6], [139, 11.2], [145.4, 13], [150.6, 14.2]];
 
 const fireGoby = {
-  group: 'goby', level: 3, similar: ['mudskipper', 'mandarinfish', 'clownfish'],
+  group: 'goby', level: 3, similar: ['mudskipper', 'mandarinfish', 'clownfish', 'seaGoldie'],
   box: [-80, -74, 80, 54],
   draw(ctx) {
     const put = pose({ cx: 76, deg: 9, x: 0, y: 2, bend: (x) => (x > 60 ? 5 * ((x - 60) / 95) ** 2 : 0) });

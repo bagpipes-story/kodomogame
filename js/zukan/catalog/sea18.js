@@ -671,7 +671,7 @@ function club(ctx, p, a, L, w, bend, far = false) {
   if (!far) stroke(ctx, (S.up[8][0] < S.down[8][0] ? S.up : S.down).slice(7, 14).map((p2, i) => mix(p2, S.c[i + 7], 0.45)), 'rgba(255,246,255,0.5)', w * 0.16);
 }
 const flowerHatJelly = {
-  group: 'jelly', level: 2, similar: ['jellyfish', 'seaNettle', 'manofwar'],
+  group: 'jelly', level: 2, similar: ['jellyfish', 'seaNettle', 'manofwar', 'crystalJelly'],
   box: [-68, -77, 68, 64],
   draw(ctx) {
     const edge = '#6f8398';

@@ -24,7 +24,7 @@ import {
 // マアジ（ぜいご・せびれ 2つ）・マサバ（なみの もよう・小さな ひれ）とは 点の れつと せびれの 数で 見分ける。
 // 比率: 体長（口先〜おの つけね）119・高さ 25（1/4.8）・あたま 29（1/4.1）
 const sardine = {
-  group: 'herring', level: 2, similar: ['horsemackerel', 'mackerel', 'saury'],
+  group: 'herring', level: 2, similar: ['horsemackerel', 'mackerel', 'saury', 'sillago', 'gizzardShad'],
   box: [-67, -23, 73, 22],
   draw(ctx) {
     const edge = '#16282c';
@@ -99,7 +99,7 @@ const sardine = {
 const YT_TOP = [[-20, -15.8], [-2, -15], [16, -12.6], [32, -9], [44, -5.8], [52, -3.6], [58, -2.6]];
 const YT_BOTTOM = [[-20, 16.4], [-2, 15.8], [16, 13.4], [32, 9.6], [44, 6.2], [52, 3.8], [58, 2.8]];
 const yellowtail = {
-  group: 'perch', level: 2, similar: ['horsemackerel', 'bonito', 'tuna', 'mahimahi'],
+  group: 'perch', level: 2, similar: ['horsemackerel', 'bonito', 'tuna', 'mahimahi', 'spanishMackerel'],
   box: [-79, -30, 85, 30],
   draw(ctx) {
     const edge = '#122830';
@@ -181,7 +181,7 @@ const yellowtail = {
 // すがた: 左むき・よこむき（ほかの さかなと そろえる。立ちおよぎは 文で 書く）。うしろ半分だけ ゆるく 1回 うねらせる。
 // リュウグウノツカイ（あかい せびれ・かざり）・サンマ（ふたまたの おびれ・小さな ひれ）と 見分ける。比率: 全長 182・高さ 14（1/13）・あたま 23（1/8）
 const cutlassfish = {
-  group: 'perch', level: 2, similar: ['oarfish', 'saury', 'eel'],
+  group: 'perch', level: 2, similar: ['oarfish', 'saury', 'eel', 'pikeConger', 'needlefish'],
   box: [-95, -11, 93, 8],
   draw(ctx) {
     const edge = '#4a5664';
@@ -252,7 +252,7 @@ const cutlassfish = {
 // おの つけねの きいろの 中に、たおした ナイフの ような しろっぽい とげ（刃は 前むき）。
 // 比率: 体長（口先〜おの つけね）87・高さ 44・おびれ 18
 const bluetang = {
-  group: 'perch', level: 2, similar: ['clownfish', 'napoleonwrasse', 'emperorAngelfish', 'cleanerWrasse'],
+  group: 'perch', level: 2, similar: ['clownfish', 'napoleonwrasse', 'emperorAngelfish', 'cleanerWrasse', 'yellowTang'],
   box: [-51, -31, 56, 30],
   draw(ctx) {
     const edge = '#0c1630';

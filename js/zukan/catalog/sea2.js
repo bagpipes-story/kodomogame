@@ -243,7 +243,7 @@ const whaleshark = {
 // せなかの はいいろと おなかの 白の さかいが はっきり（ぎざぎざ）。高い 三角の 第1せびれ、小さな 第2せびれと しりびれ。
 // おの つけねに 左右へ はり出す りゅうき。おびれは 上と 下が ほぼ 同じ 大きさの 三日月（マグロと 同じ はやく およぐ 形）
 const whiteshark = {
-  group: 'shark', level: 1, similar: ['whaleshark', 'hammerhead', 'dolphin', 'sandTigerShark', 'baskingShark'],
+  group: 'shark', level: 1, similar: ['whaleshark', 'hammerhead', 'dolphin', 'sandTigerShark', 'baskingShark', 'bandedHoundshark', 'blacktipReefShark'],
   box: [-90, -40, 92, 38],
   draw(ctx) {
     const edge = '#14181c';
@@ -312,7 +312,7 @@ const whiteshark = {
 // あたまの 前の ふちは 波うち、まんなかが へこむ（シロシュモクザメは まんなかが へこまない）。からだは ほそながい。
 // 真横からだと かなづちの 形が 見えないので 上から 描く。せびれは 上からなので ほそい 板に 見える
 const hammerhead = {
-  group: 'shark', level: 2, similar: ['whiteshark', 'whaleshark', 'ray'],
+  group: 'shark', level: 2, similar: ['whiteshark', 'whaleshark', 'ray', 'blacktipReefShark'],
   box: [-84, -31, 94, 31],
   draw(ctx) {
     const edge = '#262014';
@@ -436,7 +436,7 @@ function finlets(ctx, line, dir, color, x0, n, step = 4.2, h = 3) {
 const BO_TOP = [[4, -18], [14, -15], [28, -10.6], [42, -6.4], [52, -4], [58, -2.8], [63, -2.2]];
 const BO_BOTTOM = [[4, 18.6], [14, 15.8], [28, 11.2], [42, 6.8], [52, 4.2], [58, 2.8], [63, 2.2]];
 const bonito = {
-  group: 'perch', level: 2, similar: ['tuna', 'mackerel', 'horsemackerel'],
+  group: 'perch', level: 2, similar: ['tuna', 'mackerel', 'horsemackerel', 'spanishMackerel', 'amberjack'],
   box: [-78, -37, 84, 34],
   draw(ctx) {
     const edge = '#0a0c18';
@@ -507,7 +507,7 @@ const bonito = {
 const MA_TOP = [[4, -13], [20, -10.6], [36, -7.4], [48, -4.6], [56, -3], [62, -2.2]];
 const MA_BOTTOM = [[4, 14], [20, 11.4], [36, 7.8], [48, 4.8], [56, 3], [62, 2.2]];
 const mackerel = {
-  group: 'perch', level: 2, similar: ['horsemackerel', 'bonito', 'saury'],
+  group: 'perch', level: 2, similar: ['horsemackerel', 'bonito', 'saury', 'spanishMackerel', 'gizzardShad'],
   box: [-80, -29, 84, 27],
   draw(ctx) {
     const edge = '#0c1a1e';

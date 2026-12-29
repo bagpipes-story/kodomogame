@@ -342,7 +342,7 @@ const SY_BOT = [[-59, 4], [-52, 4.35, 1], [-44, 4.9], [-34, 5.4], [-18, 5.9], [0
 // はりは おなかの 線の つづきに おく（せなかの 線と つながると、上あごが きえて えんぴつの 先に 見えた）
 const SY_GAPE = [[-53.4, 2, 1], [-58, 1.5], [-62.6, 0.9, 1]];
 const halfbeak = {
-  group: 'saury', level: 2, similar: ['flyingfish', 'cutlassfish', 'horsemackerel'],
+  group: 'saury', level: 2, similar: ['flyingfish', 'cutlassfish', 'horsemackerel', 'needlefish', 'sillago'],
   box: [-86, -30, 92, 32],
   draw(ctx) {
     const put = pose({ deg: 12, bend: (x) => (x < -46 ? 1.45 + (x + 46) * 0.05 : 3.4 - ((x - 4) / 80) ** 2 * 5) }); // あたまから はりの 先までは まっすぐ（まがると べつの 棒に 見えた）

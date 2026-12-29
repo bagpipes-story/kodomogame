@@ -324,7 +324,7 @@ const tuna = {
 // マダイ: せの 高い からだで、ピンクがかった あか。せなかに あおい 小さな 点が ちらばる。おびれの うしろの ふちが くろい。
 // せびれは 1つに つながり、前の ほうは するどい とげ。目の 上が あおむらさきに ひかる。うろこは 大きく、1まいずつ ふちが こい
 const seabream = {
-  group: 'perch', level: 1, similar: ['clownfish', 'horsemackerel', 'salmon', 'kobudai'],
+  group: 'perch', level: 1, similar: ['clownfish', 'horsemackerel', 'salmon', 'kobudai', 'goldenThread', 'seaGoldie'],
   box: [-66, -43, 78, 38],
   draw(ctx) {
     const edge = '#5a1a18';
@@ -396,7 +396,7 @@ const seabream = {
 // せなかは あおみどり、おなかは ぎんいろ。えらぶたの 上に くろい 点。むなびれが ながい。目が 大きい
 const AJI_LINE = [[-40, -5], [-28, -7.4], [-16, -5.6], [-6, -0.6], [4, 1.4], [30, 1], [56, 0.4]];
 const horsemackerel = {
-  group: 'perch', level: 1, similar: ['mackerel', 'tuna', 'saury'],
+  group: 'perch', level: 1, similar: ['mackerel', 'tuna', 'saury', 'amberjack', 'sillago', 'gizzardShad'],
   box: [-68, -30, 74, 26],
   draw(ctx) {
     const edge = '#1c2a28';
@@ -533,7 +533,7 @@ const salmon = {
 const SANMA_TOP = [[30, -7], [52, -5], [66, -3], [72, -2]];
 const SANMA_BOTTOM = [[30, 7.6], [52, 5.6], [66, 3.4], [72, 2.4]];
 const saury = {
-  group: 'saury', level: 1, similar: ['flyingfish', 'mackerel', 'horsemackerel'],
+  group: 'saury', level: 1, similar: ['flyingfish', 'mackerel', 'horsemackerel', 'needlefish'],
   box: [-84, -15, 84, 16],
   draw(ctx) {
     const edge = '#0c1624';
@@ -584,7 +584,7 @@ const saury = {
 // カクレクマノミ: オレンジいろの からだに しろい 帯が 3ぼん（あたま・からだの まんなか・おの つけね）。帯と ひれの ふちは くろい。
 // ひれは まるい。イソギンチャクの 中で くらす（どくの ある 触手に さされない）
 const clownfish = {
-  group: 'perch', level: 1, similar: ['seabream', 'lionfish', 'seahorse', 'sapphireDevil'],
+  group: 'perch', level: 1, similar: ['seabream', 'lionfish', 'seahorse', 'sapphireDevil', 'seaGoldie'],
   box: [-58, -32, 58, 44],
   draw(ctx) {
     const edge = '#1a0e06';
@@ -790,7 +790,7 @@ const eel = {
 // v0.20.5: 太さを 出す。からだの 高さを 1.5ばいに して、あたまの すぐ うしろから おりかえしの 先まで 同じ 太さを たもつ（前は あたまが 細く とがり、
 // からだも まんなかから 細って ホースの ように 見えた）。あたまは 高く、口先は みじかく まるい。上あごと 下あごを 分けて 口を あける
 const moray = {
-  group: 'eel', level: 2, similar: ['eel', 'gardeneel', 'oarfish'],
+  group: 'eel', level: 2, similar: ['eel', 'gardeneel', 'oarfish', 'pikeConger'],
   box: [-84, -38, 78, 41],
   draw(ctx) {
     const edge = '#1e1408';
@@ -2032,7 +2032,7 @@ const seahare = {
 // ホタテガイ: おうぎの 形の 2まいの から。からに ほうしゃ状の すじが 20ぽん あまり。ちょうつがいの 両がわに 耳の ような 出っぱり。
 // からの ふちに 小さな 目が たくさん ならび（あかるさを かんじる）、からを いきおいよく とじて 水を はき、はねる ように およぐ
 const shell = {
-  group: 'bivalve', level: 2, similar: ['turban', 'starfish', 'urchin', 'pearlOyster', 'cherryShell'],
+  group: 'bivalve', level: 2, similar: ['turban', 'starfish', 'urchin', 'pearlOyster', 'cherryShell', 'arkShell'],
   box: [-44, -40, 44, 48],
   draw(ctx) {
     const edge = '#3a1a16';
@@ -2150,7 +2150,7 @@ const urchin = {
 // ミズクラゲ: すきとおった まるい かさ。かさの まんなかに 4つの わ（胃と 生殖腺。ヨツメクラゲとも よばれる）。
 // かさの ふちに ほそく みじかい 触手が びっしり ならび、下に ひらひらした うで（口腕）が 4ほん。かさを ひらいたり とじたり して およぐ
 const jellyfish = {
-  group: 'jelly', level: 1, similar: ['manofwar', 'octopus', 'clione', 'seaNettle'],
+  group: 'jelly', level: 1, similar: ['manofwar', 'octopus', 'clione', 'seaNettle', 'crystalJelly'],
   box: [-50, -32, 50, 44],
   draw(ctx) {
     const edge = 'rgba(70,110,170,0.95)';

@@ -561,7 +561,7 @@ const prawn = {
 // 胴の 中に かたい「こう」（石灰の ふねの 形の ほね）が あり、その 先が 胴の うしろに 小さな とげと して 出る。
 // オスは せなかに 白い 波の 横じま。うでは みじかい 8本と、ふだんは しまって いる 長い 2本。目の ひとみは W字
 const cuttlefish = {
-  group: 'cephalopod', level: 2, similar: ['squid', 'octopus', 'nautilus', 'flamboyantCuttlefish'],
+  group: 'cephalopod', level: 2, similar: ['squid', 'octopus', 'nautilus', 'flamboyantCuttlefish', 'spearSquid', 'oceanOctopus'],
   box: [-80, -29, 82, 29],
   draw(ctx) {
     const edge = '#2c180e';
@@ -651,7 +651,7 @@ const cuttlefish = {
 // （口の 近くは 白、うずの 中心の そばは 黒い）。からの 口の 上に ずきん（からに ひっこんだ とき ふたに なる）。
 // うでは 90本 くらいで きゅうばんが ない。目は あなが あいた だけ（レンズが ない）。下の ろうとから 水を ふいて およぐ
 const nautilus = {
-  group: 'cephalopod', level: 1, similar: ['turban', 'squid', 'hermitcrab'],
+  group: 'cephalopod', level: 1, similar: ['turban', 'squid', 'hermitcrab', 'spearSquid'],
   box: [-52, -29, 52, 42],
   draw(ctx) {
     const edge = '#3a2416';
@@ -755,7 +755,7 @@ const nautilus = {
 // からに 太い つの（管の ような とげ）が 2れつ（波の しずかな 海の ものは つのが ない ことも ある）。らせんの うね。
 // 口には 石灰の かたい ふた（外がわは 白っぽく、うずまきの つぶつぶ）。口の 内がわは しんじゅの 色。からの 外は 海そうが ついて くすんだ みどりちゃ
 const turban = {
-  group: 'snail', level: 1, similar: ['shell', 'hermitcrab', 'nautilus', 'cowrie', 'spiderConch'],
+  group: 'snail', level: 1, similar: ['shell', 'hermitcrab', 'nautilus', 'cowrie', 'spiderConch', 'ivoryShell'],
   box: [-50, -45, 48, 45],
   draw(ctx) {
     const edge = '#20241a';

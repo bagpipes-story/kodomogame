@@ -207,7 +207,7 @@ function cowrieParts() {
 }
 
 const cowrie = {
-  group: 'snail', level: 2, similar: ['turban', 'tritonTrumpet', 'abalone'],
+  group: 'snail', level: 2, similar: ['turban', 'tritonTrumpet', 'abalone', 'ivoryShell'],
   box: [-120, -49, 98, 55],
   draw(ctx) {
     const softE = '#54483e';
@@ -1005,7 +1005,7 @@ function muShell(ctx, P, seed, shine) {
 // 左の 1こは 口を すこし あけ、2まいの から の あいだから 中の み（オレンジ〜クリームいろ。ふちは こい むらさきちゃの ひだ）が 見える。
 // いわは うすく ひくく（山もりの いわは フジツボ・カメノテと 同じ かげに なる）
 const mussel = {
-  group: 'bivalve', level: 2, similar: ['pacificOyster', 'manilaclam', 'hardclam'],
+  group: 'bivalve', level: 2, similar: ['pacificOyster', 'manilaclam', 'hardclam', 'surfClam'],
   box: [-113, -58, 78, 56],
   draw(ctx) {
     // ---- いわ ----
@@ -1391,7 +1391,7 @@ const CJ_NEAR = [ // 手前の 4れつ: 長い・みじかい・みじかい・�
 ];
 
 const combJelly = {
-  group: 'combJellies', level: 2, similar: ['jellyfish', 'clione', 'spottedjelly'],
+  group: 'combJellies', level: 2, similar: ['jellyfish', 'clione', 'spottedjelly', 'crystalJelly'],
   box: [-53, -60, 46, 61],
   draw(ctx) {
     const body = cjW(CJ_OUT);

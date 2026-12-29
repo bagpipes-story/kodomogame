@@ -1243,7 +1243,7 @@ function curl(pts, r, s, n = 7, turn = 0.7) {
 // - 青は 面で 見える 太さに（はば 250 の カードでも 見える）。青の ふちは こい 色で うすく くぎる
 // - 顔は おだやか（目は ふつうの タコの 目。かむ すがたに しない）
 const blueringedoctopus = {
-  group: 'cephalopod', level: 2, similar: ['octopus', 'cuttlefish', 'squid'],
+  group: 'cephalopod', level: 2, similar: ['octopus', 'cuttlefish', 'squid', 'oceanOctopus'],
   box: [-78, -50, 78, 60],
   draw(ctx) {
     const edge = '#4a3208';
@@ -1434,7 +1434,7 @@ const blueringedoctopus = {
 //   （前の 下から のぞく しろい あしも ためしたが、からの 下に はさまった 棒に 見えたので 描かない）
 // - ハマグリ（つやつや・殻頂が まんなか・三角っぽい）や ホタテ（おうぎ形で 耳と 太い すじ）と ちがう ところを はっきり
 const manilaclam = {
-  group: 'bivalve', level: 2, similar: ['shell', 'turban', 'razorClam', 'cherryShell'],
+  group: 'bivalve', level: 2, similar: ['shell', 'turban', 'razorClam', 'cherryShell', 'arkShell', 'surfClam'],
   box: [-60, -47, 92, 40],
   draw(ctx) {
     const edge = '#4a3524';

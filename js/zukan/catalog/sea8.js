@@ -1443,7 +1443,7 @@ const hardclamClosed = {
 // - まるみの ある さんかく（殻頂は まんなかより すこし 前）、表面は なめらかで つやつや（つよい 光）、ちゃいろの ジグザグの 帯（成長線に そう）
 // - からの ふちは あつい（口の ふちに しろい ふちどり＝からの あつみ）。下の から は 外へ まるく ふくらむ
 const hardclam = {
-  group: 'bivalve', level: 2, similar: ['manilaclam', 'shell', 'giantclam', 'pearlOyster'],
+  group: 'bivalve', level: 2, similar: ['manilaclam', 'shell', 'giantclam', 'pearlOyster', 'arkShell'],
   box: [-77, -42, 82, 54],
   draw(ctx) {
     const edge = '#5a4228';
