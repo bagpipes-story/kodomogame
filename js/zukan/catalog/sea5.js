@@ -181,7 +181,7 @@ const yellowtail = {
 // すがた: 左むき・よこむき（ほかの さかなと そろえる。立ちおよぎは 文で 書く）。うしろ半分だけ ゆるく 1回 うねらせる。
 // リュウグウノツカイ（あかい せびれ・かざり）・サンマ（ふたまたの おびれ・小さな ひれ）と 見分ける。比率: 全長 182・高さ 14（1/13）・あたま 23（1/8）
 const cutlassfish = {
-  group: 'perch', level: 2, similar: ['oarfish', 'saury', 'eel', 'barracuda'],
+  group: 'perch', level: 2, similar: ['oarfish', 'saury', 'eel'],
   box: [-95, -11, 93, 8],
   draw(ctx) {
     const edge = '#4a5664';

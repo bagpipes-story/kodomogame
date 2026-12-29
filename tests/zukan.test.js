@@ -37,6 +37,12 @@ import * as seaCatalog21 from '../js/zukan/catalog/sea21.js';
 import * as seaCatalog22 from '../js/zukan/catalog/sea22.js';
 import * as seaCatalog23 from '../js/zukan/catalog/sea23.js';
 import * as seaCatalog24 from '../js/zukan/catalog/sea24.js';
+import * as seaCatalog25 from '../js/zukan/catalog/sea25.js';
+import * as seaCatalog26 from '../js/zukan/catalog/sea26.js';
+import * as seaCatalog27 from '../js/zukan/catalog/sea27.js';
+import * as seaCatalog28 from '../js/zukan/catalog/sea28.js';
+import * as seaCatalog29 from '../js/zukan/catalog/sea29.js';
+import * as seaCatalog30 from '../js/zukan/catalog/sea30.js';
 import { ZUKAN_TEXT as seaText } from '../js/i18n/zukan/sea.js';
 import * as animalCatalog1 from '../js/zukan/catalog/animal.js';
 import * as animalCatalog2 from '../js/zukan/catalog/animal2.js';
@@ -326,18 +332,19 @@ for (const id of Object.keys(insectText.species)) assert.ok(insectCatalog.SPECIE
 assert.ok(hasZukanArt('sea'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['sea', seaCatalog1], ['sea2', seaCatalog2], ['sea3', seaCatalog3], ['sea4', seaCatalog4], ['sea5', seaCatalog5], ['sea6', seaCatalog6], ['sea7', seaCatalog7], ['sea8', seaCatalog8], ['sea9', seaCatalog9], ['sea10', seaCatalog10], ['sea11', seaCatalog11], ['sea12', seaCatalog12], ['sea13', seaCatalog13], ['sea14', seaCatalog14], ['sea15', seaCatalog15], ['sea16', seaCatalog16], ['sea17', seaCatalog17], ['sea18', seaCatalog18], ['sea19', seaCatalog19], ['sea20', seaCatalog20], ['sea21', seaCatalog21], ['sea22', seaCatalog22], ['sea23', seaCatalog23], ['sea24', seaCatalog24]]) {
+  for (const [file, cat] of [['sea', seaCatalog1], ['sea2', seaCatalog2], ['sea3', seaCatalog3], ['sea4', seaCatalog4], ['sea5', seaCatalog5], ['sea6', seaCatalog6], ['sea7', seaCatalog7], ['sea8', seaCatalog8], ['sea9', seaCatalog9], ['sea10', seaCatalog10], ['sea11', seaCatalog11], ['sea12', seaCatalog12], ['sea13', seaCatalog13], ['sea14', seaCatalog14], ['sea15', seaCatalog15], ['sea16', seaCatalog16], ['sea17', seaCatalog17], ['sea18', seaCatalog18], ['sea19', seaCatalog19], ['sea20', seaCatalog20], ['sea21', seaCatalog21], ['sea22', seaCatalog22], ['sea23', seaCatalog23], ['sea24', seaCatalog24], ['sea25', seaCatalog25], ['sea26', seaCatalog26], ['sea27', seaCatalog27], ['sea28', seaCatalog28], ['sea29', seaCatalog29], ['sea30', seaCatalog30]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const seaCatalog = mergeCatalogs(seaCatalog1, seaCatalog2, seaCatalog3, seaCatalog4, seaCatalog5, seaCatalog6, seaCatalog7, seaCatalog8, seaCatalog9, seaCatalog10, seaCatalog11, seaCatalog12, seaCatalog13, seaCatalog14, seaCatalog15, seaCatalog16, seaCatalog17, seaCatalog18, seaCatalog19, seaCatalog20, seaCatalog21, seaCatalog22, seaCatalog23, seaCatalog24);
+const seaCatalog = mergeCatalogs(seaCatalog1, seaCatalog2, seaCatalog3, seaCatalog4, seaCatalog5, seaCatalog6, seaCatalog7, seaCatalog8, seaCatalog9, seaCatalog10, seaCatalog11, seaCatalog12, seaCatalog13, seaCatalog14, seaCatalog15, seaCatalog16, seaCatalog17, seaCatalog18, seaCatalog19, seaCatalog20, seaCatalog21, seaCatalog22, seaCatalog23, seaCatalog24, seaCatalog25, seaCatalog26, seaCatalog27, seaCatalog28, seaCatalog29, seaCatalog30);
 const nSea = checkSet('sea', seaCatalog, seaText);
-assert.strictEqual(nSea, 180); // v0.56.0 で 180種（sea19〜sea24 に 20種）。v0.53.0 で 160種（sea15〜sea18 に 20種）
+assert.strictEqual(nSea, 200); // v0.57.0 で 200種（sea25〜sea30 に 21種。バラクーダを 外した）。v0.56.0 で 180種（sea19〜sea24 に 20種）。v0.53.0 で 160種（sea15〜sea18 に 20種）
 // まぎれやすい 組は、クイズで いっしょに 出にくい ように おたがいの similar に 入れない（v0.53.0。あとの 直しで もどさない ため）
 for (const [x, y] of [['halfbeak', 'saury'], ['murexComb', 'tritonTrumpet'], ['bowmouthGuitarfish', 'whaleshark'], ['electricRay', 'ray'], ['atkaMackerel', 'pacificcod'], ['commersonsDolphin', 'orca'], ['upsideDownJelly', 'seaanemone'],
+  ['amberjack', 'yellowtail'], ['pikeConger', 'congereel'], ['spearSquid', 'squid'], ['oceanOctopus', 'octopus'], ['surfClam', 'hardclam'], // v0.57.0
   ['baskingShark', 'whaleshark'], ['ribbonSeal', 'seal'], ['ribbonSeal', 'harpSeal'], ['sapphireDevil', 'bluetang'], ['bafunUrchin', 'urchin']]) { // 2行めは v0.56.0
   assert.ok(!seaCatalog.SPECIES[x].similar.includes(y) && !seaCatalog.SPECIES[y].similar.includes(x), `${x} と ${y} は similar に 入れない`);
 }
@@ -506,7 +513,7 @@ assert.strictEqual(a.name('ladybug'), 'ナナホシテントウ');
 assert.strictEqual(await loadZukanSet('pref'), null);
 
 assert.strictEqual((await loadZukanSet('sea')).name('whale'), 'シロナガスクジラ');
-assert.strictEqual((await loadZukanSet('sea')).ids.length, 180);
+assert.strictEqual((await loadZukanSet('sea')).ids.length, 200);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
