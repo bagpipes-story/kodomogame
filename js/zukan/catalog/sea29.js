@@ -9,15 +9,19 @@ import {
 
 // ---------- 部品 ----------
 
-// 小さな 点を たくさん 1つの パスで 打つ（1つずつ ぬったり 多角形で 描いたり すると、命令の 数が ふえて おそい。何千こも ある）
+// 小さな 点を たくさん 打つ（何千こも ある）。60こずつ 1つの パスに まとめる:
+// ぜんぶを 1つに すると かさなりを しらべる 手間が ふえて おそい（はかると 60こずつが いちばん はやく、4わり へった）
 function dotsAt(ctx, list, color) {
-  ctx.beginPath();
-  for (const [x, y, r] of list) {
-    ctx.moveTo(x + r, y);
-    ctx.arc(x, y, r, 0, PI * 2);
-  }
   ctx.fillStyle = color;
-  ctx.fill();
+  for (let i = 0; i < list.length; i += 60) {
+    ctx.beginPath();
+    for (let j = i; j < Math.min(list.length, i + 60); j++) {
+      const [x, y, r] = list[j];
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, PI * 2);
+    }
+    ctx.fill();
+  }
 }
 
 // 線を たくさん 1つの パスで 引く
@@ -56,8 +60,10 @@ function table(tab, t) {
 // ひれは 先から 0.6 の ところで はじまり、いちばん 広い ところは 先から 0.46、左右 あわせて 0.46。うしろの ふちは ほそい へりに なって 先まで つづく。
 // あたまの はば 0.14・長さ 0.1、うで 0.25（とても みじかい）、ながい うで 2本は ほそく、うでより すこし 長いだけ。
 // - スルメイカ（先だけの みじかい ひれ・せなかの こい すじ・長い うで・まよこ）と ちがう ように: ななめに おき、ひれを 長く、すじは 入れない
-// - 色は 生きて いる ときの すきとおった クリームいろ。こまかい ちゃいろの てんが せなかの まんなかほど こむ（帯の ふちは 作らず 少しずつ へらす）
-// - ひれは うすくて すける。前の ふちから いちばん 広い ところに かけて 赤ちゃいろの ふちどり
+// - 色は 生きて いる ときの すきとおった うすい ももいろがかった 白（クリームいろに ちゃいろの てんを びっしり 打つと 木の ように 見えた）。
+//   こまかい 赤ちゃいろの てんは せなかの まんなかほど こむ（帯の ふちは 作らず 少しずつ へらす）
+// - ひれは うすくて すける。すじは 入れない（魚の ひれに 見える。写真にも ない）。前の ふちから いちばん 広い ところに かけて 赤ちゃいろの ふちどり
+// - うで 8本は 1つの たばに そろえ、ながい うで 2本は その あいだから 出る ほそく うすい 色の もの（ひらいた うでは とげの かんむりに 見えた）
 const SPEAR = { L: 128, a: 0.43, ox: -42, oy: 26 };
 // 胴に そった 場所（u = 胴の 前の ふち 0 → 先 1、うでは マイナス。v = はば。＋が 手前＝下がわ）を 紙の 上の 点に
 const sp = (u, v) => {
@@ -73,7 +79,7 @@ const spearSquid = {
   group: 'cephalopod', level: 2, similar: ['bigfinReefSquid', 'cuttlefish', 'nautilus'],
   box: [-95, -31, 76, 63],
   draw(ctx) {
-    const edge = 'rgba(112,72,48,0.9)';
+    const edge = 'rgba(122,72,60,0.88)';
     const rnd = seeded(29101);
     // はば方向の グラデーション（上がわの ふち → 下がわの ふち）
     const across = (u, w, stops) => lgrad(ctx, ...sp(u, -w), ...sp(u, w), stops);
@@ -81,28 +87,28 @@ const spearSquid = {
     // ---- うで 8ほん（うしろの もの → 手前の もの）と ながい うで 2ほん。1本ずつ 長さと まがりを かえる。外がわの うでは はばが ひろく、ひれの ような へりが ある ----
     const R = -0.075; // うでの つけね（あたまの 前）
     const armDefs = [
-      { s: [[R, -0.036], [-0.145, -0.06], [-0.215, -0.082], [-0.276, -0.112]], w: [6, 4.8, 2.8, 0.7] },
-      { s: [[R, 0.036], [-0.145, 0.054], [-0.21, 0.082], [-0.268, 0.12]], w: [6, 4.8, 2.8, 0.7] },
-      { s: [[R, -0.03], [-0.15, -0.05], [-0.225, -0.05], [-0.292, -0.066]], w: [6, 4.8, 2.8, 0.7] },
-      { s: [[R, 0.026], [-0.15, 0.036], [-0.225, 0.052], [-0.3, 0.05]], w: [6, 4.8, 2.8, 0.7] },
-      { s: [[R, -0.012], [-0.15, -0.02], [-0.22, -0.014], [-0.285, -0.022]], w: [5.4, 4.4, 2.4, 0.6] },
-      { s: [[R, 0.01], [-0.15, 0.008], [-0.22, 0.018], [-0.29, 0.012]], w: [5.4, 4.4, 2.4, 0.6] },
-      { s: [[R + 0.01, -0.044], [-0.135, -0.078], [-0.21, -0.112], [-0.292, -0.166]], w: [7.6, 8.2, 5.4, 0.8], keel: -1 },
-      { s: [[R + 0.01, 0.044], [-0.135, 0.076], [-0.205, 0.122], [-0.27, 0.186]], w: [7.8, 8.8, 5.6, 0.8], keel: 1 },
+      { s: [[R, -0.03], [-0.145, -0.05], [-0.222, -0.066], [-0.282, -0.052]], w: [6, 5, 3.2, 0.5] },
+      { s: [[R, 0.03], [-0.145, 0.05], [-0.215, 0.066], [-0.28, 0.068]], w: [6, 5, 3.2, 0.5] },
+      { s: [[R, -0.012], [-0.15, -0.016], [-0.23, -0.022], [-0.318, -0.014]], w: [5.6, 4.8, 3, 0.5] },
+      { s: [[R, 0.014], [-0.15, 0.02], [-0.235, 0.024], [-0.306, 0.036]], w: [5.6, 4.8, 3, 0.5] },
+      { s: [[R + 0.01, -0.04], [-0.135, -0.068], [-0.21, -0.094], [-0.276, -0.092]], w: [7, 6.6, 4.4, 0.6], keel: -1 },
+      { s: [[R + 0.01, 0.042], [-0.135, 0.07], [-0.206, 0.099], [-0.272, 0.107]], w: [7.2, 7, 4.6, 0.6], keel: 1 },
+      { s: [[R, -0.022], [-0.145, -0.034], [-0.21, -0.04], [-0.274, -0.034]], w: [5.4, 5, 3.1, 0.5] },
+      { s: [[R, 0.02], [-0.145, 0.032], [-0.21, 0.044], [-0.264, 0.05]], w: [5.4, 5, 3.1, 0.5] },
     ];
     const arms = armDefs.map((d) => ({ ...d, A: snake(spAll(d.s), d.w, 26) }));
     const tents = [
-      { s: [[R, -0.006], [-0.17, -0.01], [-0.27, -0.036], [-0.35, -0.048], [-0.425, -0.05]], w: [2.4, 1.7, 1.4, 1.4, 1.5, 2.3, 2.3, 0.6] },
-      { s: [[R, 0.014], [-0.17, 0.034], [-0.265, 0.068], [-0.34, 0.1], [-0.405, 0.12]], w: [2.4, 1.7, 1.4, 1.4, 1.5, 2.3, 2.3, 0.6] },
+      { s: [[R, -0.004], [-0.17, 0.0], [-0.27, 0.006], [-0.35, -0.004], [-0.425, -0.024]], w: [2.2, 1.6, 1.3, 1.3, 1.4, 2, 2, 0.4] },
+      { s: [[R, 0.016], [-0.17, 0.03], [-0.265, 0.046], [-0.34, 0.062], [-0.4, 0.064]], w: [2.2, 1.6, 1.3, 1.3, 1.4, 2, 2, 0.4] },
     ].map((d) => snake(spAll(d.s), d.w, 30));
     const head = spAll([[0.03, -0.062], [-0.01, -0.062], [-0.05, -0.066], [-0.078, -0.06], [-0.1, -0.046], [-0.108, 0], [-0.1, 0.048], [-0.078, 0.062], [-0.05, 0.068], [-0.01, 0.064], [0.03, 0.064]]);
-    const skin = '#f1e4cd';
+    const skin = '#f5e6df';
     // つけねでは 線を 出さない（あたまと うでが 1つに つながる）
     const K = sp(-0.05, 0);
     const fade = (rgb, a, r0 = 9, r1 = 17) => rgrad(ctx, ...K, r1, [`rgba(${rgb},0)`, `rgba(${rgb},${a})`], ...K, r0);
 
     for (const T of tents) {
-      shape(ctx, T.outline, '#efdfcb', edge, 0.45);
+      shape(ctx, T.outline, '#faf1ec', 'rgba(140,96,86,0.75)', 0.4);
       dotsAt(ctx, T.c.slice(20, 29).map(([x, y], i) => [x + (i % 2 ? 0.4 : -0.4), y + (i % 2 ? -0.3 : 0.3), 0.36]), 'rgba(150,104,80,0.6)');
     }
     for (const pts of [head, ...arms.map((a) => a.A.outline)]) shape(ctx, pts, null, edge, 0.75);
@@ -125,31 +131,23 @@ const spearSquid = {
           const f = 1 - g * 1.5;
           pt.push([E[i][0] + (A.c[i][0] - E[i][0]) * (1 - f) + (rnd() - 0.5) * 1.6, E[i][1] + (A.c[i][1] - E[i][1]) * (1 - f) + (rnd() - 0.5) * 1.6, 0.28 + rnd() * 0.2]);
         }
-        dotsAt(ctx, pt, 'rgba(120,56,30,0.62)');
+        dotsAt(ctx, pt, 'rgba(146,62,42,0.55)');
         stroke(ctx, E2.slice(4), fade('255,250,240', 0.7), 1);
       });
-      stroke(ctx, [...A.up, A.outline[27], ...A.down.slice().reverse()], fade('112,66,44', 0.85), w[0] > 7 ? 0.5 : 0.42);
+      stroke(ctx, [...A.up, A.outline[27], ...A.down.slice().reverse()], fade('122,66,54', 0.85), w[0] > 7 ? 0.5 : 0.42);
     }
 
     // ---- ひれ: 左右 あわせて 長い ひしがた。手前（下）を すこし 大きく（ななめ上から 見て いる ため） ----
     const finOf = (sd, k) => spAll([[0.38, sd * 0.05], [0.395, sd * 0.098], [0.43, sd * 0.129 * k], [0.472, sd * 0.17 * k], [0.51, sd * 0.206 * k], [0.545, sd * 0.225 * k], [0.582, sd * 0.212 * k], [0.635, sd * 0.158 * k], [0.695, sd * 0.111 * k], [0.77, sd * 0.073 * k], [0.85, sd * 0.045 * k], [0.93, sd * 0.024], [0.98, sd * 0.01], [0.98, 0], [0.7, 0]]);
     for (const [sd, k] of [[-1, 0.98], [1, 1.07]]) {
       const F = finOf(sd, k);
-      shape(ctx, F, across(0.55, 0.23, sd < 0 ? ['rgba(240,226,208,0.8)', 'rgba(248,243,233,0.75)', 'rgba(240,231,214,0.9)'] : ['rgba(238,228,210,0.9)', 'rgba(247,241,230,0.75)', 'rgba(238,222,202,0.8)']), null);
+      shape(ctx, F, across(0.55, 0.23, sd < 0 ? ['rgba(246,230,224,0.8)', 'rgba(252,246,243,0.72)', 'rgba(245,234,229,0.9)'] : ['rgba(244,232,227,0.9)', 'rgba(251,245,242,0.72)', 'rgba(245,227,220,0.8)']), null);
       within(ctx, F, () => {
-        // ひれの すじ: つけねから ふちへ おうぎに ひらく
-        const rays = [];
-        for (let i = 0; i < 22; i++) {
-          const t = i / 21;
-          const u = 0.43 + t * 0.4;
-          rays.push([sp(u - 0.01, sd * 0.05), sp(u, sd * table([[0.43, 0.128], [0.51, 0.205], [0.55, 0.222], [0.6, 0.19], [0.695, 0.111], [0.85, 0.045]], u) * k)]);
-        }
-        lines(ctx, rays, 'rgba(150,104,76,0.17)', 0.4);
         // 赤ちゃいろの てん: ふちに ちかいほど こむ。いちばん 広い ところの まわりに あつまる
         const outer = resample(F.slice(1, 13), 60);
         const root = resample(spAll([[0.4, sd * 0.09], [0.6, sd * 0.07], [0.8, sd * 0.03], [0.98, 0]]), 60);
         const pt = [];
-        for (let i = 0; i < 640; i++) {
+        for (let i = 0; i < 520; i++) {
           const j = Math.floor(rnd() ** 1.1 * 58);
           const d = rnd() ** 3.6 * (0.9 - j * 0.004);
           pt.push([outer[j][0] + (root[j][0] - outer[j][0]) * d + (rnd() - 0.5), outer[j][1] + (root[j][1] - outer[j][1]) * d + (rnd() - 0.5), 0.22 + rnd() * 0.22]);
@@ -167,15 +165,15 @@ const spearSquid = {
     // あたま（胴の 前の ふちの 下へ 入る）
     shape(ctx, head, skin, null);
     within(ctx, head, () => {
-      ctx.fillStyle = across(-0.05, 0.07, ['rgba(150,110,80,0.32)', 'rgba(255,246,228,0.1)', 'rgba(255,246,228,0)', 'rgba(140,96,70,0.34)']);
+      ctx.fillStyle = across(-0.05, 0.07, ['rgba(160,108,94,0.3)', 'rgba(255,248,242,0.1)', 'rgba(255,248,242,0)', 'rgba(150,96,82,0.32)']);
       const [x0, y0, x1, y1] = bbox(head);
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
       const pt = [];
-      for (let i = 0; i < 300; i++) {
+      for (let i = 0; i < 230; i++) {
         const v = (rnd() + rnd() + rnd() - 1.5) * 0.06;
         pt.push([...sp(-0.112 + rnd() * 0.14, v - 0.004), 0.28 + rnd() * 0.26]);
       }
-      dotsAt(ctx, pt, 'rgba(112,58,30,0.7)');
+      dotsAt(ctx, pt, 'rgba(140,60,42,0.62)');
       stroke(ctx, spAll([[-0.004, -0.1], [-0.022, 0], [-0.004, 0.1]]), 'rgba(90,52,34,0.35)', 3.4); // 胴の ふちの かげ
     });
 
@@ -188,35 +186,35 @@ const spearSquid = {
         const c = sp(u, v);
         const inn = sp(u, v - Math.sign(v) * 0.05);
         const out = sp(u, v + Math.sign(v) * 0.045);
-        ctx.fillStyle = lgrad(ctx, ...inn, ...out, ['rgba(104,100,40,0.95)', 'rgba(158,164,78,0.85)', 'rgba(170,196,172,0.4)', 'rgba(255,255,255,0.15)', 'rgba(120,130,138,0.5)']);
+        ctx.fillStyle = lgrad(ctx, ...inn, ...out, ['rgba(150,120,84,0.9)', 'rgba(166,166,110,0.75)', 'rgba(176,192,184,0.45)', 'rgba(255,255,255,0.1)', 'rgba(116,124,134,0.6)']);
         ctx.fillRect(c[0] - rx - 2, c[1] - rx - 2, rx * 2 + 4, rx * 2 + 4);
       });
-      const q = sp(u - 0.002, v + Math.sign(v) * (near ? 0.012 : 0.016));
-      oval(ctx, ...q, near ? 2.5 : 2.2, near ? 1.6 : 0.9, '#0d0c10', 'rgba(60,70,70,0.6)', 0.35, -SPEAR.a);
+      const q = sp(u - 0.002, v + Math.sign(v) * (near ? 0.009 : 0.013));
+      oval(ctx, ...q, near ? 2.1 : 1.8, near ? 1.35 : 0.6, '#17151a', 'rgba(70,78,80,0.55)', 0.4, -SPEAR.a);
       // あたまの はだが 目の 上に うすく かぶさる
       within(ctx, E, () => {
-        for (let k = 0; k < 9; k++) oval(ctx, ...sp(u - 0.002, v - Math.sign(v) * 0.05), rx * 1.25 - k * 0.12, ry * 1.06 - k * 0.26, 'rgba(222,200,164,0.2)', null, 0, -SPEAR.a);
+        for (let k = 0; k < 9; k++) oval(ctx, ...sp(u - 0.002, v - Math.sign(v) * 0.05), rx * 1.25 - k * 0.12, ry * 1.06 - k * 0.26, 'rgba(232,208,196,0.2)', null, 0, -SPEAR.a);
       });
-      disc(ctx, q[0] - 0.7, q[1] - (near ? 0.5 : 0.1), 0.4, 'rgba(255,255,255,0.92)');
+      if (near) disc(ctx, q[0] - 0.7, q[1] - 0.45, 0.32, 'rgba(255,255,255,0.85)');
     };
-    eyeAt(-0.047, -0.06, 5.2, 2.6, false);
-    eyeAt(-0.045, 0.059, 5.4, 3.5, true);
+    eyeAt(-0.047, -0.056, 4.7, 2.2, false);
+    eyeAt(-0.045, 0.054, 5, 3.2, true);
 
-    shape(ctx, mantle, across(0.2, 0.105, ['#e9dfcb', '#f8f2e4', '#f4e8d2', '#f0e2c9', '#f7efe0', '#ece0cc']), null);
+    shape(ctx, mantle, across(0.2, 0.105, ['#ecdcd6', '#fbf5f2', '#f8eae5', '#f5e4de', '#fbf3f0', '#eedfd9']), null);
     within(ctx, mantle, () => {
       // 先へ いくほど 細いので、まるみの かげは 両ふちに そって こまかい 段で 入れる
       // （うすすぎる 色を 何度も かさねると、まるめの ずれで みどりっぽく なる。1だんの こさを 0.04 くらいに する）
       for (let k = 0; k < 7; k++) {
-        stroke(ctx, spAll(side(1)), 'rgba(156,110,76,0.034)', 0.8 + k * 1.7);
-        stroke(ctx, spAll(side(-1)), 'rgba(160,118,86,0.026)', 0.8 + k * 1.4);
+        stroke(ctx, spAll(side(1)), 'rgba(164,104,92,0.04)', 0.8 + k * 1.7);
+        stroke(ctx, spAll(side(-1)), 'rgba(164,110,98,0.03)', 0.8 + k * 1.4);
       }
       // せなかの うすい 色: てんの すきまに すこしだけ 色を さす。はばを 少しずつ かえて かさね、帯の ふちを 見せない
       for (let k = 0; k < 8; k++) {
         const f = 0.94 - k * 0.095;
-        shape(ctx, spAll([...SPEAR_W.map(([u, w]) => [u, -w * f - w * 0.08]), ...SPEAR_W.map(([u, w]) => [u, w * f - w * 0.08]).reverse()]), 'rgba(176,112,66,0.036)', null);
+        shape(ctx, spAll([...SPEAR_W.map(([u, w]) => [u, -w * f - w * 0.08]), ...SPEAR_W.map(([u, w]) => [u, w * f - w * 0.08]).reverse()]), 'rgba(196,108,90,0.03)', null);
       }
       // すけて 見える ほね（ペンの ような なんこつ）: ほそい 線だけ
-      stroke(ctx, spAll([[0.0, -0.008], [0.5, -0.006], [0.97, 0]]), 'rgba(176,130,74,0.4)', 1.1);
+      stroke(ctx, spAll([[0.0, -0.008], [0.5, -0.006], [0.97, 0]]), 'rgba(190,120,96,0.3)', 1.1);
       stroke(ctx, spAll([[0.02, -0.013], [0.5, -0.01], [0.9, -0.002]]), 'rgba(255,250,236,0.5)', 0.5);
       // こまかい てん: 細かい ますめに 1つずつ ずらして 打つ（ばらまくと かたよって しみに 見える）。せなかの まんなかほど こむ
       const small = [];
@@ -229,7 +227,7 @@ const spearSquid = {
         for (let j = 0; j < n; j++) {
           const v = -w + ((j + rnd()) / n) * w * 2;
           const d = Math.abs(v / w + 0.1); // 帯の まんなかは すこし 上（ななめ上から 見て いる）
-          const p = Math.exp(-((d / 0.72) ** 4)) * 0.96 + 0.05;
+          const p = Math.exp(-((d / 0.72) ** 4)) * 0.74 + 0.05;
           if (rnd() > p) continue;
           const q = sp(u + (rnd() - 0.5) * step, v);
           (rnd() < 0.17 ? big : small).push([...q, 0]);
@@ -237,8 +235,8 @@ const spearSquid = {
       }
       small.forEach((q) => { q[2] = 0.22 + rnd() * 0.15; });
       big.forEach((q) => { q[2] = 0.38 + rnd() * 0.18; });
-      dotsAt(ctx, small, 'rgba(108,62,34,0.8)');
-      dotsAt(ctx, big, 'rgba(146,82,44,0.7)');
+      dotsAt(ctx, small, 'rgba(142,68,50,0.66)');
+      dotsAt(ctx, big, 'rgba(180,94,74,0.55)');
       // ぬれた つや
       const wet = snake(spAll([[0.05, -0.052], [0.2, -0.056], [0.36, -0.052]]), [0.3, 2, 2.4, 1.8, 0.3], 24);
       shape(ctx, wet.outline, 'rgba(255,255,255,0.4)', null);
@@ -246,10 +244,10 @@ const spearSquid = {
       shape(ctx, wet2.outline, 'rgba(255,255,255,0.32)', null);
     });
     // りんかく: 前は はっきり、ひれの つけねでは うすく（ひれが からだから 生えて 見える ように）
-    const along = lgrad(ctx, ...sp(0, 0), ...sp(1, 0), ['rgba(112,72,48,0.9)', 'rgba(112,72,48,0.9)', 'rgba(112,72,48,0.75)', 'rgba(140,96,66,0.32)', 'rgba(140,96,66,0.3)', 'rgba(130,86,58,0.4)', 'rgba(112,72,48,0.85)', 'rgba(112,72,48,0.9)']);
+    const along = lgrad(ctx, ...sp(0, 0), ...sp(1, 0), ['rgba(122,72,58,0.9)', 'rgba(122,72,58,0.9)', 'rgba(122,72,58,0.75)', 'rgba(150,98,82,0.32)', 'rgba(150,98,82,0.3)', 'rgba(140,86,70,0.4)', 'rgba(122,72,58,0.85)', 'rgba(122,72,58,0.9)']);
     for (const sd of [-1, 1]) stroke(ctx, [...spAll(side(sd)), sp(1.004, 0)], along, 0.6);
     // 胴の 前の ふち: まんなかが すこし とがって あたまに かぶさる
-    stroke(ctx, spAll([[0.001, -0.0905], [-0.008, -0.05], [-0.022, 0.004], [-0.007, 0.05], [0.001, 0.0905]]), 'rgba(112,72,48,0.85)', 0.55);
+    stroke(ctx, spAll([[0.001, -0.0905], [-0.008, -0.05], [-0.022, 0.004], [-0.007, 0.05], [0.001, 0.0905]]), 'rgba(122,72,58,0.85)', 0.55);
     stroke(ctx, spAll([[0.006, -0.088], [-0.001, -0.05], [-0.014, 0.004], [0.001, 0.05], [0.006, 0.088]]), 'rgba(255,252,244,0.75)', 0.8);
   },
 };
@@ -257,433 +255,528 @@ const spearSquid = {
 // ---------- イイダコ ----------
 
 // イイダコ（ななめ 前・すこし 上から。あたまが 左、どうが 右うしろ）: すなの うえに ひくく すわる 小さな タコ。
-// 写真で はかった 比: どうの ふくろは 長さ : はば = 1.45 : 1 の たまごがた、あたま（目の ある ところ）は それより 細い。
-// うでは つけねの 太さが どうの はばの 3ぶんの1、長さは どうの 2〜3ばい（マダコより みじかめ）。つけねは ひろい まくで つながる。
-// - いちばんの しるし: 目の したの まくに、こげちゃの まるい もようと 金いろの わ。左右 1つずつ。写真より すこし 大きく 明るく（250の 絵でも 見える ように）
-// - 目と 目の あいだに しろっぽい よこながの もよう。目は あたまの 上に もりあがり、上がわが だいだいいろ、ひとみは よこながの 黒
-// - はだは、こい ちゃいろの あみの 目に うすい いろの まるい つぶが びっしり。ところどころ 大きめの 白い てん
+// 写真で はかった 比（目と 目の あいだ = 1）: 目から 金いろの わまで 0.4〜0.65（わは 目の すぐ 外がわ・下）、わの 大きさ 0.14〜0.3、
+// わの まわりの くらい もようは わの 1.7ばい、しろっぽい もようは はば 0.44・高さ 0.25。どうの ふくろは 長さ : はば = 1.45 : 1 の たまごがた。
+// うでは つけねの 太さが どうの はばの 0.37、つけねは ひろい まくで つながり、先は 糸の ように ほそい。
+// - いちばんの しるしは 金いろの わ。ただし 目と 同じ 明るさ・太さに すると「目が 4つ」に 見える ので、わは ほそく にぶい 金に し、
+//   まわりを 大きく やわらかく くらくする。目は だいだいの ほそい 三日月と 黒い ひとみで、あたまの 外がわを むく（写真と 同じ。正面を むかせると カエルの 顔に なった）
+// - はだは もりあがった 小さい つぶが びっしり。ところどころ 大きめの 白い てん。うでには 長い むきの こい すじ
+// - うでは 砂に ねかせる。きゅうばんは ふつう 地めんの がわの ふちに でこぼこで 見えるだけ。めくれた ところだけ 2れつ 見せる
 // - マダコ・ミズダコ・ヒョウモンダコは「ふくろが 上・うでを 左右に ひろげた すがた」なので、こちらは ふくろを よこに たおして すわらせ、かげで 分ける
 const OC = {
-  edge: '#2a1b10',
-  skin: ['#bda084', '#977a60', '#755a45', '#563f31', '#3f2d24'],
-  pale: '#f3e8d2',
+  edge: '#33251c',
+  skin: ['#c4af96', '#a28c76', '#807060', '#5f5044', '#463a33'],
+  pale: '#efe4d0',
 };
 // blob の りんかくは 点が とても 多い。何度も ふちを なぞるので 先に へらす
 const trim = (pts, n) => resample([...pts, pts[0]], n + 1).slice(0, n);
-const ocSkin = (ctx, x = -18, y = -44, r = 124) => rgrad(ctx, x, y, r, OC.skin);
+const ocSkin = (ctx, x = -20, y = -44, r = 128) => rgrad(ctx, x, y, r, OC.skin);
 // まんなか K の ちかくでは 出さない 色（うでの つけねに 線や かげを 作らず、からだと 1つに つなぐ）
 const ocFade = (ctx, K, r0, r1) => (rgb, a) => rgrad(ctx, ...K, r1, [`rgba(${rgb},0)`, `rgba(${rgb},${a})`], ...K, r0);
 
-// はだの つぶ: 場所 at(u, v) に ふぞろいな ますめで うすい つぶを おく。明るい ところほど 大きく 明るい
-function ocGrains(ctx, list) {
+// はだの つぶ [x, y, 半径, 明るさ]: 右下に 小さな かげを つけて もりあげる（点だけだと 水玉もように 見えた）
+function ocWarts(ctx, list) {
   const lo = [];
   const hi = [];
-  list.forEach(([x, y, r, b]) => (b > 0.5 ? hi : lo).push([x, y, r]));
-  dotsAt(ctx, lo, 'rgba(212,186,150,0.36)');
-  dotsAt(ctx, hi, 'rgba(238,219,186,0.55)');
+  for (const q of list) (q[3] > 0.55 ? hi : lo).push(q);
+  dotsAt(ctx, list.filter((q) => q[3] > 0.32 && q[2] > 0.36).map(([x, y, r]) => [x + r * 0.42, y + r * 0.5, r * 1.12]), 'rgba(38,26,20,0.36)');
+  dotsAt(ctx, lo, 'rgba(188,166,136,0.42)');
+  dotsAt(ctx, hi, 'rgba(226,208,178,0.55)');
+}
+// どうの まるみ: ふちへ むかって なめらかに くらく する（太い 線を かさねると 輪の すじが 見えた）
+function ocRound(ctx, x, y, rx, ry) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  ctx.fillStyle = rgrad(ctx, 0, 0, rx, ['rgba(40,25,15,0)', 'rgba(40,25,15,0)', 'rgba(40,25,15,0)', 'rgba(40,25,15,0.06)', 'rgba(40,25,15,0.17)', 'rgba(40,25,15,0.31)', 'rgba(40,25,15,0.46)']);
+  ctx.fillRect(-rx, -rx * 1.3, rx * 2.2, rx * 2.6);
+  ctx.restore();
+}
+const OC_SPOT = 'rgba(246,240,226,0.82)';
+function ocSpots(ctx, list) {
+  dotsAt(ctx, list.map(([x, y, r]) => [x + r * 0.35, y + r * 0.45, r * 1.15]), 'rgba(38,26,20,0.3)');
+  dotsAt(ctx, list, OC_SPOT);
 }
 
-// うで 1ぽん。A = snake の 形。under = きゅうばんの 見える がわ（'up' | 'down'）、from = 見えはじめ（0〜1）
-function ocArm(ctx, A, { under = null, from = 0.4, open = 0.75, seed = 1, skin, fade, grain = 1, K = null }) {
+// うで 1ぽん。A = snake の 形。side = きゅうばんの がわ（'up' | 'down'）、from = ふちの でこぼこの はじまり、
+// open = [[t, 0〜1], …] うらがわが どれだけ こちらを むくか（はばの わりあい）。めくれた ところだけ 2れつの きゅうばんが 見える
+function ocArm(ctx, A, { side = 'down', from = 0.25, open = [[0, 0]], seed = 1, skin, fade, K = null, bare = 21, shade = 0 }) {
   const rnd = seeded(seed);
   const M = A.c.length;
+  const E = A[side];
+  const D = side === 'up' ? A.down : A.up;
   const ds = Math.hypot(A.c[2][0] - A.c[1][0], A.c[2][1] - A.c[1][1]) || 1;
-  const at = (L2, i) => {
+  // i = 芯に そった 場所、v = はば（＋1 きゅうばんの ふち ← 0 → −1 せなかの ふち）
+  const P = (i, v) => {
     const a = Math.max(0, Math.min(M - 2, Math.floor(i)));
     const k = i - a;
-    return [L2[a][0] + (L2[a + 1][0] - L2[a][0]) * k, L2[a][1] + (L2[a + 1][1] - L2[a][1]) * k];
+    const S = v < 0 ? D : E;
+    const f = Math.abs(v);
+    const q = (j, m) => A.c[j][m] + (S[j][m] - A.c[j][m]) * f;
+    return [q(a, 0) + (q(a + 1, 0) - q(a, 0)) * k, q(a, 1) + (q(a + 1, 1) - q(a, 1)) * k];
   };
-  const E = under === 'up' ? A.up : A.down;
-  const i0 = from * (M - 1);
-  const grow = (i) => Math.min(1, Math.max(0, (i - i0) / (M * 0.2)));
-  // きゅうばん（ふちの れつ）: りんかくから すこし はみだす ので、はだより 先に 描く
-  const cups = [];
-  if (under) {
-    for (let i = i0 + 2; i < M - 3;) {
-      const w = A.wAt(i / (M - 1));
-      const r = Math.max(0.34, w * 0.15 * grow(i));
-      const c = at(A.c, i);
-      const e = at(E, i);
-      cups.push([c[0] + (e[0] - c[0]) * 0.94, c[1] + (e[1] - c[1]) * 0.94, r]);
-      i += (r * 2.15) / ds;
+  const wAt = (i) => A.wAt(i / (M - 1));
+  const oAt = (i) => table(open, i / (M - 1));
+  // 帯: v の はんい a(i)〜b(i) を ぬる 形
+  const strip = (i0, i1, a, b, skip = 4) => {
+    const x = [];
+    const y = [];
+    for (let i = i0; ; i = Math.min(i1, i + skip)) {
+      x.push(P(i, a(i)));
+      y.push(P(i, b(i)));
+      if (i >= i1) break;
     }
-    dotsAt(ctx, cups.map(([x, y, r]) => [x, y, r + 0.16]), 'rgb(116,90,64)');
-    dotsAt(ctx, cups, '#efe3cc');
+    return [...x, ...y.reverse()];
+  };
+
+  // ふちの きゅうばん: りんかくから 半分だけ はみだす ので、はだより 先に 描く
+  const cups = [];
+  for (let i = from * (M - 1); i < M - 1.5;) {
+    const w = wAt(i);
+    const r = Math.max(0.3, w * 0.17 * Math.min(1, 0.35 + (i / (M - 1) - from) * 6));
+    cups.push([...P(i, 1 - (r * 0.35) / (w / 2)), r]);
+    i += (Math.max(0.42, r) * 2.3) / ds;
   }
+  dotsAt(ctx, cups.map(([x, y, r]) => [x, y, r + 0.17]), 'rgb(120,98,78)');
+  dotsAt(ctx, cups, '#eadfca');
   shape(ctx, A.outline, skin, null);
-  // ここから 先は どれも りんかくの 内がわに おさまる 点だけで 描く（切りぬきは おもいので 使わない）
+
+  // うでに そった こい すじ（せなかの まんなかは 明るい）。はばを かえて かさね、ふちを 見せない
+  const dark = fade('40,26,24', 0.14);
+  for (let k = 0; k < 3; k++) shape(ctx, strip(0, M - 2, () => 0.12 + k * 0.1, () => 0.86 - k * 0.09), dark, null);
+  shape(ctx, strip(0, M - 2, () => -0.45, () => -0.8), dark, null);
   // つぶ: うでに そって ならべる（ふちほど 小さい）
   const g = [];
-  for (let i = 2; i < M - 2; i += Math.max(0.6, 1.8 / ds)) {
-    const w = A.wAt(i / (M - 1));
-    const n = Math.max(1, Math.round(w / 1.7));
+  for (let i = 2; i < M - 3; i += Math.max(0.5, 1.9 / ds)) {
+    const n = Math.max(1, Math.round(wAt(i) / 1.9));
     for (let j = 0; j < n; j++) {
       const f = ((j + 0.5 + (rnd() - 0.5) * 0.7) / n) * 2 - 1;
-      const c = at(A.c, i + rnd());
-      const e = at(f > 0 ? A.up : A.down, i + rnd() * 0.5);
-      const k = Math.sin((Math.abs(f) * PI) / 2) * 0.9;
-      if (K && Math.hypot(c[0] - K[0], c[1] - K[1]) < 20 + rnd() * 12) continue; // つけねの つぶは あとで からだと いっしょに 打つ
-      g.push([c[0] + (e[0] - c[0]) * k, c[1] + (e[1] - c[1]) * k, (0.37 + rnd() * 0.31) * grain * (1.1 - k * 0.45), rnd() + 0.15 - k * 0.3]);
+      const v = Math.sin((f * PI) / 2) * 0.9;
+      const q = P(i + rnd() * 0.8, v);
+      if (v > 0.9 - 2 * oAt(i)) continue;
+      if (K && Math.hypot(q[0] - K[0], q[1] - K[1]) < bare + rnd() * 10) continue; // つけねの つぶは あとで からだと いっしょに 打つ
+      const band = v > 0.15 && v < 0.85 ? 0.32 : 0;
+      g.push([...q, (0.36 + rnd() * 0.3) * (1.1 - Math.abs(v) * 0.4), rnd() + 0.28 - band - Math.abs(v) * 0.15]);
     }
   }
-  ocGrains(ctx, g);
-  // まるみ: 下がわの ふちへ 少しずつ くらく、上がわに あわい 光
-  const lowIsDown = A.down[Math.floor(M * 0.5)][1] > A.up[Math.floor(M * 0.5)][1];
-  const [hiE, loE] = lowIsDown ? [A.up, A.down] : [A.down, A.up];
-  const dark = fade('34,18,10', 0.16);
-  for (let k = 1; k <= 4; k++) {
-    const inner = loE.map((e, i) => [e[0] + (A.c[i][0] - e[0]) * k * 0.29, e[1] + (A.c[i][1] - e[1]) * k * 0.29]);
-    shape(ctx, [...loE, ...inner.reverse()], dark, null);
-  }
-  const rimD = fade('34,18,10', 0.12);
-  for (let k = 1; k <= 2; k++) {
-    const inner = hiE.map((e, i) => [e[0] + (A.c[i][0] - e[0]) * k * 0.14, e[1] + (A.c[i][1] - e[1]) * k * 0.14]);
-    shape(ctx, [...hiE, ...inner.reverse()], rimD, null);
-  }
-  const hl = hiE.map((e, i) => [e[0] + (A.c[i][0] - e[0]) * 0.52, e[1] + (A.c[i][1] - e[1]) * 0.52]);
-  for (const w of [3.2, 1.5]) stroke(ctx, hl.slice(0, M - 6), fade('250,232,196', 0.11), w);
-  if (under) {
-    // うらがわの あかるい 帯: はば 0 から 少しずつ ひらく。なかの れつの きゅうばん
-    const inner = [];
-    const outer = [];
-    for (let i = Math.floor(i0); i < M; i++) {
-      const f = 1 - open * grow(i);
-      inner.push([A.c[i][0] + (E[i][0] - A.c[i][0]) * f, A.c[i][1] + (E[i][1] - A.c[i][1]) * f]);
-      outer.push(E[i]);
-    }
-    shape(ctx, [...outer, ...inner.slice().reverse()], OC.pale, null);
-    stroke(ctx, inner, 'rgba(70,46,28,0.5)', 0.45);
+  ocWarts(ctx, g);
+  // まるみ: 紙の 下がわの ふちへ 少しずつ くらく、上がわに あわい 光
+  const mid = Math.floor(M * 0.4);
+  const s = E[mid][1] > D[mid][1] ? 1 : -1;
+  const low = fade('30,18,12', 0.18);
+  for (let k = 1; k <= 3; k++) shape(ctx, strip(0, M - 1, () => s, () => s * (1 - k * 0.34)), low, null);
+  const rim = fade('30,18,12', 0.1);
+  shape(ctx, strip(0, M - 1, () => -s, () => -s * 0.8), rim, null);
+  const hl = Array.from({ length: 9 }, (_, i) => P((i * (M - 9)) / 8, -s * 0.45));
+  shape(ctx, snake(hl, [0.2, A.wAt(0.2) * 0.2, A.wAt(0.5) * 0.2, 0.2], 14).outline, fade('252,240,214', 0.15), null);
+  // めくれた うらがわ: うすい はだと 2れつ たがいちがいの きゅうばん
+  if (open.some((q) => q[1] > 0)) {
+    shape(ctx, strip(0, M - 1, () => 1, (i) => 1 - 2 * oAt(i), 2), OC.pale, null);
+    stroke(ctx, Array.from({ length: M }, (_, i) => i).filter((i) => oAt(i) > 0.04).map((i) => P(i, 1 - 2 * oAt(i))), 'rgba(60,40,28,0.55)', 0.45);
     const row = [];
-    for (let i = i0 + 3; i < M - 4;) {
-      const w = A.wAt(i / (M - 1));
-      const r = Math.max(0.26, w * 0.115 * grow(i));
-      const c = at(A.c, i);
-      const e = at(E, i);
-      const f = 1 - open * grow(i) * 0.52;
-      row.push([c[0] + (e[0] - c[0]) * f, c[1] + (e[1] - c[1]) * f, r]);
-      i += (r * 2.5) / ds;
+    let k = 0;
+    for (let i = 2; i < M - 2;) {
+      const o = oAt(i);
+      const w = wAt(i);
+      const r = Math.min(w * 0.15, w * o * 0.25);
+      if (r > 0.18) row.push([...P(i, 1 - 2 * o * (k % 2 ? 0.27 : 0.73)), r]);
+      k++;
+      i += (Math.max(0.42, r) * 1.2) / ds;
     }
-    dotsAt(ctx, row.map(([x, y, r]) => [x, y, r + 0.15]), 'rgb(146,114,84)');
+    dotsAt(ctx, row.map(([x, y, r]) => [x + r * 0.12, y + r * 0.16, r + 0.16]), 'rgba(122,96,76,0.85)');
     dotsAt(ctx, row, '#fffaf0');
-    dotsAt(ctx, row.filter((q) => q[2] > 0.6).map(([x, y, r]) => [x, y, r * 0.4]), 'rgba(150,112,80,0.6)');
+    dotsAt(ctx, row.filter((q) => q[2] > 0.5).map(([x, y, r]) => [x, y, r * 0.42]), 'rgba(150,118,92,0.6)');
   }
-  stroke(ctx, [...A.up, A.outline[M + 1], ...A.down.slice().reverse()], fade('42,27,16', 0.95), 0.5);
-  dotsAt(ctx, cups.filter((q) => q[2] > 0.7).map(([x, y, r]) => [x, y, r * 0.42]), 'rgba(150,112,80,0.45)');
+  if (shade) shape(ctx, A.outline, `rgba(34,24,20,${shade})`, null);
+  stroke(ctx, [...A.up, A.outline[M + 1], ...A.down.slice().reverse()], fade('46,32,24', 0.95), 0.45);
 }
 
-// 金いろの わ: こげちゃの まるい もようの まんなかに 細い わ。rot = 面の かたむき。わは 本物の ように すこし ふぞろい
+// 金いろの わ: 大きく やわらかい こげちゃの もようの まんなかに、ほそく にぶい 金の わ。わは 本物の ように すこし ふぞろい
 function goldRing(ctx, x, y, rx, ry, rot) {
-  for (let k = 0; k < 8; k++) oval(ctx, x, y, rx * (1.22 - k * 0.045), ry * (1.22 - k * 0.045), 'rgba(24,14,12,0.2)', null, 0, rot);
-  oval(ctx, x, y, rx * 0.9, ry * 0.9, '#1d1213', null, 0, rot);
-  const ring = (f) => ell(x, y, rx * f, ry * f, 26, rot).map(([a, b], i) => [a + Math.sin(i * 2.6) * 0.09, b + Math.cos(i * 1.9) * 0.09]);
-  shape(ctx, ring(0.57), null, '#c07a1c', rx * 0.3);
-  shape(ctx, ring(0.57), null, '#f3b93a', rx * 0.2);
-  stroke(ctx, ring(0.59).slice(13, 22), '#ffe694', rx * 0.09);
+  for (let k = 0; k < 10; k++) oval(ctx, x, y, rx * (2.2 - k * 0.11), ry * (2.05 - k * 0.1), 'rgba(24,16,16,0.165)', null, 0, rot);
+  const ring = ell(x, y, rx, ry, 26, rot).map(([a, b], i) => [a + Math.sin(i * 2.6) * 0.1, b + Math.cos(i * 1.9) * 0.1]);
+  shape(ctx, ring, null, '#7d5a28', 0.8);
+  shape(ctx, ring, null, '#c99c4c', 0.48);
 }
 
-// 目: もりあがった はだの こぶに、上が だいだい・下は くらい 目。ひとみは よこながの 黒
-function ocEye(ctx, x, y, k, skin, { rot = 0, far = false } = {}) {
-  const at = (a, b) => [x + (a * Math.cos(rot) - b * Math.sin(rot)) * k, y + (a * Math.sin(rot) + b * Math.cos(rot)) * k];
-  const bump = [[-7.4, 3.6], [-6.6, -1.4], [-3.8, -5], [0.4, -6.2], [4.4, -4.8], [6.8, -1.2], [7.2, 3.6], [3.6, 6], [-3.4, 6]].map((p) => at(...p));
-  shape(ctx, bump, skin, null);
-  within(ctx, bump, () => {
-    ctx.fillStyle = lgrad(ctx, ...at(-3, -6), ...at(2, 6), ['rgba(222,206,176,0.62)', 'rgba(190,172,140,0.32)', 'rgba(60,40,26,0)', 'rgba(40,26,18,0)']);
-    ctx.fillRect(x - 10 * k, y - 10 * k, 20 * k, 20 * k);
-    const rnd = seeded(29260 + Math.round(x));
-    ocGrains(ctx, Array.from({ length: 46 }, () => [...at((rnd() - 0.5) * 14, (rnd() - 0.55) * 12), 0.4 + rnd() * 0.3, rnd()]));
+// 目: もりあがった はだの こぶの 外がわ よりに、上が だいだい・下が 黒い ひとみの ほそい 目。sd = −1 むこう（左。ほそく 見える）/ 1 手前（右）。
+// 目じりは 外へ すこし さげる（内がわへ さげると おこった 顔に 見えた）
+function ocEye(ctx, head, x, y, sd) {
+  const [ra, rb] = sd < 0 ? [3.1, 2.15] : [4, 2.55];
+  const t0 = sd < 0 ? 0.3 : 0.2;
+  const at = (a, b) => [x + sd * (a * Math.cos(t0) - b * Math.sin(t0)), y + a * Math.sin(t0) + b * Math.cos(t0)]; // a = 外むき、b = 下むき
+  within(ctx, head, () => {
+    // こぶ: 灰いろがかった うすい はだ。ふちは 作らず あたまに とかす。上と 下に しわ
+    const m = at(-1.4, -0.6);
+    glow(ctx, m[0], m[1], 8, '212,206,192', 0.6);
+    for (const [k, a] of [[0, 0.42], [1.5, 0.24]]) {
+      stroke(ctx, [at(-4.6 - k * 0.5, 0.6), at(-3, -2.4 - k * 0.7), at(0.2, -3.5 - k * 0.8), at(3.2, -2.4 - k * 0.5), at(4.8 + k * 0.3, 0.6)], `rgba(50,36,30,${a})`, 0.45);
+    }
+    stroke(ctx, [at(-3.8, 2), at(-0.4, 3.5), at(3.4, 2.7)], 'rgba(50,36,30,0.36)', 0.45);
   });
-  stroke(ctx, [[-7.4, 3.4], [-6.6, -1.4], [-3.8, -5], [0.4, -6.2], [4.4, -4.8], [6.8, -1.2], [7.2, 3.4]].map((p) => at(...p)), lgrad(ctx, ...at(0, -3), ...at(0, 3.6), ['rgba(42,27,16,0.85)', 'rgba(42,27,16,0)']), 0.5);
-  const E = ell(0, 0, 4, 2.9, 22).map(([a, b]) => at(a, b + (b < 0 ? 0.1 : -0.1)));
-  shape(ctx, E, '#e79a24', 'rgba(34,20,12,0.95)', 0.55);
+  const E = [[-1, 0.12], [-0.72, -0.56], [-0.2, -0.98], [0.36, -0.9], [0.8, -0.42], [1, 0.2], [0.66, 0.72], [0.1, 0.94], [-0.52, 0.72]].map(([a, b]) => at(a * ra, b * rb));
+  shape(ctx, E, '#dd9230', '#2a1d16', 0.65);
   within(ctx, E, () => {
-    ctx.fillStyle = lgrad(ctx, ...at(0, -3), ...at(0, 3), ['rgba(140,70,12,0.55)', 'rgba(255,206,96,0.35)', 'rgba(120,84,50,0.25)', 'rgba(70,50,40,0.85)']);
-    ctx.fillRect(x - 6 * k, y - 6 * k, 12 * k, 12 * k);
-    shape(ctx, [[-3.4, 0.5], [-1.6, -0.55], [1.6, -0.55], [3.4, 0.5], [1.7, 1.55], [-1.7, 1.55]].map((p) => at(...p)), '#0e0a0a', null);
+    ctx.fillStyle = lgrad(ctx, ...at(0, -rb), ...at(0, rb), ['rgba(120,62,18,0.75)', 'rgba(255,196,92,0.3)', 'rgba(222,140,44,0)', 'rgba(60,40,30,0.8)']);
+    ctx.fillRect(x - 5, y - 5, 10, 10);
+    shape(ctx, [[-0.86, 0.26], [-0.4, -0.08], [0.3, -0.1], [0.88, 0.3], [0.4, 0.66], [-0.4, 0.66]].map(([a, b]) => at(a * ra, b * rb)), '#0d0a0b', null);
   });
-  disc(ctx, ...at(-1.5, -0.9), 0.55 * k, `rgba(255,255,255,${far ? 0.7 : 0.9})`);
+  if (sd > 0) disc(ctx, x - 1.1, y - 0.75, 0.34, 'rgba(255,255,255,0.8)');
 }
 
-// 目・しろっぽい もよう・金いろの わ（2まいの 絵で 同じ ならび。dy = 下へ ずらす 量）。
-// 写真では 左右の 目は ふくろの はばの 半分くらいに よって ならび、わは 目より 外がわに ある
-function ocFace(ctx, skin, head, dy) {
+// 目・しろっぽい もよう・金いろの わ（2まいの 絵で 同じ ならび。dx・dy = ずらす 量）
+function ocFace(ctx, head, dx, dy) {
   const rnd = seeded(29250);
-  ocEye(ctx, -16.4, -34.5 + dy, 0.74, skin, { rot: -0.16, far: true });
-  ocEye(ctx, 2.6, -34.4 + dy, 0.88, skin, { rot: 0.14 });
-  const bar = [[-12.2, -35.6], [-9.8, -38.2], [-6.6, -38.6], [-3.9, -37.6], [-2.4, -35.4], [-4.6, -33.2], [-7.2, -32.7], [-10.2, -33.4]].map(([x, y]) => [x, y + dy]);
-  shape(ctx, bar, '#f4e9d0', 'rgba(70,48,32,0.4)', 0.5);
-  within(ctx, bar, () => dotsAt(ctx, Array.from({ length: 34 }, () => [-13 + rnd() * 11, -39 + rnd() * 7 + dy, 0.2 + rnd() * 0.16]), 'rgba(140,104,72,0.5)'));
-  goldRing(ctx, 9.4, -15 + dy, 5.1, 6.1, 0.35);
-  within(ctx, head, () => goldRing(ctx, -23.6, -12.6 + dy, 3.8, 5.6, 0.34));
-}
-
-// すな: ひくい レンズの 形。ふちは つぶに ほどける（まっすぐな 線に すると おぼんに 見える）
-function ocSand(ctx, cx, cy, rx, ry, seed) {
-  const rnd = seeded(seed);
-  const pts = Array.from({ length: 28 }, (_, i) => {
-    const a = (i / 28) * PI * 2;
-    return [cx + Math.cos(a) * rx * (0.93 + rnd() * 0.09), cy + Math.sin(a) * ry * (0.86 + rnd() * 0.2)];
+  within(ctx, head, () => {
+    goldRing(ctx, -30.4 + dx, -17.6 + dy, 1.9, 2.7, 0.45);
+    goldRing(ctx, 5.8 + dx, -17.6 + dy, 2.5, 2.9, -0.3);
   });
-  shape(ctx, pts, lgrad(ctx, 0, cy - ry, 0, cy + ry, ['#e6d6b4', '#d9c498', '#c8b083']), null);
-  const g = [[], [], []];
-  for (let i = 0; i < 330; i++) {
-    const a = rnd() * PI * 2;
-    const q = Math.sqrt(rnd()) * 1.03;
-    g[i % 3].push([cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q, 0.25 + rnd() * 0.4]);
-  }
-  ['rgba(120,92,58,0.55)', 'rgba(255,248,226,0.8)', 'rgba(170,134,88,0.7)'].forEach((c, i) => dotsAt(ctx, g[i], c));
+  ocEye(ctx, head, -23.7 + dx, -26.7 + dy, -1);
+  ocEye(ctx, head, -1.4 + dx, -26.6 + dy, 1);
+  const bar = [[-17.8, -27.8, 1], [-15.4, -29.9], [-12.4, -30.5], [-9.6, -29.6], [-7.4, -27.2, 1], [-9.4, -25.6], [-12.4, -25], [-15.4, -25.8]].map(([x, y, k]) => (k ? [x + dx, y + dy - 0.5, 1] : [x + dx, y + dy - 0.5]));
+  shape(ctx, bar, '#f1e8d6', 'rgba(70,50,36,0.35)', 0.4);
+  within(ctx, bar, () => dotsAt(ctx, Array.from({ length: 50 }, () => [-18 + rnd() * 11 + dx, -31.5 + rnd() * 7 + dy, 0.13 + rnd() * 0.14]), 'rgba(120,94,72,0.6)'));
 }
 
-const OC_W = [13, 11.6, 9.8, 8, 6.4, 5, 3.8, 2.7, 1.8, 1];
+// すな: 広く しくと かげの クイズで うでが かくれるので、うすい かげと まばらな つぶだけ
+function ocSand(ctx, spots, seed) {
+  const rnd = seeded(seed);
+  for (const [x, y, rx, ry] of spots) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / rx);
+    ctx.fillStyle = rgrad(ctx, 0, 0, rx, ['rgba(150,112,56,0.075)', 'rgba(150,112,56,0.07)', 'rgba(150,112,56,0.045)', 'rgba(150,112,56,0)']);
+    ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+    ctx.restore();
+  }
+  const g = [[], [], []];
+  for (const [x, y, rx, ry] of spots) for (let i = 0; i < rx * 2.6; i++) {
+    const a = rnd() * PI * 2;
+    const q = Math.sqrt(rnd()) * 0.86;
+    g[i % 3].push([x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q, 0.16 + rnd() * 0.26]);
+  }
+  ['rgba(168,136,92,0.8)', 'rgba(222,200,158,0.95)', 'rgba(196,164,116,0.85)'].forEach((c, i) => dotsAt(ctx, g[i], c));
+}
+// うでの 下の かげ（砂に ついて いる しるし）
+function ocContact(ctx, arms) {
+  for (const { A, side = 'down' } of arms) {
+    const pts = A.c.map(([x, y], i) => [x + 1, y + A.wAt(i / (A.c.length - 1)) * 0.5]).filter((_, i) => i > 10 && i % 3 === 0);
+    for (const w of [5, 3.6, 2.2]) stroke(ctx, pts, 'rgba(92,62,30,0.04)', w);
+  }
+}
+
+const OC_W = [15.4, 14, 12.2, 10.2, 8.2, 6.3, 4.6, 3, 1.6, 0.3];
 const oceanOctopus = {
   group: 'cephalopod', level: 3, similar: ['blueringedoctopus', 'cuttlefish', 'flamboyantCuttlefish'],
-  box: [-83, -49, 82, 41],
+  box: [-85, -48, 84, 41],
   draw(ctx) {
     const skin = ocSkin(ctx);
-    const K = [-10, -2];
-    const fade = ocFade(ctx, K, 17, 32);
+    const K = [-12, -6];
+    const fade = ocFade(ctx, K, 18, 34);
     const rnd = seeded(29201);
-    // うでの 長さは つけねから 0.88ばい（この タコは うでが みじかめ）
-    const arm = (spine, k = 1, M = 48) => snake(spine.map(([x, y]) => [spine[0][0] + (x - spine[0][0]) * 0.88, spine[0][1] + (y - spine[0][1]) * 0.9]), OC_W.map((w) => w * k), M);
+    const arm = (spine, k = 1, M = 44) => snake(spine, OC_W.map((w) => w * k), M);
 
-    // ---- うで 8ほん: 1本ずつ むき・まがり・うらがわの 見えかたを かえる ----
+    // ---- うで 8ほん: 1本ずつ むき・長さ・まがりを かえる ----
     const back = [
-      { A: arm([[-20, -16], [-38, -20], [-54, -15], [-68, -16], [-77, -26], [-72, -35], [-64, -32]], 0.78), under: 'up', from: 0.5 }, // むこうの 左
-      { A: arm([[16, -6], [40, -4], [62, -6], [78, -9], [88, -18], [86, -28], [79, -27]], 0.76), under: 'up', from: 0.55 }, // むこうの 右（どうの うしろ）
+      { A: arm([[-20, -14], [-36, -24], [-52, -29], [-65, -26], [-70, -18]], 0.72), side: 'up', from: 0.3 }, // むこうの 左
+      { A: arm([[18, -10], [42, -5], [62, -6], [75, -11], [84, -8]], 0.74), side: 'down', from: 0.4 }, // むこうの 右（どうの うしろ）
     ];
     const front = [
-      { A: arm([[-20, -6], [-38, 1], [-55, 9], [-72, 9], [-85, 1], [-84, -9], [-76, -9]], 0.95), under: 'down', from: 0.24 },
-      { A: arm([[8, -6], [24, 5], [42, 9], [60, 5], [74, 6], [84, 14], [88, 24]], 0.92), under: 'down', from: 0.2 },
-      { A: arm([[-17, 0], [-33, 11], [-50, 18], [-68, 17], [-81, 23], [-90, 34]], 1), under: 'up', from: 0.42, open: 0.9 },
-      { A: arm([[4, 0], [20, 13], [38, 19], [57, 17], [71, 22], [73, 33], [63, 37], [58, 31]], 1), under: 'down', from: 0.22 },
-      { A: arm([[-12, 2], [-22, 17], [-34, 28], [-49, 32], [-61, 39], [-72, 36]], 1), under: 'down', from: 0.3 },
-      { A: arm([[-3, 2], [3, 18], [14, 30], [30, 32], [43, 38], [54, 34]], 1), under: 'up', from: 0.4, open: 0.8 },
+      { A: arm([[-24, -8], [-44, -9], [-60, -5], [-72, -5], [-80, 1], [-81, 9], [-75, 14]], 0.9), side: 'up', from: 0.24 },
+      { A: arm([[4, -6], [22, 5], [40, 8], [57, 4], [69, 5], [76, 11], [84, 15]], 0.95), side: 'down', from: 0.22 },
+      { A: arm([[-22, -3], [-39, 5], [-54, 11], [-62, 18], [-59, 26], [-50, 27], [-44, 22], [-47, 17]], 0.98), side: 'up', from: 0.2, open: [[0.42, 0], [0.62, 0.7], [1, 0.8]] },
+      { A: arm([[-2, 0], [10, 13], [24, 20], [38, 20], [49, 26], [60, 34], [71, 33]], 1), side: 'down', from: 0.22 },
+      { A: arm([[-18, 1], [-27, 16], [-40, 28], [-54, 32], [-68, 31], [-80, 36]], 1), side: 'up', from: 0.24 },
+      { A: arm([[-9, 2], [-5, 17], [-6, 27], [1, 34], [12, 37], [22, 35], [27, 38]], 0.96), side: 'up', from: 0.24, open: [[0.36, 0], [0.56, 0.5], [0.74, 0.3], [0.9, 0]] },
     ];
-    // すな: うでの 下に ひくく 少しだけ（ひろく しくと かげの ときに うでが かくれる）
-    ocSand(ctx, -7, 35, 60, 3.4, 29280);
-    // よこへ のびた うでの 下にも、ふちに そって ほそく（うでが 宙に ういて 見えない ように）
-    front.slice(0, 4).forEach(({ A }, n) => {
-      const low = [];
-      const bits = [[], []];
-      for (let i = 19; i < [35, 48, 48, 42][n]; i++) {
-        const [a, b] = [A.up[i], A.down[i]];
-        const q = a[1] > b[1] ? a : b;
-        low.push([q[0], q[1] + 0.5]);
-        for (let k = 0; k < 5; k++) bits[k % 2].push([q[0] + (rnd() - 0.5) * 3, q[1] + 0.6 + rnd() * 1.3, 0.2 + rnd() * 0.24]);
-      }
-      stroke(ctx, low, '#dcc89e', 2.8);
-      dotsAt(ctx, bits[0], 'rgba(204,176,128,0.95)');
-      dotsAt(ctx, bits[1], 'rgba(150,120,82,0.7)');
-    });
+    ocSand(ctx, [[-2, 28, 78, 13], [-58, 0, 30, 9], [62, 4, 26, 9]], 29280);
+    ocContact(ctx, [...back, ...front]);
 
     for (const a of back) {
-      shape(ctx, a.A.outline, null, OC.edge, 0.8);
-      ocArm(ctx, a.A, { ...a, skin, fade, seed: 29210 + Math.round(a.A.c[16][0]), grain: 0.85 });
-      shape(ctx, a.A.outline, 'rgba(30,20,14,0.14)', null);
+      shape(ctx, a.A.outline, null, OC.edge, 0.75);
+      ocArm(ctx, a.A, { ...a, skin, fade, seed: 29210 + Math.round(a.A.c[16][0]), shade: 0.12 });
     }
 
-    // ---- どう（ふくろ）: うしろへ ふくらむ たまごがた ----
-    const mant = trim(blob([{ e: [41, -28, 27.5, 19.6, -0.14] }, { e: [28, -26, 20, 16, 0] }, { c: [16, -25, 13.6, 2, -24, 12] }], { k: 9 }), 72);
-    shape(ctx, mant, skin, OC.edge, 0.8);
+    // ---- どう（ふくろ）: うしろへ ふくらむ たまごがた。首の ところで すこしだけ くびれる ----
+    const mant = trim(blob([{ e: [36, -26.5, 27, 18.6, -0.12] }, { e: [48, -28, 17, 14.4, -0.1] }, { c: [-6, -23, 9, 22, -25, 14.6] }], { k: 10 }), 44);
+    shape(ctx, mant, skin, OC.edge, 0.75);
     within(ctx, mant, () => {
       // こい まだら（写真の どうは まんなかが こく、ふちが 明るい）
-      for (const [x, y, r, a] of [[34, -36, 16, 0.3], [52, -28, 14, 0.3], [30, -20, 11, 0.24], [60, -36, 9, 0.24], [44, -14, 9, 0.2]]) glow(ctx, x, y, r, '44,26,16', a);
+      for (const [x, y, r, a] of [[36, -34, 17, 0.26], [54, -28, 14, 0.24], [26, -20, 12, 0.2], [60, -36, 9, 0.18], [44, -15, 10, 0.16]]) glow(ctx, x, y, r, '46,30,24', a);
       // つぶ: まるい 面に そって（ふちほど つまる）
       const g = [];
-      for (let i = 0; i < 1000; i++) {
-        const q = Math.sqrt((i + 0.5) / 1000);
+      for (let i = 0; i < 540; i++) {
+        const q = Math.sqrt((i + 0.5) / 540);
         const a = i * 2.39996 + rnd() * 0.3;
         const k = Math.sin((q * PI) / 2);
-        const x = Math.cos(a) * 32 * k;
+        const x = Math.cos(a) * 33 * k;
         const y = Math.sin(a) * 20 * k;
-        g.push([36 + x + y * 0.12, -26.5 + y - x * 0.12, (0.48 + rnd() * 0.34) * (1.08 - 0.5 * k), rnd() + 0.2 - k * 0.2]);
+        g.push([35 + x + y * 0.1, -26.5 + y - x * 0.12, (0.5 + rnd() * 0.36) * (1.08 - 0.5 * k), rnd() + 0.2 - k * 0.2]);
       }
-      ocGrains(ctx, g);
-      dotsAt(ctx, [[24, -38, 0.9], [37, -41, 1.1], [51, -38, 0.8], [43, -30, 1.2], [58, -29, 0.9], [31, -28, 0.8], [62, -20, 1], [48, -19, 0.8], [36, -15, 0.9], [55, -42, 0.7]], 'rgba(250,240,216,0.85)');
-      for (let k = 0; k < 8; k++) stroke(ctx, mant, 'rgba(40,20,8,0.075)', 1 + k * 2.3);
-      ctx.fillStyle = lgrad(ctx, 34, -46, 42, -6, ['rgba(255,240,206,0.2)', 'rgba(255,240,206,0)', 'rgba(20,12,8,0)', 'rgba(20,12,8,0.4)']);
-      ctx.fillRect(0, -50, 72, 46);
-      glow(ctx, 30, -38, 14, '255,242,212', 0.22);
+      for (let i = 0; i < 60; i++) g.push([3 + rnd() * 20, -36 + rnd() * 20, 0.42 + rnd() * 0.36, rnd() + 0.1]);
+      ocWarts(ctx, g);
+      ocSpots(ctx, [[25, -37, 0.8], [37, -40, 1], [51, -39, 0.7], [44, -30, 1.1], [58, -29, 0.8], [32, -28, 0.7], [61, -20, 0.9], [48, -19, 0.7], [37, -15, 0.8], [56, -41, 0.6]]);
+      ocRound(ctx, 21, -27.2, 44, 20.8);
+      ctx.fillStyle = lgrad(ctx, 34, -46, 42, -6, ['rgba(255,244,218,0.2)', 'rgba(255,244,218,0)', 'rgba(20,12,8,0)', 'rgba(20,12,8,0.36)']);
+      ctx.fillRect(-20, -50, 92, 46);
+      glow(ctx, 30, -38, 14, '255,246,224', 0.22);
       // うらがわは 色が うすい（写真の どうの 下の ほうは クリームいろ）
-      for (const [x, y, r] of [[22, -9, 11], [34, -7, 12], [47, -8, 10]]) glow(ctx, x, y, r, '238,206,172', 0.3);
+      for (const [x, y, r] of [[24, -9, 11], [36, -7, 12], [49, -9, 10]]) glow(ctx, x, y, r, '240,216,186', 0.34);
     });
 
     // ---- あたま と うでの つけねの まく: 1つの なめらかな 形。うでの つけねも いっしょに とかす ----
-    const roots = front.flatMap(({ A }) => chain([[...A.c[2], 6.2], [...A.c[8], 5.9], [...A.c[14], 4.6]], 9));
-    const head = trim(blob([{ e: [-6.5, -27, 12.5, 11, 0.05] }, { e: [-9, -11, 16.5, 13, 0] }, { e: [-7, 9, 25, 12, 0] }, { e: [-16, -33.4, 5, 4.2, -0.16], k: 3 }, { e: [2.4, -32.6, 6, 4.8, 0.14], k: 3 }, { c: [0, -26, 9, 6, -25, 9] }, ...roots], { k: 9 }), 130);
+    const roots = front.flatMap(({ A }) => chain([0.02, 0.14, 0.27].map((t) => { const i = Math.round(t * 43); return [...A.c[i], A.wAt(t) * 0.47]; }), 8));
+    const head = trim(blob([{ e: [-12.5, -24, 14, 7.6, 0] }, { e: [-13, -10, 25, 13.4, 0] }, { e: [-11, 3, 25, 11, 0] }, { e: [-23, -27.4, 4.4, 4, -0.2], k: 4 }, { e: [-2.4, -27.4, 5, 4.2, 0.2], k: 4 }, { c: [-2, -21, 8, 9, -22, 7] }, ...roots], { k: 9 }), 96);
     // どうとの さかいの 上の ほうは 線を けす（くびの うしろで どうへ なめらかに つづく）
-    shape(ctx, head, null, rgrad(ctx, 14, -39, 18, ['rgba(42,27,16,0)', 'rgba(42,27,16,0)', 'rgba(42,27,16,0.5)', OC.edge]), 0.8);
-    for (const a of front) shape(ctx, a.A.outline, null, OC.edge, 0.8);
+    shape(ctx, head, null, rgrad(ctx, 10, -32, 17, ['rgba(46,32,24,0)', 'rgba(46,32,24,0)', 'rgba(46,32,24,0.5)', OC.edge]), 0.75);
+    for (const a of front) shape(ctx, a.A.outline, null, OC.edge, 0.75);
     shape(ctx, head, skin, null);
-    within(ctx, head, () => ocGrains(ctx, Array.from({ length: 700 }, () => [-60 + rnd() * 108, -16 + rnd() * 48, 0.34 + rnd() * 0.3, rnd() * 0.8]).filter(([x, y]) => Math.hypot(x - K[0], (y - K[1]) * 0.8) > 25)));
+    within(ctx, head, () => ocWarts(ctx, Array.from({ length: 240 }, () => [-52 + rnd() * 84, -14 + rnd() * 42, 0.36 + rnd() * 0.32, rnd() * 0.8]).filter(([x, y]) => Math.hypot(x - K[0], (y - K[1]) * 0.85) > 23)));
     front.forEach((a, i) => ocArm(ctx, a.A, { ...a, skin, fade, K, seed: 29230 + i }));
     within(ctx, head, () => {
-      const R = (x, y) => Math.hypot(x - K[0], (y - K[1]) * 0.8);
-      for (const [x, y, r, a] of [[-14, 4, 12, 0.22], [-32, -8, 11, 0.2], [8, -8, 13, 0.3], [-4, 14, 11, 0.16], [-24, -14, 10, 0.24]]) glow(ctx, x, y, r, '34,20,16', a);
+      const R = (x, y) => Math.hypot(x - K[0], (y - K[1]) * 0.85);
+      // うでへ つづく こい すじ と あいだの くぼみ
+      for (const { A } of front) for (const w of [4.8, 2.6]) stroke(ctx, [2, 5, 8, 11].map((i) => [A.c[i][0], A.c[i][1] + 1]), 'rgba(40,26,24,0.07)', w);
+      for (const [x, y, r, a] of [[-14, 7, 12, 0.18], [-34, -4, 9, 0.16], [8, -3, 11, 0.2], [-1, 12, 9, 0.14], [-14, -14, 12, 0.14]]) glow(ctx, x, y, r, '34,22,18', a);
       const g = [];
-      for (let y = -42; y < 32; y += 1.95) for (let x = -46; x < 34; x += 1.95) {
+      for (let y = -34; y < 32; y += 2.08) for (let x = -50; x < 34; x += 2.08) {
         const q = [x + (rnd() - 0.5) * 1.5, y + (rnd() - 0.5) * 1.5];
-        if (R(...q) > 24 + rnd() * 12 && q[1] > -14) continue;
-        g.push([...q, 0.44 + rnd() * 0.35, rnd() + 0.1 - (y + 10) * 0.005]);
+        if (R(...q) > 22 + rnd() * 10 && !(q[1] < -16 && q[0] < 12)) continue;
+        g.push([...q, 0.44 + rnd() * 0.36, rnd() + 0.14 - (y + 10) * 0.005]);
       }
-      ocGrains(ctx, g);
-      dotsAt(ctx, [[-30, -4, 1], [-16, -6, 0.9], [-5, 0, 1.1], [-20, 8, 0.9], [2, 9, 0.8], [12, 2, 1], [-9, -19, 0.8], [-34, 6, 0.8], [18, 12, 0.8]], 'rgba(250,240,216,0.85)');
-      // あたまの まるみ: 上は 明るく、どうの がわ（右）は くびれの かげ
-      glow(ctx, -12, -20, 15, '255,238,206', 0.2);
-      glow(ctx, 18, -21, 12, '30,18,12', 0.4);
+      ocWarts(ctx, g);
+      ocSpots(ctx, [[-28, -6, 0.9], [-17, -8, 0.8], [-6, -4, 1], [-22, 5, 0.8], [1, 5, 0.8], [11, -4, 0.8], [-12, -18, 0.7], [-36, 1, 0.8], [15, 8, 0.8]]);
+      // あたまの まるみ: 上は 明るく、どうの 下がわ（右）は くびれの かげ
+      glow(ctx, -13, -18, 15, '255,242,216', 0.16);
+      glow(ctx, 19, -14, 10, '30,18,12', 0.4);
     });
 
-    ocFace(ctx, skin, head, 0);
+    ocFace(ctx, head, 0, 0);
   },
 };
 
-// 2まいめ: 二枚貝の からに かくれる。上の からを ふたの ように もちあげ、目と 金いろの わと うでだけ 見せる。
-// - 上の からは うちがわ（しろい）を 見せる。こい ちゃいろの タコの うしろが 白く なり、目と わが いちばん よく 見える
-// - 下の からは そとがわ（せいちょうの すじ）を 見せ、うでが ふちを こえて かかる（きゅうばんで からを おさえる）
-// - 上の からは 右の うしろの ちょうつがいで つながり、左へ ひらく（まっすぐ 立てると けしょう品の 入れものに 見える）
-const SHELL_RIM = { x: 0, y: 4.5, rx: 65, ry: 11.5, tilt: -0.03 };
-const rimAt = (t) => { // t = 0 左はし → 1 右はし（手前の ふち）
-  const a = PI - t * PI;
-  const wave = 0.75 * Math.abs(Math.sin(t * PI * 24)) * Math.sin(a); // うねの ところで すこし でこぼこ
-  return [SHELL_RIM.x + Math.cos(a) * SHELL_RIM.rx, SHELL_RIM.y + Math.sin(a) * SHELL_RIM.ry + wave + Math.cos(a) * SHELL_RIM.rx * SHELL_RIM.tilt];
+// 2まいめ: 二枚貝の からに かくれる。すなに ころがった からの 中に ふかく すわり、うでを ふちに そって まきつける。
+// - からは「おわん」や「かご」に 見えない ように、1つの 立体（ちょうつがい・から頂・まるい ふち）として 組み、2まいを ちょうつがいで つないで 半分 ひらく。
+//   もようは ハマグリの なかま: から頂から ひろがる せいちょうの すじと、うすい ちゃいろの すじ。たての ふとい うねは つけない（かごの あみ目に 見えた）
+// - からの はばは タコの 目の あいだの 4ばい くらい。タコより 小さく、からだと うでで はんぶん かくれる（写真の 記録でも からだが ぎゅうぎゅうに つまる）
+// - うでは からの 外へ ぶらさげない（足の ように 見えた）。ふちの 上を はって、先は からの ふちに のせる
+const OS = { dx: 1, dy: 4 };
+const SH = { H: 64, L: 88, D: 24, psi: 0.86, phi: 0.42, hx: 16, hy: -7 };
+// からの 点（a = ちょうつがいに そった むき、b = ちょうつがいから はらの ふちへ、d = ふくらみ）を 紙に うつす。open = ひらく 角度
+function shAt(open, sgn, [a, b, d]) {
+  const o = [-Math.cos(SH.psi), 0, Math.sin(SH.psi)];
+  const h = [Math.sin(SH.psi), 0, Math.cos(SH.psi)];
+  const c = Math.cos(open);
+  const s = Math.sin(open);
+  // ふくらみの むき: 下の からは 下、上の からは うしろ
+  const X = h[0] * a + o[0] * (c * b + sgn * s * d);
+  const Y = s * b - sgn * c * d;
+  const Z = h[2] * a + o[2] * (c * b + sgn * s * d);
+  return [SH.hx + X, SH.hy - Y * Math.cos(SH.phi) + Z * Math.sin(SH.phi)];
+}
+// からの ふち（th = 0 → 2PI）: 前が まるく うしろが すこし のびた ハマグリがた
+const shRim = (th) => {
+  const c = Math.cos(th);
+  const s = Math.sin(th);
+  const a = (SH.L / 2) * (Math.sign(c) * Math.abs(c) ** 0.94) + (s < 0 ? 0 : 3 * s);
+  const top = s < 0 ? 0.46 * Math.abs(s) ** 1.25 : 0.54 * s ** 0.92;
+  return [a, SH.H * (0.46 + (s < 0 ? -top : top))];
 };
-const SHELL_LOW = [[-65, 6.5], [-64.4, 17], [-56, 30], [-43, 38.6], [-26, 44], [-6, 46.4], [16, 45], [36, 39.6], [51, 31], [61.6, 18], [65, 2.5]];
-const SHELL_TOP0 = [[52, 7], [59, -1], [62.4, -11], [59, -23.6], [49, -35.4], [32, -45.4], [10, -51.6], [-14, -53], [-37, -49], [-55.4, -39.6], [-67, -26.6], [-71, -12], [-68, 0], [-60, 8], [-30, 15], [20, 15]];
-// 上の からの ふちも うねの 先で 小さく 波うつ
-const SHELL_TOP = resample([...SHELL_TOP0, SHELL_TOP0[0]], 181).slice(0, 180).map(([x, y], i) => {
-  const k = 1 + (y < 2 ? 0.0085 * Math.abs(Math.sin((i / 180) * PI * 46)) : 0);
-  return [-4 + (x + 4) * k, 2 + (y - 2) * k];
-});
+// せいちょうの すじ: から頂 U を まんなかに ふちを ちぢめた 形。k = 1 ふち → 0 から頂
+const SH_U = [-5, 2.5];
+// まんなかから ふちまでの きょり（むき ごと）。ふちで ふくらみが ちょうど 0 に なる ように 使う
+const SH_C = [0, SH.H * 0.46];
+const SH_R = (() => {
+  const t = new Array(121).fill(0);
+  for (let i = 0; i < 1440; i++) {
+    const [a, b] = shRim((i / 1440) * PI * 2);
+    const j = Math.round(((Math.atan2(b - SH_C[1], a - SH_C[0]) + PI) / (PI * 2)) * 120);
+    t[j] = Math.max(t[j], Math.hypot(a - SH_C[0], b - SH_C[1]));
+  }
+  t[0] = t[120] = Math.max(t[0], t[120]);
+  return t;
+})();
+const shPt = (k, th) => {
+  const [ra, rb] = shRim(th);
+  const a = SH_U[0] + (ra - SH_U[0]) * k;
+  const b = SH_U[1] + (rb - SH_U[1]) * k;
+  const g = ((Math.atan2(b - SH_C[1], a - SH_C[0]) + PI) / (PI * 2)) * 120;
+  const j = Math.min(119, Math.floor(g));
+  const q = Math.min(1, Math.hypot(a - SH_C[0], b - SH_C[1]) / (SH_R[j] + (SH_R[j + 1] - SH_R[j]) * (g - j)));
+  return [a, b, k >= 1 ? 0 : SH.D * (1 - q ** 2.4) ** 0.62];
+};
+const shLoop = (open, sgn, k, n = 60) => Array.from({ length: n }, (_, i) => shAt(open, sgn, shPt(k, (i / n) * PI * 2)));
+// からの 形は いちどだけ 計算して おぼえる（描く たびに 計算すると おそい）
+let shCache = null;
+function shShape() {
+  if (shCache) return shCache;
+  const LOW = 0.06; // 下の からの ひらき（ほぼ すなに ねる）
+  const TOP = 1.12; // 上の からの ひらき（64度。半分 ひらく）
+  // からの 外がわの りんかく: ふちと ふくらみの いちばん 外（点の 外まわりを つなぐ）
+  const hull = (pts) => {
+    const p = pts.slice().sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+    const cr = (o, u, v) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]);
+    const half = (L) => { const r = []; for (const q of L) { while (r.length > 1 && cr(r[r.length - 2], r[r.length - 1], q) <= 0) r.pop(); r.push(q); } r.pop(); return r; };
+    return [...half(p), ...half(p.reverse())];
+  };
+  const bodyOf = (open, sgn) => trim(hull([1, 0.985, 0.96, 0.93, 0.9, 0.85, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2].flatMap((k) => shLoop(open, sgn, k, 48))), 60);
+  // からの 面が こちらを むいて いる か（むこうがわの すじまで 描くと あみ目に 見えた）
+  const turn = (open, sgn, k, th) => {
+    const p = shAt(open, sgn, shPt(k, th));
+    const u = shAt(open, sgn, shPt(k - 0.02, th));
+    const v = shAt(open, sgn, shPt(k, th + 0.05));
+    return (u[0] - p[0]) * (v[1] - p[1]) - (u[1] - p[1]) * (v[0] - p[0]);
+  };
+  const facing = (open, sgn, k, th) => turn(open, sgn, k, th) * turn(open, sgn, 0.97, PI / 2) > 0;
+  // せいちょうの すじ: こちらから 見える ところだけの 線
+  const rings = (open, sgn, ks) => ks.flatMap((k) => {
+    const out = [];
+    let run = [];
+    for (let i = -9; i <= 45; i++) {
+      const th = (i / 36) * PI * 2;
+      if (i < 45 && facing(open, sgn, k, th)) run.push(shAt(open, sgn, shPt(k, th)));
+      else {
+        if (run.length > 2) out.push(run);
+        run = [];
+      }
+      if (i > 27 && !run.length) break;
+    }
+    return out;
+  });
+  // から頂から ふちへ ひろがる うすい ちゃいろの すじ（はばは そろえない）
+  const lowRays = [[2.75, 0.1, 0.07], [2.25, 0.13, 0.08], [1.75, 0.07, 0.07], [1.3, 0.12, 0.07], [0.8, 0.08, 0.07], [0.35, 0.1, 0.06]].flatMap(([th, w, a]) => [1, 0.75, 0.5].map((q) => {
+    const ks = Array.from({ length: 10 }, (_, i) => 0.99 - i * 0.075).filter((k) => facing(LOW, 1, k, th));
+    const side = (d) => ks.map((k, i) => shAt(LOW, 1, shPt(k, th + d * w * q * (0.75 + 0.25 * Math.sin(i * 1.1 + th * 5)))));
+    return ks.length > 2 ? { pts: [...side(-1), ...side(1).reverse()], a } : null;
+  })).filter(Boolean);
+  // 下の からの 手前の ふち（左はし → 右はし）
+  const lowRim = shLoop(LOW, 1, 1);
+  const li = lowRim.reduce((q, p, i) => (p[0] < lowRim[q][0] ? i : q), 0);
+  const ri = lowRim.reduce((q, p, i) => (p[0] > lowRim[q][0] ? i : q), 0);
+  const walk = (i, j, d) => { const r = []; for (let k = i; ; k = (k + d + 60) % 60) { r.push(lowRim[k]); if (k === j) return r; } };
+  const [w1, w2] = [walk(li, ri, 1), walk(li, ri, -1)];
+  shCache = {
+    lowRim, lowRays,
+    front: w1[Math.floor(w1.length / 2)][1] > w2[Math.floor(w2.length / 2)][1] ? w1 : w2,
+    lowBody: bodyOf(LOW, 1), lowRings: rings(LOW, 1, [0.97, 0.92, 0.86, 0.83, 0.77, 0.7, 0.62, 0.54, 0.45]), lowBands: rings(LOW, 1, [0.89, 0.8, 0.66]),
+    topRim: shLoop(TOP, -1, 1), topBody: bodyOf(TOP, -1), topRings: rings(TOP, -1, [0.95, 0.9, 0.84, 0.78, 0.7]), lip: shLoop(TOP, -1, 0.97), scar: shLoop(TOP, -1, 0.8),
+  };
+  return shCache;
+}
 const oceanOctopusShell = {
-  box: [-75, -54, 71, 50],
+  box: [-51, -57, 54, 32],
   draw(ctx) {
-    const skin = ocSkin(ctx, -14, -44, 112);
-    const K = [-6, -2];
+    const skin = ocSkin(ctx, -22, -40, 112);
+    const K = [-10, -2];
     const fade = ocFade(ctx, K, 17, 30);
     const rnd = seeded(29301);
-    ocSand(ctx, -1, 44.6, 60, 4.4, 29302);
+    const line = '#5b4632';
+    const { lowRim, lowRays, front, lowBody, lowRings, lowBands, topRim, topBody, topRings, lip, scar } = shShape();
 
-    // ---- 上の から（うちがわ） ----
-    const c0 = [30, 6];
-    const inTop = (f) => SHELL_TOP.map(([x, y]) => [c0[0] + (x - c0[0]) * f, c0[1] + (y - c0[1]) * f]);
-    shape(ctx, SHELL_TOP, lgrad(ctx, -60, -50, 50, 0, ['#c9ae86', '#b08f66', '#8d6d4b']), '#4a3524', 0.8);
-    shape(ctx, inTop(0.978), null, 'rgba(84,58,36,0.4)', 0.4);
-    const inside = inTop(0.955);
-    shape(ctx, inside, rgrad(ctx, -34, -44, 96, ['#fffdf8', '#f7f1e8', '#e9ded6', '#cdbcb8', '#a8959a']), 'rgba(96,72,54,0.75)', 0.5);
-    within(ctx, inside, () => {
-      // なみうつ つや: ふちに そった うすい わ
-      for (const [f, a] of [[0.93, 0.3], [0.88, 0.16], [0.8, 0.12], [0.7, 0.1]]) shape(ctx, inTop(f), null, `rgba(150,122,118,${a})`, 0.6);
-      shape(ctx, inTop(0.9), null, 'rgba(255,255,255,0.7)', 1.6);
-      glow(ctx, 44, -14, 30, '132,96,128', 0.3); // ちょうつがいの ちかくは うすむらさき
-      glow(ctx, 6, 0, 60, '52,34,30', 0.75); // おくは かげ
-      glow(ctx, 30, 6, 40, '40,26,24', 0.5);
+    ocSand(ctx, [[2, 27, 52, 8]], 29302);
+    // からの 下の かげ
+    ctx.save();
+    ctx.translate(6, 27);
+    ctx.scale(1, 0.18);
+    glow(ctx, 0, 0, 44, '92,62,30', 0.3);
+    ctx.restore();
+
+    // ---- 上の から: 外がわ（ふちの むこうに すこしだけ）→ うちがわ ----
+    shape(ctx, topBody, lgrad(ctx, -20, -54, 54, -14, ['#efe3cb', '#dcc6a2', '#b99a74']), line, 0.7);
+    within(ctx, topBody, () => lines(ctx, topRings, 'rgba(120,84,54,0.3)', 0.45));
+    shape(ctx, topRim, rgrad(ctx, -8, -44, 74, ['#fffefa', '#f8f2ea', '#e9ded4', '#cfc0b8']), line, 0.55);
+    within(ctx, topRim, () => {
+      // うちがわは せとものの ように なめらか: ふちに そった うすい 線 1本と、ちょうつがいの ちかくの うすむらさき
+      shape(ctx, lip, null, 'rgba(255,255,255,0.8)', 1.4);
+      for (const w of [2.4, 0.9]) shape(ctx, scar, null, 'rgba(168,144,136,0.12)', w);
+      glow(ctx, 44, -14, 24, '146,112,140', 0.3);
+      glow(ctx, 22, -10, 40, '52,36,32', 0.6); // おくは かげ
+      glow(ctx, 0, -16, 30, '52,36,32', 0.35);
     });
 
-    // ---- 下の からの うちがわ（むこうの ふち） ----
-    const back = [];
-    for (let i = 0; i <= 24; i++) { const [x, y] = rimAt(i / 24); back.push([x, 2 * (SHELL_RIM.y + x * SHELL_RIM.tilt) - y]); }
-    const mouth = [...back, ...Array.from({ length: 23 }, (_, i) => rimAt(1 - (i + 1) / 24))];
-    shape(ctx, mouth, lgrad(ctx, 0, -3, 0, 21, ['#5a4640', '#8d776c', '#c9b8a8']), 'rgba(74,53,36,0.8)', 0.6);
+    // ---- 下の からの うちがわ（くらい おく） ----
+    shape(ctx, lowBody, null, line, 0.75);
+    shape(ctx, lowRim, lgrad(ctx, 0, -10, 0, 22, ['#4c3b34', '#6b574c', '#a8968a']), null);
+    shape(ctx, lowRim, null, '#d8c8b0', 1);
 
-    // ---- タコ: からだは からの なか。どうは 目の うしろに ちぢめて いる ----
-    const arm = (spine, k = 1) => snake(spine, OC_W.map((w) => w * k), 46);
-    const up = [
-      { A: arm([[-20, -4], [-37, -6], [-51, -14], [-60, -26], [-70, -30], [-73, -23], [-68, -20]], 0.8), under: 'up', from: 0.42, open: 0.85 },
-      { A: arm([[8, -4], [27, -7], [44, -13], [55, -22], [63, -25], [66, -18], [61, -14]], 0.8), under: 'down', from: 0.42, open: 0.85 },
+    // ---- タコ: からだは からの なか。どうは 目の うしろの かげに ちぢめて いる ----
+    const arm = (spine, k = 1) => snake(spine, OC_W.map((w) => w * k), 40);
+    const back = [
+      { A: arm([[-16, -12], [-29, -20], [-33, -32], [-27, -42], [-17, -43]], 0.72), side: 'down', from: 0.34 }, // 上の からの ふちを つかむ
+      { A: arm([[24, -14], [37, -15], [48, -19], [51, -29], [45, -38], [37, -41]], 0.68), side: 'up', from: 0.4 }, // 上の からの 右の ふちを つかむ
+      { A: arm([[18, -8], [32, -7], [43, -3], [50, 5], [48, 14], [40, 18]], 0.76), side: 'down', from: 0.3 }, // 右の はしから 外へ
+      { A: arm([[-20, -8], [-31, -15], [-42, -15], [-49, -8], [-47, 1], [-40, 5]], 0.74), side: 'up', from: 0.3 },
     ];
-    const over = [
-      { A: arm([[-20, 2], [-33, 9], [-44, 17], [-51, 27], [-46, 35], [-39, 33], [-40, 28]], 0.92), under: 'up', from: 0.42, open: 0.85 },
-      { A: arm([[8, 2], [23, 9], [35, 15], [43, 25], [38, 34], [31, 33], [31, 28]], 0.92), under: 'down', from: 0.4, open: 0.85 },
-      { A: arm([[-9, 4], [-14, 14], [-20, 24], [-19, 34], [-10, 38], [-5, 33]], 0.94), under: 'up', from: 0.36, open: 0.85 },
-      { A: arm([[-1, 4], [6, 14], [11, 23], [8, 32], [14, 39], [21, 38]], 0.9), under: 'down', from: 0.5, open: 0.7 },
+    const over = [ // ふちの 上で まがり、先は からの ふち・かべに のせる
+      { A: arm([[6, -2], [15, 6], [25, 11], [35, 12], [41, 7], [38, 1]], 0.8), side: 'down', from: 0.24 },
+      { A: arm([[-20, -1], [-32, 5], [-42, 11], [-47, 19], [-42, 26], [-33, 27]], 0.84), side: 'up', from: 0.24 },
+      { A: arm([[-14, 3], [-22, 11], [-24, 20], [-16, 25], [-7, 23], [-4, 18]], 0.82), side: 'up', from: 0.26, open: [[0.4, 0], [0.62, 0.6], [1, 0.75]] },
+      { A: arm([[-2, 3], [3, 13], [11, 20], [21, 21], [30, 17], [37, 18.5]], 0.82), side: 'down', from: 0.24 },
     ];
-    const mant = trim(blob([{ e: [20, -19, 24, 17, -0.1] }, { c: [2, -19, 13, 16, -20, 13] }], { k: 8 }), 72);
-    shape(ctx, mant, skin, OC.edge, 0.8);
+    ocContact(ctx, [over[1]]);
+    for (const a of back) {
+      shape(ctx, a.A.outline, null, OC.edge, 0.75);
+      ocArm(ctx, a.A, { ...a, skin, fade, seed: 29310 + Math.round(a.A.c[16][0]), shade: 0.12 });
+    }
+    const mant = trim(blob([{ e: [20, -18.5, 19, 13.6, -0.1] }, { c: [2, -18, 9, 14, -19, 11.6] }], { k: 8 }), 42);
+    shape(ctx, mant, skin, OC.edge, 0.75);
     within(ctx, mant, () => {
       const g = [];
-      for (let i = 0; i < 900; i++) {
-        const k = Math.sin((Math.sqrt((i + 0.5) / 900) * PI) / 2);
+      for (let i = 0; i < 400; i++) {
+        const k = Math.sin((Math.sqrt((i + 0.5) / 400) * PI) / 2);
         const a = i * 2.39996 + rnd() * 0.3;
-        g.push([18 + Math.cos(a) * 27 * k, -19 + Math.sin(a) * 18 * k, (0.4 + rnd() * 0.3) * (1.08 - 0.5 * k), rnd() + 0.1 - k * 0.2]);
+        g.push([18 + Math.cos(a) * 24 * k, -18 + Math.sin(a) * 15 * k, (0.46 + rnd() * 0.34) * (1.08 - 0.5 * k), rnd() + 0.1 - k * 0.2]);
       }
-      ocGrains(ctx, g);
-      dotsAt(ctx, [[22, -30, 0.9], [33, -25, 1], [28, -17, 0.8], [38, -16, 0.8], [15, -33, 0.7]], 'rgba(250,240,216,0.85)');
-      for (let k = 0; k < 8; k++) stroke(ctx, mant, 'rgba(40,20,8,0.075)', 1 + k * 2.2);
-      glow(ctx, 26, -6, 24, '30,18,12', 0.45);
-      glow(ctx, 16, -30, 12, '255,242,212', 0.2);
+      ocWarts(ctx, g);
+      ocSpots(ctx, [[22, -27, 0.8], [32, -22, 0.9], [27, -15, 0.7], [15, -28, 0.6]]);
+      ocRound(ctx, 11, -18.8, 30.5, 15);
+      glow(ctx, 30, -8, 25, '30,18,12', 0.5);
+      glow(ctx, 36, -22, 14, '30,18,12', 0.25);
+      glow(ctx, 18, -30, 12, '255,246,224', 0.18);
     });
-    const all = [...up, ...over];
-    const roots = all.flatMap(({ A }) => chain([[...A.c[2], 5.4], [...A.c[9], 5.2], [...A.c[15], 4.3]], 8));
-    const head = trim(blob([{ e: [-6.5, -23, 12.5, 11, 0.05] }, { e: [-7, -7, 17, 14, 0] }, { e: [-16, -29.4, 5, 4.2, -0.16], k: 3 }, { e: [2.4, -28.6, 6, 4.8, 0.14], k: 3 }, ...roots], { k: 9 }), 130);
-    shape(ctx, head, null, rgrad(ctx, 14, -34, 18, ['rgba(42,27,16,0)', 'rgba(42,27,16,0)', 'rgba(42,27,16,0.5)', OC.edge]), 0.8);
-    const texture = () => within(ctx, head, () => {
-      const g = [];
-      for (let y = -38; y < 34; y += 1.95) for (let x = -44; x < 34; x += 1.95) {
-        const q = [x + (rnd() - 0.5) * 1.5, y + (rnd() - 0.5) * 1.5];
-        if (Math.hypot(q[0] - K[0], (q[1] - K[1]) * 0.9) > 22 + rnd() * 10 && q[1] > -10) continue;
-        g.push([...q, 0.44 + rnd() * 0.35, rnd() + 0.1 - (y + 10) * 0.005]);
-      }
-      ocGrains(ctx, g);
-      dotsAt(ctx, [[-27, -1, 0.9], [-15, -4, 0.9], [-4, 1, 1.1], [-9, -15, 0.8], [12, 4, 0.9], [-19, 9, 0.8]], 'rgba(250,240,216,0.85)');
-      for (const [x, y, r, a] of [[-10, 9, 14, 0.24], [10, -4, 12, 0.24], [-26, -5, 10, 0.18], [16, -18, 11, 0.34]]) glow(ctx, x, y, r, '34,20,14', a);
-      glow(ctx, -11, -17, 14, '255,238,206', 0.2);
-    });
-    for (const a of up) shape(ctx, a.A.outline, null, OC.edge, 0.8);
-    shape(ctx, head, skin, null); // ここは 下じき。はだの つぶと うでは 下の からを 描いた あとに かさねる
+    const all = [...over];
+    const roots = all.flatMap(({ A }) => chain([0.02, 0.14, 0.27].map((t) => { const i = Math.round(t * 39); return [...A.c[i], A.wAt(t) * 0.47]; }), 8));
+    const [ox, oy] = [OS.dx, OS.dy];
+    const head = trim(blob([{ e: [-12.5 + ox, -24 + oy, 14, 7.6, 0] }, { e: [-13 + ox, -12 + oy, 22.4, 12, 0] }, { e: [-11 + ox, 0 + oy, 18, 9, 0] }, { e: [-23 + ox, -27.4 + oy, 4.4, 4, -0.2], k: 4 }, { e: [-2.4 + ox, -27.4 + oy, 5, 4.2, 0.2], k: 4 }, { c: [-2 + ox, -21 + oy, 8, 8 + ox, -21 + oy, 7] }, ...roots], { k: 8 }), 90);
+    shape(ctx, head, null, rgrad(ctx, 10 + ox, -32 + oy, 17, ['rgba(46,32,24,0)', 'rgba(46,32,24,0)', 'rgba(46,32,24,0.5)', OC.edge]), 0.75);
 
-    // ---- 下の からの そとがわ ----
-    const N = 96;
-    const low = resample(SHELL_LOW, N + 1);
-    const front = Array.from({ length: N + 1 }, (_, i) => rimAt(i / N));
-    const at = (t, f) => { // t = 左 → 右、f = ふち 0 → そこ 1
-      const v = Math.min(N - 0.001, Math.max(0, t * N));
-      const i = Math.floor(v);
-      const k = v - i;
-      const a = [front[i][0] + (front[i + 1][0] - front[i][0]) * k, front[i][1] + (front[i + 1][1] - front[i][1]) * k];
-      const b = [low[i][0] + (low[i + 1][0] - low[i][0]) * k, low[i][1] + (low[i + 1][1] - low[i][1]) * k];
-      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-    };
-    const valve = [...front, ...low.slice().reverse().slice(1, -1)];
-    shape(ctx, valve, rgrad(ctx, -26, 12, 94, ['#f8f1e2', '#ece0c8', '#d3bf9d', '#a18463']), '#4a3524', 0.8);
-    within(ctx, valve, () => {
-      // せいちょうの すじは 3本だけ（たくさん 引くと 木の うつわに 見えた）
-      for (const [f, a] of [[0.24, 0.3], [0.5, 0.36], [0.72, 0.3]]) {
-        const ln = (d) => Array.from({ length: 31 }, (_, i) => at(i / 30, f + d + 0.012 * Math.sin(i * 1.3)));
-        shape(ctx, [...ln(0), ...ln(0.06).reverse()], `rgba(150,108,70,${a * 0.5})`, null);
-        stroke(ctx, ln(0), `rgba(104,72,46,${a})`, 0.5);
-      }
-      // ふとい うね（アカガイの なかまの から）: そこへ むかって あつまる。みぞは こく、うねの せは 明るく
-      const RIB = 24;
-      const rib = (t, w) => {
-        const L = Array.from({ length: 9 }, (_, i) => [i / 8, 0.5 + (t - 0.5) * (1 - 0.34 * (i / 8) ** 1.4)]);
-        return [...L.map(([f, q]) => at(q - w * (1 - f * 0.45), f * 1.02)), ...L.map(([f, q]) => at(q + w * (1 - f * 0.45), f * 1.02)).reverse()];
-      };
-      // 同じ こさの うねは まとめて 1回で ぬる
-      const ribs = (d, w, color) => {
-        ctx.beginPath();
-        for (let k = 0; k <= RIB; k++) trace(ctx, rib((k + d) / RIB, w), true);
-        ctx.fillStyle = color;
-        ctx.fill();
-      };
-      ribs(0, 0.0105, 'rgba(104,70,42,0.18)');
-      ribs(0, 0.0055, 'rgba(96,64,38,0.3)');
-      ribs(0.45, 0.009, 'rgba(255,252,242,0.24)');
-      ribs(0.45, 0.0045, 'rgba(255,252,242,0.34)');
-      for (const [x, y, r, a] of [[52, 34, 30, 0.4], [10, 48, 30, 0.34], [-40, 46, 22, 0.22], [34, 46, 26, 0.3]]) glow(ctx, x, y, r, '66,42,26', a);
-      glow(ctx, -34, 20, 18, '255,252,240', 0.4);
+    // ---- 下の からの 手前の かべ: からだの 下の ほうを かくす。その 上から うでが ふちを こえる ----
+    const cut = [[-56, -57], [59, -57], [59, front[front.length - 1][1]], ...front.slice().reverse(), [-56, front[0][1]]].map((q) => [...q, 1]);
+    const wall = [[-56, 36], [-56, front[0][1]], ...front, [59, front[front.length - 1][1]], [59, 36]].map((q) => [...q, 1]);
+    within(ctx, wall, () => {
+      shape(ctx, lowBody, rgrad(ctx, -14, 12, 66, ['#fbf4e6', '#eee0c6', '#d6be98', '#a88a66']), line, 0.75);
+      within(ctx, lowBody, () => {
+        for (const q of lowRays) shape(ctx, q.pts, `rgba(136,92,56,${q.a})`, null);
+        lines(ctx, lowRings, 'rgba(116,80,50,0.26)', 0.4);
+        lines(ctx, lowBands, 'rgba(116,80,50,0.12)', 1.6);
+        for (const [x, y, r, a] of [[36, 30, 24, 0.36], [12, 37, 22, 0.34], [-20, 28, 14, 0.2]]) glow(ctx, x, y, r, '66,44,28', a);
+      });
     });
-    stroke(ctx, front, '#fbf4e4', 1.5); // ふちの あつみ
-    stroke(ctx, front.map(([x, y]) => [x, y + 0.9]), 'rgba(74,53,36,0.6)', 0.4);
+    stroke(ctx, front, '#fdf8ec', 1.5); // ふちの あつみ
+    stroke(ctx, front.map(([x, y]) => [x, y + 0.9]), 'rgba(91,70,50,0.6)', 0.4);
 
     // ---- ふちを こえて かかる うで ----
-    within(ctx, valve, () => { for (const { A } of over) for (const w of [0.6, 1.6, 2.6, 3.6]) stroke(ctx, A.c.slice(10).map(([x, y], i) => [x + 0.9, y + 1.1 + i * 0.01]), 'rgba(50,30,18,0.12)', w + 2.4); });
-    for (const a of over) shape(ctx, a.A.outline, null, OC.edge, 0.8);
-    const cut = [[-60, -50], [70, -50], ...front.slice().reverse().map(([x, y]) => [x, y - 1])];
-    within(ctx, cut.map((q) => [...q, 1]), () => { shape(ctx, head, skin, null); });
-    up.forEach((a, i) => ocArm(ctx, a.A, { ...a, skin, fade, K, seed: 29310 + i }));
-    over.forEach((a, i) => ocArm(ctx, a.A, { ...a, skin, fade, K, seed: 29320 + i }));
-    within(ctx, cut.map((q) => [...q, 1]), texture);
+    within(ctx, lowBody, () => { for (const { A } of over) for (const w of [0.4, 1.7, 3, 4.3]) stroke(ctx, A.c.filter((_, i) => i > 8 && i % 3 === 0).map(([x, y]) => [x + 0.9, y + 1.2]), 'rgba(50,30,18,0.075)', w + 3); });
+    for (const a of over) shape(ctx, a.A.outline, null, OC.edge, 0.75);
+    within(ctx, cut, () => shape(ctx, head, skin, null));
+    over.forEach((a, i) => ocArm(ctx, a.A, { ...a, skin, fade: ocFade(ctx, K, 13, 27), K, bare: 10, seed: 29320 + i }));
+    // ふちより 上だけに 打つ（切りぬきを 2つ かさねると おそいので、点の ほうを えらぶ）
+    const rimY = (x) => table(front, x);
+    within(ctx, head, () => {
+      const g = [];
+      for (let y = -32; y < 30; y += 2.08) for (let x = -46; x < 34; x += 2.08) {
+        const q = [x + (rnd() - 0.5) * 1.5, y + (rnd() - 0.5) * 1.5];
+        if (q[1] > rimY(q[0]) - 1.2) continue;
+        if (Math.hypot(q[0] - K[0], (q[1] - K[1]) * 0.9) > 21 + rnd() * 9 && !(q[1] < -12 && q[0] < 14)) continue;
+        g.push([...q, 0.44 + rnd() * 0.36, rnd() + 0.14 - (y + 10) * 0.005]);
+      }
+      ocWarts(ctx, g);
+      ocSpots(ctx, [[-26, -2, 0.9], [-15, -4, 0.8], [-4, 0, 1], [-9, -13, 0.7], [11, 2, 0.8], [-19, 7, 0.8]]);
+      for (const [x, y, r, a] of [[-10, 3, 11, 0.12], [10, 0, 10, 0.2], [-28, 1, 9, 0.16], [21, -10, 10, 0.36]]) glow(ctx, x, y, r, '34,20,14', a);
+      glow(ctx, -11, -14, 14, '255,242,216', 0.16);
+    });
 
-    ocFace(ctx, skin, head, 4);
+    ocFace(ctx, head, OS.dx, OS.dy);
   },
 };
 
@@ -913,9 +1006,9 @@ const crystalJellyGlow = {
 export const SPECIES = { spearSquid, oceanOctopus, crystalJelly };
 export const MARK_POINTS = {
   spearSquid: [sp(0.95, 0), sp(0.56, 0.15), sp(-0.2, 0.09), sp(0.27, -0.03)],
-  oceanOctopus: [[-23.6, -12.6], [-7.2, -37.7], [44, -30], [40, 18]],
+  oceanOctopus: [[-30.4, -17.6, -1], [-12.4, -30.2, -1], [44, -30], [38, 19]],
   crystalJelly: [[-34, -44], [-36, 14], [30, 36], [11, 0]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
-oceanOctopus.alt = { ...oceanOctopusShell, marks: [[0, -23.6, -8.6], [1, -7.2, -33.7], [2, 28, -22, 1]] };
+oceanOctopus.alt = { ...oceanOctopusShell, marks: [[0, -30.4 + OS.dx, -17.6 + OS.dy, -1], [1, -12.4 + OS.dx, -30.2 + OS.dy, -1], [2, 28, -22, 1]] };
 crystalJelly.alt = { ...crystalJellyGlow, marks: [[0, -28, -44], [2, 30, 38]] };
