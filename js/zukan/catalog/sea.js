@@ -583,7 +583,7 @@ const saury = {
 // カクレクマノミ: オレンジいろの からだに しろい 帯が 3ぼん（あたま・からだの まんなか・おの つけね）。帯と ひれの ふちは くろい。
 // ひれは まるい。イソギンチャクの 中で くらす（どくの ある 触手に さされない）
 const clownfish = {
-  group: 'perch', level: 1, similar: ['seabream', 'lionfish', 'seahorse'],
+  group: 'perch', level: 1, similar: ['seabream', 'lionfish', 'seahorse', 'sapphireDevil'],
   box: [-58, -32, 58, 44],
   draw(ctx) {
     const edge = '#1a0e06';
@@ -1055,7 +1055,7 @@ const oarfish = {
 // タツノオトシゴ（オス）: ウマの ような あたまと つつの ような 口。からだは ほねの 板（ふし）で おおわれ、立って およぐ。
 // しっぽを 海そうに まきつける。オスは おなかに ふくろが あり、メスが うんだ たまごを その中で そだてる
 const seahorse = {
-  group: 'pipefish', level: 1, similar: ['gardeneel', 'lionfish', 'clownfish', 'razorfish'],
+  group: 'pipefish', level: 1, similar: ['gardeneel', 'lionfish', 'clownfish', 'razorfish', 'seaweedPipefish'],
   box: [-29, -56, 22, 52],
   draw(ctx) {
     const edge = '#2e1e08';
@@ -1435,7 +1435,7 @@ const otter = {
 // コウテイペンギン（オス）: いちばん 大きい ペンギン。くびの よこに きいろ〜オレンジの もよう。くちばしは ほそながく、下がわに オレンジの すじ。
 // 冬の 南極で、オスが 足の 上に たまごを のせて おなかの ひふで あたため、かえった ひなも そこで まもる
 const penguin = {
-  group: 'penguin', level: 1, similar: ['rockhopper', 'seal', 'otter'],
+  group: 'penguin', level: 1, similar: ['rockhopper', 'seal', 'otter', 'chinstrapPenguin'],
   box: [-30, -58, 23, 57],
   draw(ctx) {
     const edge = '#101216';
@@ -2031,7 +2031,7 @@ const seahare = {
 // ホタテガイ: おうぎの 形の 2まいの から。からに ほうしゃ状の すじが 20ぽん あまり。ちょうつがいの 両がわに 耳の ような 出っぱり。
 // からの ふちに 小さな 目が たくさん ならび（あかるさを かんじる）、からを いきおいよく とじて 水を はき、はねる ように およぐ
 const shell = {
-  group: 'bivalve', level: 2, similar: ['turban', 'starfish', 'urchin', 'pearlOyster'],
+  group: 'bivalve', level: 2, similar: ['turban', 'starfish', 'urchin', 'pearlOyster', 'cherryShell'],
   box: [-44, -40, 44, 48],
   draw(ctx) {
     const edge = '#3a1a16';
@@ -2070,7 +2070,7 @@ const shell = {
 // イトマキヒトデ: うでが みじかく、五角形に ちかい 形（糸巻きに にて いる）。あおい からだに あか〜オレンジの まだら。
 // ひょうめんは こまかい つぶつぶ。うらは オレンジいろ。磯で いちばん よく 見る ヒトデ
 const starfish = {
-  group: 'echinoderm', level: 3, similar: ['crownofthorns', 'urchin', 'shell'],
+  group: 'echinoderm', level: 3, similar: ['crownofthorns', 'urchin', 'shell', 'brittleStar'],
   box: [-42, -42, 42, 38],
   draw(ctx) {
     const edge = '#0e1a34';

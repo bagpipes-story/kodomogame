@@ -311,7 +311,7 @@ function razor(ctx, put, far = null) {
   eye(ctx, ex, ey, 4.9 * s, { iris: '#b9ae7c', pupilR: 0.64 });
 }
 const razorfish = {
-  group: 'pipefish', level: 2, similar: ['seahorse', 'cutlassfish'],
+  group: 'pipefish', level: 2, similar: ['seahorse', 'cutlassfish', 'seaweedPipefish'],
   box: [-64, -92, 66, 104],
   draw(ctx) {
     // すなと 海草: さかだちだと わかる めじるし。口先から はなして 低く うすく（すなに ささって 見えると チンアナゴに なる）

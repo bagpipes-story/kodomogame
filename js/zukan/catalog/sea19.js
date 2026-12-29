@@ -51,10 +51,10 @@ function frame(top, bot, put) {
 }
 
 // からだの ぬり: せなかから おなかへ 30だんで 色を かえる（たての グラデーション 1つだと、まがった からだで せなかの 色が ずれる）
-function skin(ctx, outline, F, x0, x1, stops, steps = 30) {
+function skin(ctx, outline, F, x0, x1, stops, steps = 30, low = 12) {
   const S = stops.map(rgb);
   within(ctx, outline, () => {
-    const floor = F.line(1, x0, x1, 14, 12).reverse(); // おなかの 線より 12 下まで（はらびれも おなかの 色から はじまる）
+    const floor = F.line(1, x0, x1, 14, low).reverse(); // おなかの 線より 12 下まで（はらびれも おなかの 色から はじまる。ひれの ない ほそい からだは 少しで よい）
     shape(ctx, outline, tint(S, 0), null);
     for (let i = 1; i < steps; i++) shape(ctx, [...F.line(i / steps, x0, x1, 18), ...floor], tint(S, (i + 0.5) / steps), null);
   });
@@ -710,7 +710,8 @@ const barracuda = {
 // ---------- ヨウジウオ ----------
 // 写真で はかった 比（全長に たいして）: からだの 高さ 1/35〜1/43（小さな 絵でも 見える ように 1/31 まで 太く した）、あたま 12%（その 6わりが つつの 口）、
 // つつの 太さは あたまの 高さの 4わりで 先は 1.2ばいに ゆるく ひろがる、せびれ 38〜48%、尾びれは 長さ 3%・はば 1.5%。目は つつの つけね。えらぶたは ほおの つづきで、あたまの 下の ふちまで ふくらみ、みどりと 金に 光る（ふちを ぐるりと かこむと ボタンに 見えた）。
-// ほそい ので、まっすぐ よこに おくと 針や 枝に 見える。ゆるい S に まげて カードいっぱいに つかい、あたま・せびれ・尾びれを 白い 地に 出す。
+// ほそい ので、まっすぐ よこに おくと 針や 枝に 見える。S の 字に まげて カードいっぱいに つかい（よこ 158・たて 75 の なかに 長さ 226）、あたま・せびれ・尾びれを 白い 地に 出す。
+// アマモは 描かない: からだより 太い 葉を そえると かげ絵で もう1ぴきに 見え、小さくすると ういた 芽に 見えた。さかな 1ぴきを 大きく 出す ほうが 伝わる。
 // ヘビと 分ける ために、骨の いたの ふし（わ）と たての かどを はっきり 描き、ふちも ふしごとに ほんの すこし 角ばらせる
 const PF_L = 226;
 // [x, せなか がわの 高さ, おなか がわの 高さ]
@@ -718,24 +719,11 @@ const PF_W = [[0, 1.55, 1.5], [2, 1.7, 1.7], [5, 1.5, 1.55], [10, 1.35, 1.45], [
 const PF_TOP = PF_W.map(([x, a]) => [x, -a]);
 const PF_BOT = PF_W.map(([x, , c]) => [x, c]);
 const PF_RINGS = Array.from({ length: 58 }, (_, i) => 33 + 187 * (1 - (1 - i / 58) ** 1.12)); // うしろほど すこし つまる
-// アマモの 葉: ねもとから 先まで おなじ はばの ひらたい リボンで、先は まるい（先が とがると いねの 葉に 見える）
-function eelgrass(ctx, spine, w, tone) {
-  const g = snake(spine, [w, w], 26);
-  stroke(ctx, g.c, 'rgba(96,126,66,0.9)', w + 0.4);
-  stroke(ctx, g.c, lgrad(ctx, ...spine[0], ...spine[spine.length - 1], tone), w);
-  stroke(ctx, g.c, 'rgba(240,248,216,0.45)', w * 0.2);
-  for (const e of [g.up, g.down]) stroke(ctx, e.map((p, i) => mix(p, g.c[i], 0.42)), 'rgba(84,114,56,0.3)', 0.28);
-}
 const seaweedPipefish = {
   group: 'pipefish', level: 2, similar: ['seahorse', 'razorfish', 'halfbeak'],
-  box: [-95, -44, 95, 51],
+  box: [-78, -42, 84, 38],
   draw(ctx) {
-    // アマモは さかなの 下で しなる 3まい。ほんとうの 葉は からだより 長いが、そのとおりに すると かげ絵で もう1ぴきの さかなに 見え、
-    // まっすぐ 立てて からだに 重ねると 十字に つながるので、からだの 3分の1 までに する
-    eelgrass(ctx, [[-81.6, 50.4], [-77, 38], [-68, 27], [-54, 18.5], [-39, 17]], 1.9, ['#8ba566', '#a3bd78', '#bdd195']);
-    eelgrass(ctx, [[-80, 50.4], [-73, 42.6], [-60, 36.4], [-42, 35], [-25, 38.6]], 1.8, ['#86a25f', '#9db872', '#b9ce90']);
-    eelgrass(ctx, [[-82.6, 50.4], [-85, 38], [-85, 25], [-80.6, 11], [-73, 1]], 1.8, ['#86a25f', '#a3bd78', '#bdd195']);
-    const put = warp([[-93, -12], [-66, -19], [-40, -17], [-12, -2], [14, 14], [42, 21], [68, 10], [82, -12], [88, -34]], 0, PF_L, 160);
+    const put = warp([[-76, -14], [-57, -22], [-38, -29], [-20, -28], [-5, -16.5], [8, 2], [22, 21.5], [40, 31], [57, 23], [66.5, 3], [72.5, -20], [81, -39]], 0, PF_L, 160);
     const F = frame(PF_TOP, PF_BOT, put);
     const edge = '#41361a';
     // 尾びれ: ほんとうに 小さい おうぎ
@@ -743,8 +731,8 @@ const seaweedPipefish = {
     shape(ctx, put(fan), lgrad(ctx, ...put.at([219, 0]), ...put.at([228, 0]), ['#5d4b26', '#40331a', '#5a4828']), edge, 0.4);
     for (let i = -2; i <= 2; i++) stroke(ctx, put([[221.4, i * 0.3], [226.2 - Math.abs(i) * 0.3, i * 0.62]]), 'rgba(226,208,158,0.4)', 0.28, false);
     // せびれ: すけた ひくい せんす。ほかの ひれは とても 小さい
-    const db = [[83, -3], [94, -3], [106, -2.6]];
-    const dt = [[84.4, -5.6], [88, -7.7], [95, -8.6], [102.6, -7.4], [109, -4]];
+    const db = [[83, -3], [95, -3], [108.6, -2.4]];
+    const dt = [[83.8, -4.4], [87.6, -7.3], [94.6, -8.6], [102.4, -7.6], [107.6, -5], [109.4, -2.6]];
     clearFin(ctx, put(db), put(dt), { tone: ['rgba(190,172,112,0.8)', 'rgba(222,212,170,0.62)', 'rgba(234,228,198,0.55)'], ink: '92,74,34', edge: 'rgba(92,74,34,0.8)', n: 17 });
     // りんかく: ふしごとに ほんの すこし でる
     const rim = (line, d) => PF_RINGS.flatMap((x, i) => { const n = PF_RINGS[i + 1] ?? 221; return [[x, edgeY(line, x) + d * 0.02], [lerp(x, n, 0.55), edgeY(line, lerp(x, n, 0.55)) + d * 0.16]]; });
@@ -753,7 +741,7 @@ const seaweedPipefish = {
     const face = [[0, 1.5], [-0.8, 0.9], [-1.1, -0.1], [-0.9, -1.1]];
     const body = put([...headTop, ...rim(PF_TOP, -1), [221.4, -1.1], [221.4, 1.1], ...rim(PF_BOT, 1).reverse(), ...headBot.slice().reverse(), ...face.slice(1)]);
     shape(ctx, body, '#a08a48', null);
-    skin(ctx, body, F, -1, PF_L, ['#5e4e24', '#705f2d', '#86743a', '#9c8848', '#b4a05c', '#cdbb7c', '#e2d5a2', '#eee5c2', '#e6dab0'], 20);
+    skin(ctx, body, F, -1, PF_L, ['#5e4e24', '#705f2d', '#86743a', '#9c8848', '#b4a05c', '#cdbb7c', '#e2d5a2', '#eee5c2', '#e6dab0'], 20, 3);
     within(ctx, body, () => {
       const rnd = seeded(19030);
       // せなかの くろっぽい まだら（ふぞろい）と、ふしごとの うすい しるし
@@ -794,7 +782,8 @@ const seaweedPipefish = {
       // えらぶた: ほおの つづきの ふくらみ。ふちは ぼかし、うしろの はしだけ やわらかい かげ。みどりの こまかい まだらの なかに 光を 1すじ
       const lid = (k) => put([[22.4, 0.8], [24.6, -0.9], [27.4, -1.5], [30, -0.8], [31.4, 1], [31, 3.2], [28.6, 4.6], [24.6, 4.4], [22.6, 2.8]].map(([x, y]) => [27 + (x - 27) * k, 1.6 + (y - 1.6) * k]));
       for (let k = 0; k < 6; k++) shape(ctx, lid(1.06 - k * 0.075), 'rgba(122,134,44,0.22)', null);
-      many(ctx, Array.from({ length: 46 }, () => { const [a, q] = [rnd() * PI * 2, Math.sqrt(rnd()) * 0.92]; return ragged(put.at, 27 + Math.cos(a) * 4 * q, 1.4 + Math.sin(a) * 2.7 * q, 0.3 + rnd() * 0.35, 0.22 + rnd() * 0.25, rnd, 7, 0.7); }), 'rgba(66,92,24,0.42)');
+      glow(ctx, put([[24, 0], [27, -0.7], [30, 0.2]]), 2, '92,112,30', 0.5, 6);
+      many(ctx, Array.from({ length: 90 }, () => { const [a, q] = [rnd() * PI * 2, Math.sqrt(rnd()) * 0.92]; return ragged(put.at, 27 + Math.cos(a) * 4 * q, 1.2 + Math.sin(a) * 2.7 * q, 0.12 + rnd() * 0.14, 0.1 + rnd() * 0.12, rnd, 6, 0.6); }), 'rgba(66,92,24,0.4)'); // つぶは こまかく（大きいと こけや しみに 見える）
       glow(ctx, put([[24.4, 1.7], [26.6, 2.4], [29.4, 2.5]]), 2.2, '226,234,140', 0.85, 7);
       glow(ctx, put([[25.4, 1.9], [27.4, 2.3]]), 0.9, '255,255,226', 0.8, 4);
       glow(ctx, put([[29.4, -1.2], [31.2, 0.4], [31.6, 1.9], [30.8, 3.6]]), 1.3, '60,46,14', 0.75, 6);
@@ -817,7 +806,7 @@ export const MARK_POINTS = {
   baskingShark: [[-76, 8], [-54.6, -4, 1], [-91, -21], [14, 2]],
   zebraShark: [[34, 8], [74, 2], [-6, -6.2, 1], [-83, 3]],
   barracuda: [[-96, 8.4, -1], [-88, 4.4, -1], [0, -4], [24, 3]],
-  seaweedPipefish: [[-13, -1.4, -1], [-86, -14], [66, 11.6], [89.4, -32.6]],
+  seaweedPipefish: [[6, -1, -1], [-69, -17], [56.4, 23.6], [80, -36.8]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 baskingShark.alt = baskingClosed;

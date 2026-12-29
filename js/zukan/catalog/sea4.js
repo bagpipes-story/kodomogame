@@ -317,7 +317,7 @@ const kingcrab = {
 // 前の ふちは 目の あいだに とげ 3つ、目の 外に 小さな とげが ならぶ。はさみあしは 長く、とげが ある（オスは 青みが つよい）。
 // いちばん うしろの あしは ひらたい オール（およぐ ため。夜に 海面を およいで うつる）。こうらは あおみどりで うしろに 白い もよう
 const swimmingcrab = {
-  group: 'crab', level: 2, similar: ['crab', 'kingcrab', 'hermitcrab'],
+  group: 'crab', level: 2, similar: ['crab', 'kingcrab', 'hermitcrab', 'boxCrab'],
   box: [-94, -46, 94, 54],
   draw(ctx) {
     const edge = '#0e1a18';
@@ -561,7 +561,7 @@ const prawn = {
 // 胴の 中に かたい「こう」（石灰の ふねの 形の ほね）が あり、その 先が 胴の うしろに 小さな とげと して 出る。
 // オスは せなかに 白い 波の 横じま。うでは みじかい 8本と、ふだんは しまって いる 長い 2本。目の ひとみは W字
 const cuttlefish = {
-  group: 'cephalopod', level: 2, similar: ['squid', 'octopus', 'nautilus'],
+  group: 'cephalopod', level: 2, similar: ['squid', 'octopus', 'nautilus', 'flamboyantCuttlefish'],
   box: [-80, -29, 82, 29],
   draw(ctx) {
     const edge = '#2c180e';
@@ -1116,7 +1116,7 @@ const seacucumber = {
 // からだじゅうに 長い どくの とげ（さされると とても いたい）。とげの 先は 赤や オレンジ。からだは あおはいいろ〜むらさき。
 // サンゴを たべる ので、ふえすぎると サンゴしょうが あれる
 const crownofthorns = {
-  group: 'echinoderm', level: 2, similar: ['starfish', 'urchin', 'octopus'],
+  group: 'echinoderm', level: 2, similar: ['starfish', 'urchin', 'octopus', 'brittleStar'],
   box: [-47, -46, 46, 46],
   draw(ctx) {
     const edge = '#1a1a30';

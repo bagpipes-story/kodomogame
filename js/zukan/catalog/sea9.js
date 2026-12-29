@@ -662,7 +662,7 @@ const kuchiguro = {
   },
 };
 const barredKnifejaw = {
-  group: 'perch', level: 2, similar: ['blackSeabream', 'moorishidol', 'seabream'],
+  group: 'perch', level: 2, similar: ['blackSeabream', 'moorishidol', 'seabream', 'longfinBatfish'],
   box: [-60, -41, 61, 37],
   draw(ctx) {
     knifejaw(ctx, false);

@@ -306,7 +306,7 @@ function cheekSpine(ctx, cheek, tip, line) {
   stroke(ctx, [[-20.4, 18], [-26, 17.6], [-28.4, 18.4]], line, 0.5);
 }
 const emperorAngelfish = {
-  group: 'perch', level: 2, similar: ['bluetang', 'moorishidol', 'clownTriggerfish'],
+  group: 'perch', level: 2, similar: ['bluetang', 'moorishidol', 'clownTriggerfish', 'butterflyfish'],
   box: [-59, -43, 70, 44],
   draw(ctx) {
     const edge = '#0e1438';

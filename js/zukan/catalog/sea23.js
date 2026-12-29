@@ -59,7 +59,7 @@ function mottle(ctx, cx, cy, rx, ry, count, rgb, alpha, seed, rot = 0, r = 1.3) 
   // 1回めは 小さく こく、2・3回めは 数を へらして 大きく うすく（ふちが ふわっと する）
   for (let pass = 0; pass < 3; pass++) {
     ctx.beginPath();
-    for (let i = 0; i < (count * 0.58) / (1 + pass); i++) {
+    for (let i = 0; i < (count * 0.44) / (1 + pass); i++) {
       const u = (rnd() + rnd() + rnd() - 1.5) * 1.25 * rx;
       const v = (rnd() + rnd() + rnd() - 1.5) * 1.25 * ry;
       const q = r * (0.25 + rnd() * rnd() * 1.1) * (1 + pass * 1.1);
@@ -67,7 +67,7 @@ function mottle(ctx, cx, cy, rx, ry, count, rgb, alpha, seed, rot = 0, r = 1.3) 
       const y = cy + u * s + v * c;
       addDot(ctx, x, y, q);
     }
-    ctx.fillStyle = `rgba(${rgb},${alpha * [0.72, 0.38, 0.19][pass]})`;
+    ctx.fillStyle = `rgba(${rgb},${alpha * [0.8, 0.42, 0.15][pass]})`;
     ctx.fill();
   }
 }
@@ -94,15 +94,18 @@ function sandBed(ctx, x0, x1, y, h, seed) {
 
 // ---------- ハナイカ ----------
 // 写真で はかった 比（どうの 長さ ＝ えりから うしろの とがりまで ＝ 1）。13・08 = 横から 歩く すがた、10 = ななめ上、03・04 = じみな とき:
-//   あたま＋うで 0.95（13）。どうの 高さ（すなまで）0.72（13）。あたまの 高さは えりの ところで 0.54 と どうに ちかく、くびれない（13・03）
-//   目の はば 0.12。目から えりまで 0.19、目は あたまの まんなかより すこし 下（13）
-//   うで: たてて いるのは 2本だけで 長さ 0.6〜0.75（13・08）。のこりは そろえて ひくく 前へ のばす。はば 0.15 と 太く ひらたい
-//   せなかの 皮の ひだは 片がわ 2つ（大）＋ 前に 小さいのが 1つ。高さ 0.13〜0.16、つけねの はばは 0.3 で、となりと なだらかに つながる（13・10）。
-//   じみな ときは 0.09 くらいに ちぢむ（03）
-//   うしろの とがりは 長さ 0.2・つけねの 太さ 0.1（13）。きいろい すじは どうの まんなかの 高さから とがりの 下へ（13）
-//   すなに つく いちばん 下の うでは ひらたい 葉の 形で 長さ 0.6・はば 0.25（13・03）
+//   あたま（えりから うでの つけねまで）0.42、あたま＋うで 0.8（13 は 0.94、10 は 0.6。どうが 主役に なる ように あいだに した）
+//   どうの 高さ（すなまで）0.72（13）。あたまの 高さは えりの ところで 0.54 と どうに ちかく、くびれない（13・03）
+//   目の はば 0.12。目から えりまで 0.19、目は あたまの まんなかより すこし 下（13）。目の 上に 小さな ひだが 2まい（13・03）
+//   うで: たてて いるのは 2本だけで 長さ 0.5（13 は 0.64。ゾウの 鼻に 見えない ように みじかめに した）。まんなかの はば 0.16 の ひらたい 葉で、
+//   うちがわの 面は 白っぽく さきだけ 赤むらさき（10・13）。のこりは そろえて ひくく 前へ のばす
+//   せなかの 皮の ひだは 1まいずつ はなれて 立つ。てまえの 列が 3まい（前が 小さく、あとの 2まいが 大きい）、むこうにも 3まい。
+//   高さ 0.09〜0.19、高さの まんなかの はば 0.08、もとは 0.25 に ひろがる。ふちは うすい 黄いろ（10・13・07）。じみな ときは 高さ 0.07〜0.15（03）
+//   うしろの とがりは 長さ 0.15・つけねの 太さ 0.1（13）。きいろい すじは どうの まんなかの 高さから とがりの 下へ（13）
+//   じみな とき（03）: すじの 下に 見える おなかは 0.17〜0.28 で うすい ふじ色。どうに こい おびが 4本 まがって おりる。うしろは とがらない
+//   すなに つく いちばん 下の うでは ひらたい 葉の 形で 長さ 0.55・はば 0.25（13・03）
 // タコに 見えない ように: うでを おうぎに ひらかない・きゅうばんを 見せない・あたまを どうの えりに ふかく うめる。
-// りゅうに 見えない ように: ひだは 1まいずつ 立てず 1本の うねに して さきを まるめ、目の 上の ひだは ひくく まるく する
+// りゅうや つのに 見えない ように: ひだは うすく さきを まるく、もとを 体に とけこませ、目の 上の ひだは ごく 小さく する
 
 // 線に そった 小さな むら（mottle を なんども よぶと ぬる 回数が ふえて おそい。1本ぶんを 3回で ぬる）。spots = [x, y, よこの はば]
 function mottleLine(ctx, spots, ry, count, rgb, alpha, seed, r = 1) {
@@ -110,13 +113,13 @@ function mottleLine(ctx, spots, ry, count, rgb, alpha, seed, r = 1) {
   for (let pass = 0; pass < 3; pass++) {
     ctx.beginPath();
     for (const [x, y, rx] of spots) {
-      for (let i = 0; i < (count * 0.62) / (1 + pass); i++) {
+      for (let i = 0; i < (count * 0.45) / (1 + pass); i++) {
         const u = (rnd() + rnd() + rnd() - 1.5) * 1.25 * rx;
         const v = (rnd() + rnd() + rnd() - 1.5) * 1.25 * ry;
         addDot(ctx, x + u, y + v, r * (0.25 + rnd() * rnd() * 1.1) * (1 + pass * 1.1));
       }
     }
-    ctx.fillStyle = `rgba(${rgb},${alpha * [0.72, 0.38, 0.19][pass]})`;
+    ctx.fillStyle = `rgba(${rgb},${alpha * [0.8, 0.42, 0.15][pass]})`;
     ctx.fill();
   }
 }
@@ -125,52 +128,101 @@ function mottleLine(ctx, spots, ry, count, rgb, alpha, seed, r = 1) {
 const BRIGHT = {
   body: ['#87503f', '#6b362c', '#4d2622', '#36191b'],
   belly: ['#6f3725', '#5a2a20', '#3f1c19'],
-  skin: '#74402f', skinRgb: '107,54,43', tip: '#8d4f38', rim: '236,160,84',
+  skin: '#74402f', skinRgb: '107,54,43', tip: '#9a5c42', rim: '242,198,142',
   dark: '34,10,12', light: '255,214,184', edge: '#2c1413', edgeRgb: '44,18,18',
   foot: ['#5f2f26', '#44201d', '#2a1316'], farFoot: ['#432120', '#2f1618'],
   hem: '204,190,206',
 };
 const CALM = {
-  body: ['#cb8c42', '#b06c30', '#8b4f29', '#663a24'],
-  belly: ['#a0683f', '#8d5b41', '#734b3c'],
+  body: ['#bd7c36', '#a5622b', '#824625', '#5f331f'],
+  belly: ['#a58d8a', '#b9a5a6', '#c6b6b8'],
   skin: '#b47234', skinRgb: '176,108,48', tip: '#cb8c3e', rim: '240,196,104',
   dark: '64,28,16', light: '255,220,150', edge: '#5a3420', edgeRgb: '84,48,28',
   foot: ['#b06f34', '#8f5527', '#633a20'], farFoot: ['#7d4c2a', '#5b3722'],
   hem: '222,196,178',
 };
 
-// うねの 線: たに → 山 → たに … の 点を、くぼんだ 坂と まるい さきで つなぐ（とがった 三角に すると つのや サメの ひれに 見える）。
-// 山 = [x, y]。坂は コサインの 山を すこし 細めた 形。h = 山の 高さの わりあい（じみな ときは ひくい）。1つの 山は 10点で、さきは 5ばんめ
-const SLOPE = [-0.74, -0.52, -0.32, -0.15, 0, 0.15, 0.32, 0.52, 0.74];
-function ridge(nodes, h) {
-  const out = [nodes[0]];
-  for (let i = 1; i < nodes.length - 1; i += 2) {
-    const a = nodes[i - 1];
-    const b = nodes[i + 1];
-    const [tx, ty] = nodes[i];
-    for (const u of SLOPE) {
-      const p = u < 0 ? a : b;
-      const x = tx + (p[0] - tx) * Math.abs(u);
-      const base = a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
-      const top = a[1] + ((b[1] - a[1]) * (tx - a[0])) / (b[0] - a[0]);
-      out.push([x, base + (ty - top) * h * (0.5 + 0.5 * Math.cos(PI * u)) ** 1.5]);
-    }
-    out.push(b);
+// せなかの 皮の ひだ 1まい: うすい 皮で、もとは すそを ひいて せなかに つづき、さきは やわらかく まるい（13・10・03・07）。
+// ひだどうしは つながない（1本の うねで つなぐと かんむりや 貝の ふちに 見える）。おなじ 三角を ならべると とげに 見えるので 形は 3とおり:
+// stand = まっすぐ 立つ、sail = 前が ながく うしろへ かたむく、low = ひくく まるい。[よこ, 高さ]、まんなかの 7ばんめが さき
+const FLAPS = {
+  stand: [[-0.5, 0], [-0.35, 0.06], [-0.23, 0.22], [-0.165, 0.46], [-0.12, 0.72], [-0.055, 0.92], [0.02, 1], [0.085, 0.92], [0.13, 0.7], [0.165, 0.45], [0.24, 0.22], [0.36, 0.06], [0.5, 0]],
+  sail: [[-0.6, 0], [-0.42, 0.09], [-0.25, 0.27], [-0.09, 0.5], [0.06, 0.74], [0.165, 0.93], [0.25, 1], [0.31, 0.92], [0.315, 0.7], [0.305, 0.46], [0.34, 0.23], [0.42, 0.07], [0.54, 0]],
+  low: [[-0.5, 0], [-0.36, 0.1], [-0.24, 0.32], [-0.15, 0.57], [-0.06, 0.81], [0.015, 0.95], [0.09, 1], [0.16, 0.93], [0.21, 0.72], [0.245, 0.48], [0.31, 0.25], [0.4, 0.07], [0.5, 0]],
+};
+// [x, y] = もとの まんなか、w = もとの はば、h = 高さ
+function skinFlap(ctx, [x, y, w, h, kind], c, far, body) {
+  const edge = FLAPS[kind].map(([u, v]) => [x + u * w, y - v * h]);
+  const pts = edge.concat([[x + w * 0.26, y + h * 0.3], [x - w * 0.04, y + h * 0.42], [x - w * 0.36, y + h * 0.28]]);
+  // うしろがわの せなかに おちる かげ（せなかから 立って いる ことが わかる）
+  // 下へ むかって きえさせる（もとで 切ると よこ一文字の だんが 見える）
+  if (!far) {
+    within(ctx, body, () => {
+      ctx.fillStyle = vgrad(ctx, y - h, y + h * 0.4, [`rgba(${c.dark},0.09)`, `rgba(${c.dark},0.09)`, `rgba(${c.dark},0.07)`, `rgba(${c.dark},0)`]);
+      for (let i = 0; i < 5; i++) {
+        const k = 1.1 - i * 0.1;
+        ctx.beginPath();
+        trace(ctx, pts.map(([a, b]) => [x + w * 0.14 + (a - x) * k, y + (b - y) * (0.98 - i * 0.04)]), true);
+        ctx.fill();
+      }
+    });
   }
-  return out;
+  shape(ctx, pts, vgrad(ctx, y - h, y + h * 0.42, far ? [c.skin, c.skin, c.skin] : [c.tip, c.skin, `rgba(${c.skinRgb},0.85)`, `rgba(${c.skinRgb},0.35)`, `rgba(${c.skinRgb},0)`]));
+  within(ctx, pts, () => {
+    // うしろの ふちに そって くらく（うすい 皮の おれ）。もとへ むかって きえる
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    trace(ctx, edge.slice(6), false);
+    ctx.strokeStyle = vgrad(ctx, y - h, y, [`rgba(${c.dark},0.06)`, `rgba(${c.dark},0.12)`, `rgba(${c.dark},0)`]);
+    for (const k of [0.4, 0.32, 0.24, 0.16]) {
+      ctx.lineWidth = w * k;
+      ctx.stroke();
+    }
+    if (far) {
+      ctx.fillStyle = `rgba(${c.dark},0.2)`;
+      ctx.fillRect(x - w, y - h - 2, w * 2, h * 1.5);
+    }
+    specks(ctx, [x - w / 2, y - h, x + w / 2, y + 2], 36, 0.34, `rgba(${c.light},0.36)`, 300 + Math.round(x));
+    specks(ctx, [x - w / 2, y - h, x + w / 2, y + 2], 28, 0.36, `rgba(${c.dark},0.36)`, 400 + Math.round(x));
+  });
+  // ふち: 外は ほそい こい線、その すぐ 内に うすい 黄いろの ほそい へり。どちらも もとへ むかって きえる
+  const fade = (rgb, al) => vgrad(ctx, y - h, y, [`rgba(${rgb},${al})`, `rgba(${rgb},${al * 0.75})`, `rgba(${rgb},${al * 0.45})`, `rgba(${rgb},0)`]);
+  stroke(ctx, edge, fade(c.edgeRgb, 0.8), 0.5);
+  const inner = edge.map(([a, b], i) => [a + (i < 6 ? 0.5 : i > 6 ? -0.5 : 0), b + 0.55]);
+  stroke(ctx, inner, fade(c.rim, far ? 0.5 : 0.7), 1);
+  stroke(ctx, inner.slice(3, 10), fade(c.rim, far ? 0.3 : 0.45), 0.7);
 }
 
-// どうの ふちの すじの 芯（えりの 下から うしろの とがりの 下へ 上がる）
-const RIDGE = [[2, 5], [15, 3.6], [33, -0.6], [53, -7.4], [74, -16.4], [94, -26]];
-
-// どう。1つの ふっくらした たまごがた: 下がわ → 上がわ（むこうの ひだも りんかくに ふくめる）→ てまえの うね → もよう
-function flamMantle(ctx, c, h, bright) {
-  // 下がわ: すなに ふれる ふちは あさい こぶが 6つ
-  const belly = [
+// どうの かたち 2つ。あざやかな とき（13）は 高い ところに きいろい すじが あり、下の おなかは 赤茶で ふかい。
+// じみな とき（03）は すじが 下がり、その 下に 見える おなかは どうの 長さの 0.2 だけで うすい ふじ色。うしろは まるく おわる。
+// line = すじの 芯（えりの 下から うしろへ 上がる）、tail = うしろの はし、flaps = てまえの ひだ 3まい、far = むこうの ひだ
+const MANTLE_BRIGHT = {
+  belly: [
     [8, -8], [44, -10], [84, -22], [97, -28], [97, -18], [94.6, -6], [90, 6], [84.4, 16], [78, 23.4], [71, 27.4], [65, 31], [57, 32.4], [50, 35.2], [42, 34.4], [34, 35.8],
     [26, 34.8], [18, 35.8], [10, 34.6], [2, 33.6], [-2, 26], [1, 16], [4, 5],
-  ];
-  shape(ctx, belly, vgrad(ctx, -14, 36, c.belly), c.edge, 0.55);
+  ],
+  line: [[2, 5], [15, 3.6], [33, -0.6], [53, -7.4], [74, -16.4], [94, -26]],
+  tail: [[88, -34], [96, -34.5], [102.5, -38.2], [106.4, -38.4], [106.6, -35], [103, -28.4], [97, -21]],
+  flaps: [[16, -32, 15, 9, 'low'], [41, -33, 26, 18, 'stand'], [74, -30, 30, 20, 'sail']],
+  far: [[4, -37, 12, 6, 'low'], [27, -40.5, 21, 13.5, 'low'], [60, -39, 26, 18, 'sail']],
+};
+const MANTLE_CALM = {
+  belly: [
+    [8, -4], [44, -4], [84, -14], [94, -24], [99, -19], [97.6, -8], [92, 3], [83, 13], [72, 20.6], [59, 26], [46, 29.4], [33, 31.2], [21, 32], [10, 31.6],
+    [2, 29.6], [-2, 22], [1, 14], [4, 5],
+  ],
+  line: [[2, 12.6], [16, 13], [34, 10.4], [54, 4.4], [74, -5.4], [93, -20]],
+  tail: [[87, -34], [94, -31.4], [98.6, -27.4], [99, -22.6], [96, -18.6]],
+  flaps: [[17, -31, 14, 7, 'low'], [41, -31, 24, 13, 'sail'], [73, -29, 28, 15, 'low']],
+  far: [[4, -38, 11, 5, 'low'], [28, -41, 19, 10, 'low'], [60, -40, 24, 13, 'sail']],
+};
+const BACK_TOP = [[-7, -36], [3, -40.6], [17, -43.6], [33, -44.6], [50, -44.2], [66, -41.8], [79, -37.6]];
+
+// どう。1つの ふっくらした たまごがた: 下がわ → むこうの ひだ → 上がわ → もよう → てまえの ひだ
+function flamMantle(ctx, c, bright) {
+  const m = bright ? MANTLE_BRIGHT : MANTLE_CALM;
+  const belly = m.belly;
+  shape(ctx, belly, bright ? vgrad(ctx, -14, 36, c.belly) : lgrad(ctx, 34, 0, 42, 32, c.belly), bright ? c.edge : 'rgba(122,98,100,0.75)', 0.55);
   within(ctx, belly, () => {
     if (bright) {
       // だいだいの まるい むら（13・08 では おなかの こぶの 上に ある）
@@ -181,85 +233,96 @@ function flamMantle(ctx, c, h, bright) {
         ctx.fillRect(x - 8, y - 8, 16, 16);
         mottle(ctx, x, y, rx, ry, n, i % 2 ? '248,206,150' : '244,170,84', 0.55, 5 + i, 0, 0.9);
       });
+      specks(ctx, [0, -10, 98, 36], 170, 0.42, `rgba(${c.light},0.26)`, 21);
+      // まるみ: ひれの かげに なる 上と、すなに つく 下を くらく
+      ctx.fillStyle = vgrad(ctx, 12, 37, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.1)`, `rgba(${c.dark},0.45)`]);
+      ctx.fillRect(-6, 12, 110, 26);
+      ctx.fillStyle = lgrad(ctx, -4, 0, 12, 0, [`rgba(${c.dark},0.45)`, `rgba(${c.dark},0)`]);
+      ctx.fillRect(-6, -10, 20, 48);
     } else {
-      mottle(ctx, 66, 16, 18, 9, 170, '226,200,184', 0.4, 5);
-      mottle(ctx, 28, 24, 18, 7, 170, '226,200,184', 0.36, 7);
-      mottle(ctx, 46, 22, 26, 8, 120, '70,34,26', 0.3, 9);
+      // うすい ふじ色で すける。茶いろの つぶは すじの 近くと えりの 近くだけ（03）
+      mottleLine(ctx, resample(m.line, 9).map(([x, y]) => [x + 2, y + 9, 7]), 3.4, 20, '120,72,58', 0.4, 9, 0.9);
+      ctx.fillStyle = lgrad(ctx, 4, 0, 40, 8, ['rgba(130,78,50,0.85)', 'rgba(132,84,60,0.5)', 'rgba(140,100,86,0)']);
+      ctx.fillRect(-4, 0, 50, 36);
+      mottle(ctx, 14, 22, 14, 7, 130, '110,60,40', 0.42, 7, 0, 0.9);
+      mottle(ctx, 52, 20, 26, 6, 150, '246,238,238', 0.42, 5, -0.25, 0.9);
+      specks(ctx, [0, 0, 98, 33], 120, 0.4, 'rgba(110,74,70,0.34)', 21);
+      // ひれの かげと、下の ふちの すけた あかるさ
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      trace(ctx, m.line.map(([x, y]) => [x + 1, y + 4]).concat([[106, -30]]), false);
+      ctx.strokeStyle = 'rgba(86,54,52,0.07)';
+      for (const w of [16, 13, 10, 7.5, 5]) {
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      trace(ctx, belly.slice(3, 17), false);
+      ctx.strokeStyle = lgrad(ctx, 4, 0, 40, 0, ['rgba(244,236,238,0)', 'rgba(244,236,238,0.05)', 'rgba(244,236,238,0.14)']);
+      for (const w of [7, 5.4, 3.8, 2.2]) {
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
     }
-    specks(ctx, [0, -10, 98, 36], 170, 0.42, `rgba(${c.light},0.26)`, 21);
-    // まるみ: ひれの かげに なる 上と、すなに つく 下を くらく
-    ctx.fillStyle = vgrad(ctx, 12, 37, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.1)`, `rgba(${c.dark},0.45)`]);
-    ctx.fillRect(-6, 12, 110, 26);
-    ctx.fillStyle = lgrad(ctx, -4, 0, 12, 0, [`rgba(${c.dark},0.45)`, `rgba(${c.dark},0)`]);
-    ctx.fillRect(-6, -10, 20, 48);
   });
 
-  // 上がわ。むこうがわの ひだは りんかくの つづき（べつの 形を のせると とげを さした ように 見える）
-  const farTop = ridge([[-7, -36], [2, -41], [10, -39], [24, -54], [41, -42.5], [59, -56.5], [78, -38.5]], h);
-  const tail = [[88, -33], [96, -34.5], [102.5, -38.2], [106.4, -38.4], [106.6, -35], [103, -28.4], [97, -21]];
-  const back = farTop.concat(tail, [[88, -20], [73, -12], [53, -3.4], [33, 3], [15, 7], [2, 8.6], [3.4, 2], [3.6, -8], [1.6, -22], [-2, -30.5]]);
+  // むこうの ひだは せなかの 線の うしろから 立つ
+  for (const f of m.far) skinFlap(ctx, f, c, true);
+  const back = BACK_TOP.concat(m.tail, m.line.slice(1, 5).reverse().map(([x, y]) => [x + 0.4, y + 3.6]), [[2, m.line[0][1] + 3.6], [3.4, 2], [3.6, -8], [1.6, -22], [-2, -30.5]]);
   shape(ctx, back, rgrad(ctx, 34, -30, 80, c.body), c.edge, 0.55);
-  // てまえの うね: 上の ふちだけ はっきり、下は すきとおって 体に とけこむ
-  const near = ridge([[4, -23], [12, -31.5], [20, -27.5], [35.5, -42.5], [54, -31], [73, -45.5], [89, -33]], h);
-  const nearPts = near.concat(tail.slice(1), [[82, -16], [58, -10], [34, -9], [14, -10], [5, -16]]);
   within(ctx, back, () => {
-    // むこうの ひだと せなかは すこし くらい（てまえの うねが 前に 出る）
-    ctx.fillStyle = vgrad(ctx, -58, -26, [`rgba(${c.dark},0.12)`, `rgba(${c.dark},0.26)`, `rgba(${c.dark},0.32)`]);
-    ctx.fillRect(-8, -60, 120, 40);
-  });
-  shape(ctx, nearPts, vgrad(ctx, -46, -9, [c.tip, c.skin, c.skin, `rgba(${c.skinRgb},0.55)`, `rgba(${c.skinRgb},0)`]));
-
-  const skin = () => {
     if (bright) {
+      // せなかの まんなか（ひだの むこう）は すこし くらい
+      ctx.fillStyle = vgrad(ctx, -46, -24, [`rgba(${c.dark},0.3)`, `rgba(${c.dark},0.2)`, `rgba(${c.dark},0)`]);
+      ctx.fillRect(-8, -60, 120, 40);
       mottle(ctx, 27, -8, 13, 10, 150, '26,6,12', 0.6, 41);
       mottle(ctx, 76, -16, 12, 8, 170, '26,6,12', 0.6, 43, -0.3);
-      mottle(ctx, 50, -34, 26, 5, 130, '26,6,12', 0.4, 45);
-      mottle(ctx, 13, -17, 8, 9, 190, '240,226,222', 0.42, 31, 0.3, 0.8);
-      mottle(ctx, 40, -28, 16, 7, 150, '232,196,176', 0.3, 35, -0.05, 0.8);
-      mottle(ctx, 80, -28, 10, 5, 110, '232,196,176', 0.3, 37, 0.1, 0.8);
+      mottle(ctx, 56, -36, 26, 5, 130, '26,6,12', 0.4, 45);
+      mottle(ctx, 14, -17, 9, 10, 210, '240,226,222', 0.42, 31, 0.3, 0.8);
+      mottle(ctx, 57, -31, 12, 3.4, 120, '232,196,176', 0.34, 35, -0.05, 0.8);
+      mottle(ctx, 86, -27, 7, 4, 80, '232,196,176', 0.28, 37, 0.1, 0.8);
     } else {
-      // じみな とき: こい 波の 形の おびが せなかから わきへ（03）。こまかい つぶを 線に そって ならべる（1まいの 形で ぬると しま紙に なる）
+      // じみな とき: こい おびが 4本、せなかから わきへ まがって おりる。あいだは おうど色（03）。
+      // ふちは 太さの ちがう 線を うすく かさねて ぼかし、つぶで あらす（1まいの 形で ぬると しま紙に なる）
       const waves = [
-        [[15, -40], [17, -29], [10, -18], [12, -6], [17, 5]],
-        [[41, -42], [43, -30], [34, -19], [33, -8], [38, 4]],
-        [[66, -42], [68, -31], [60, -20], [57, -10], [60, 0]],
-        [[88, -33], [86, -24], [78, -16], [76, -8]],
+        [[15, -47], [14, -36], [8, -26], [8, -14], [13, -2], [22, 12]],
+        [[33, -48], [35, -36], [28, -26], [26, -14], [31, -3], [40, 8]],
+        [[55, -48], [59, -37], [53, -27], [50, -16], [53, -6], [61, 2]],
+        [[78, -42], [83, -33], [77, -24], [73, -15], [77, -6]],
       ];
+      ctx.lineCap = 'butt';
       waves.forEach((w, k) => {
-        mottleLine(ctx, resample(w, 9).map(([x, y]) => [x, y, 6.6 - k * 0.6]), 4.5, 28, '58,24,16', 0.78, 131 + k, 1.1);
-        mottleLine(ctx, resample(w, 7).map(([x, y]) => [x + 13, y + 1, 4.5]), 4, 20, '244,206,140', 0.36, 231 + k, 0.9);
+        const gap = w.map(([x, y]) => [x + 11, y + 0.5]);
+        for (const [pts, col, ws] of [[gap, 'rgba(226,166,72,0.095)', [11, 8.4, 5.8, 3.2]], [w, 'rgba(66,22,14,0.165)', [12.5, 10.4, 8.2, 6]]]) {
+          ctx.beginPath();
+          trace(ctx, pts, false);
+          ctx.strokeStyle = col;
+          for (const lw of ws) {
+            ctx.lineWidth = lw * (1 - k * 0.05);
+            ctx.stroke();
+          }
+        }
+        mottleLine(ctx, resample(w, 10).map(([x, y]) => [x, y, 6.4 - k * 0.4]), 4, 24, '52,18,12', 0.6, 131 + k, 1);
+        mottleLine(ctx, resample(gap, 9).map(([x, y]) => [x, y, 4]), 4, 18, '240,192,104', 0.4, 231 + k, 0.85);
       });
     }
-    specks(ctx, [-6, -58, 107, 12], 270, 0.34, `rgba(${c.light},0.32)`, 51);
-    specks(ctx, [-6, -58, 107, 12], 210, 0.38, `rgba(${c.dark},0.32)`, 53);
-  };
-  within(ctx, back, () => {
-    skin();
+    specks(ctx, [-6, -46, 107, 15], 200, 0.34, `rgba(${c.light},0.32)`, 51);
+    specks(ctx, [-6, -46, 107, 15], 150, 0.38, `rgba(${c.dark},0.32)`, 53);
     // まるみ: わきばらの 上が うすく 光り、下と えりの きわは くらい
-    ctx.fillStyle = rgrad(ctx, 44, -23, 30, [`rgba(255,232,214,${bright ? 0.2 : 0.18})`, 'rgba(255,232,214,0)']);
+    ctx.fillStyle = rgrad(ctx, 44, -23, 30, [`rgba(255,232,214,${bright ? 0.2 : 0.14})`, 'rgba(255,232,214,0)']);
     ctx.fillRect(12, -52, 64, 58);
-    ctx.fillStyle = lgrad(ctx, 42, -16, 48, 8, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.34)`]);
-    ctx.fillRect(-8, -30, 116, 44);
-    ctx.fillStyle = lgrad(ctx, 0, 0, 13, 0, [`rgba(${c.dark},0.42)`, `rgba(${c.dark},0)`]);
-    ctx.fillRect(-8, -46, 22, 60);
+    if (bright) {
+      ctx.fillStyle = lgrad(ctx, 42, -16, 48, 8, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.34)`]);
+      ctx.fillRect(-8, -30, 116, 44);
+    }
+    ctx.fillStyle = lgrad(ctx, 0, 0, 12, 0, [`rgba(${c.dark},0.34)`, `rgba(${c.dark},0)`]);
+    ctx.fillRect(-8, -46, 22, 64);
     // うしろの とがりは 赤むらさき（13）
     if (bright) {
       ctx.fillStyle = lgrad(ctx, 90, -28, 106, -38, ['rgba(150,28,62,0)', 'rgba(150,28,62,0.75)', 'rgba(120,16,52,0.95)']);
       ctx.fillRect(86, -44, 24, 28);
     }
   });
-  // てまえの うねの 山が せなかの 線より 上へ 出る ところにも 同じ つぶ
-  within(ctx, nearPts, () => specks(ctx, [4, -48, 94, -28], 90, 0.36, `rgba(${c.dark},0.3)`, 57));
-  // うねの ふち: りんかくは ほそく。あかるい 色は 山の さきの まわりだけ（ぜんぶに 引くと かたい へりに 見える）
-  stroke(ctx, near, `rgba(${c.edgeRgb},0.75)`, 0.55);
-  for (const [line, al] of [[farTop, 0.62], [near, 0.9]]) {
-    for (let i = 5; i < line.length; i += 10) {
-      const top = line.slice(i - 1, i + 2).map(([x, y]) => [x, y + 0.75]);
-      const wide = line.slice(i - 2, i + 3).map(([x, y]) => [x, y + 0.8]);
-      stroke(ctx, wide, `rgba(${c.rim},${al * 0.28})`, 1);
-      stroke(ctx, top, `rgba(${c.rim},${al * 0.5})`, 0.8);
-    }
-  }
 
   if (bright) {
     // 横はらの 白っぽい しみ。きいろい すじの 上に すわる ひろい しずくで、上は 白く 下は ふじ色（13・10・08 に いつも ある）。
@@ -270,17 +333,18 @@ function flamMantle(ctx, c, h, bright) {
     mottle(ctx, 49, -11.5, 10, 4, 150, '236,204,208', 0.5, 56, -0.5, 0.8);
     mottle(ctx, 46, -7.6, 9, 2, 80, '120,60,72', 0.35, 58, -0.4, 0.7);
   }
+  for (const f of m.flaps) skinFlap(ctx, f, c, false, back);
 
-  // ひれ: すじの すぐ 下に ついた うすい ひだ。はばは どこも 0.08 で、うしろの とがりの 下で きえる
-  const line = resample(RIDGE, 40);
+  // ひれ: すじの すぐ 下に ついた うすい ひだ。はばは どこも 0.08 で、うしろの はしの 下で きえる
+  const line = resample(m.line, 40);
   const hem = line.map(([x, y], i) => {
     const t = i / 39;
     const w = 8.4 * Math.min(1, t * 9 + 0.15) * Math.min(1, (1 - t) * 4) + Math.sin(i * 1.15) * 0.5 * Math.min(1, (1 - t) * 5);
     return [x + w * 0.24, y + 1 + w * 0.97];
   });
   const hemPts = line.map(([x, y]) => [x, y + 1]).concat(hem.slice().reverse());
-  cloud(ctx, hemPts.map(([x, y]) => [x + 0.5, y + 2.4]), c.dark, 0.2, 5, 0.12);
-  shape(ctx, hemPts, `rgba(${c.hem},${bright ? 0.2 : 0.26})`);
+  if (bright) cloud(ctx, hemPts.map(([x, y]) => [x + 0.5, y + 2.4]), c.dark, 0.2, 5, 0.12);
+  shape(ctx, hemPts, `rgba(${c.hem},${bright ? 0.2 : 0.24})`);
   within(ctx, hemPts, () => {
     ctx.beginPath();
     for (let i = 2; i < 38; i++) {
@@ -291,7 +355,7 @@ function flamMantle(ctx, c, h, bright) {
     ctx.lineWidth = 0.9;
     ctx.stroke();
   });
-  stroke(ctx, hem.slice(1, 37), `rgba(${c.hem},0.4)`, 0.45);
+  stroke(ctx, hem.slice(1, 37), `rgba(${c.hem},${bright ? 0.4 : 0.6})`, 0.45);
 
   // きいろい すじ（ふちを ぎざぎざに。まっすぐ そろうと リボンに 見える）
   const rnd = seeded(61);
@@ -308,7 +372,7 @@ function flamMantle(ctx, c, h, bright) {
     shape(ctx, band, lgrad(ctx, 0, 8, 96, -22, ['#c98a1e', '#f0c42c', '#fbdc48', '#efbf2e', '#d9922c']));
     within(ctx, band, () => specks(ctx, [0, -26, 98, 14], 80, 0.55, 'rgba(120,58,20,0.45)', 63));
   }
-  mottleLine(ctx, line.filter((_, i) => i % 2 === 0 && i < 37).map(([x, y]) => [x, y - 1, 4]), bright ? 3 : 2.6, bright ? 9 : 24, bright ? '250,206,60' : '236,182,54', bright ? 0.65 : 0.75, 301, bright ? 0.8 : 0.95);
+  mottleLine(ctx, line.filter((_, i) => i % 2 === 0 && i > (bright ? -1 : 5) && i < 38).map(([x, y]) => [x, y - 1, 4]), bright ? 3 : 2.7, bright ? 9 : 26, bright ? '250,206,60' : '232,176,44', bright ? 0.65 : 0.85, 301, bright ? 0.8 : 1);
 }
 
 // 目: ぎんいろの 目玉に、上の ふちが ゆるく なみうつ くろい ひとみ（イカの とくちょう。03・04）。
@@ -330,14 +394,10 @@ function flamEye(ctx, x, y, c) {
   stroke(ctx, [[x - 5.6, y + 1.6], [x - 3, y + 4.6], [x, y + 5.4], [x + 3, y + 4.6], [x + 5.6, y + 1.6]], c.skin, 1.1);
 }
 
-// 目の 上の 皮の ひだ。ひくく まるい 山で、下は あたまの 皮に とけこむ（とがらせると つのに 見える）
-function browFlap(ctx, x, y, w, hh, c) {
-  const line = ridge([[x - w / 2, y], [x, y - hh], [x + w / 2, y + 0.6]], 1);
-  const pts = line.concat([[x + w * 0.3, y + 3.4], [x, y + 4.4], [x - w * 0.3, y + 3]]);
-  shape(ctx, pts, vgrad(ctx, y - hh, y + 4, [c.tip, c.skin, `rgba(${c.skinRgb},0)`]));
-  // うしろに うすい かげを おとすだけで ふち線は 引かない（線で かこむと まゆげや つのに 見える）
-  stroke(ctx, line.slice(2, 9).map(([a, b]) => [a + 0.5, b - 0.3]), `rgba(${c.dark},0.3)`, 0.7);
-  stroke(ctx, line.slice(3, 8).map(([a, b]) => [a, b + 0.8]), `rgba(${c.rim},0.3)`, 1);
+// 目の 上の 皮の ひだ: 小さいのが 2まい、大きさを かえて はなれて 立つ（13・03）。1まいの よこ長に すると まゆげに 見える
+function browFlap(ctx, x, y, k, c) {
+  skinFlap(ctx, [x - 5.4, y + 1.6, 9 * k, 5.4 * k, 'stand'], c, false, FLAM_HEAD);
+  skinFlap(ctx, [x + 5, y + 0.8, 10.5 * k, 6.8 * k, 'low'], c, false, FLAM_HEAD);
 }
 
 // うで 1本。spine = つけね→さき。はばの ひろい ひらたい へら。
@@ -358,23 +418,23 @@ function blade(ctx, spine, widths, stops, c, { pale = 0, open = 9, seed = 111 } 
     trace(ctx, lowSide.slice(7), false);
     // 線の はじまりは すきとおらせる（いきなり はじまると つけねに 四角い はしが 見える）
     const fade = (rgb, al) => lgrad(ctx, a[0], a[1], b[0], b[1], [`rgba(${rgb},0)`, `rgba(${rgb},0)`, `rgba(${rgb},${al})`, `rgba(${rgb},${al})`, `rgba(${rgb},${al})`]);
-    ctx.strokeStyle = fade(c.dark, 0.1);
-    for (const w of [8, 6.4, 4.8, 3.2, 1.8]) {
+    ctx.strokeStyle = fade(c.dark, 0.125);
+    for (const w of [8, 6, 4, 2]) {
       ctx.lineWidth = w;
       ctx.stroke();
     }
     ctx.beginPath();
     trace(ctx, s.c.slice(3, 30).map(([x, y], i) => [x + (side[i + 3][0] - x) * 0.45, y + (side[i + 3][1] - y) * 0.45]), false);
-    ctx.strokeStyle = fade('255,222,206', 0.04);
+    ctx.strokeStyle = fade('255,222,206', 0.05);
     ctx.lineCap = 'butt';
-    for (const w of [7, 5.6, 4.2, 2.8, 1.4]) {
+    for (const w of [6.6, 4.8, 3, 1.4]) {
       ctx.lineWidth = w;
       ctx.stroke();
     }
     // 皮の むら（1色の ままだと ゴムや つのに 見える）
-    for (const k of [0, 1]) mottleLine(ctx, s.c.filter((_, i) => i > 6 && i < 30 && i % 6 === 1 + k * 3).map(([x, y]) => [x, y, 4.6]), 4.2, 17, k ? c.dark : c.light, c === CALM ? 0.36 : 0.24, seed + 20 + k);
-    specks(ctx, box, 90, 0.35, `rgba(${c.light},0.36)`, seed);
-    specks(ctx, box, 80, 0.4, `rgba(${c.dark},0.34)`, seed + 2);
+    for (const k of [0, 1]) mottleLine(ctx, s.c.filter((_, i) => i > 6 && i < 30 && i % 6 === 1 + k * 3).map(([x, y]) => [x, y, 4.6]), 4.2, 13, k ? c.dark : c.light, c === CALM ? 0.36 : 0.24, seed + 20 + k);
+    specks(ctx, box, 64, 0.37, `rgba(${c.light},0.36)`, seed);
+    specks(ctx, box, 56, 0.42, `rgba(${c.dark},0.34)`, seed + 2);
     if (pale) {
       const rim = pale > 0 ? s.up : s.down;
       const strip = rim.slice(20, 31);
@@ -390,23 +450,72 @@ function blade(ctx, spine, widths, stops, c, { pale = 0, open = 9, seed = 111 } 
   return s;
 }
 
+// たてた うで: ひらたい 葉を ななめに ひねった すがた。外がわの 面は 赤むらさき、うちがわの 面は 白っぽく、あいだに おれめが 1本 とおる（13・10）
+function leafArm(ctx, spine, widths, root, c, side, seed) {
+  const s = snake(spine, widths, 32);
+  const a = s.c[0];
+  const b = s.c[24];
+  shape(ctx, s.outline, lgrad(ctx, a[0], a[1], b[0], b[1], [root, `rgba(${c.skinRgb},0.55)`, '#7c3434', '#a02a4e', '#b8245c', '#b01f58', '#94174a']));
+  const rim = side > 0 ? s.up : s.down;
+  const out = side > 0 ? s.down : s.up;
+  // おれめ: つけねでは ふちに かさなり、まんなかから さきへ 中へ 入る
+  const fold = s.c.map(([x, y], i) => {
+    const k = 0.98 * Math.min(1, Math.max(0, (i - 8) / 13)) ** 0.8 * (i > 28 ? (31 - i) / 3 : 1);
+    return [rim[i][0] + (x - rim[i][0]) * k, rim[i][1] + (y - rim[i][1]) * k];
+  });
+  within(ctx, s.outline, () => {
+    // 外がわの 面: ひらたいので 光は まんなかで なく 外の ふちの 近くに ほそく
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    trace(ctx, s.c.slice(8, 28).map(([x, y], i) => [x + (out[i + 8][0] - x) * 0.62, y + (out[i + 8][1] - y) * 0.62]), false);
+    ctx.strokeStyle = lgrad(ctx, ...s.c[8], ...s.c[26], ['rgba(255,196,206,0)', 'rgba(255,196,206,0.07)', 'rgba(255,196,206,0.08)', 'rgba(255,196,206,0)']);
+    for (const w of [4.2, 3.2, 2.2, 1.2]) {
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+    mottleLine(ctx, s.c.filter((_, i) => i > 10 && i < 27 && i % 4 === 0).map(([x, y]) => [x, y, 4.6]), 4.6, 22, c.dark, 0.3, seed);
+    const inner = fold.slice(8).concat(rim.slice(8).reverse());
+    shape(ctx, inner, lgrad(ctx, ...s.c[8], b[0], b[1], ['#a8675a', '#dcb8aa', '#efd9ce', '#efd6d0', '#e4b8bd']));
+    within(ctx, inner, () => {
+      // おれめの きわは かげ、面には よこに ほそい しわ（きゅうばんの つぶは 見せない）
+      ctx.beginPath();
+      trace(ctx, fold.slice(8), false);
+      ctx.strokeStyle = 'rgba(110,40,56,0.12)';
+      for (const w of [4.4, 3.2, 2, 1]) {
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      for (let i = 13; i < 29; i++) {
+        ctx.moveTo(...fold[i]);
+        ctx.lineTo(...rim[i]);
+      }
+      ctx.strokeStyle = 'rgba(150,84,88,0.2)';
+      ctx.lineWidth = 0.4;
+      ctx.stroke();
+    });
+    specks(ctx, [Math.min(a[0], b[0]) - 12, Math.min(a[1], b[1]) - 12, Math.max(a[0], b[0]) + 8, Math.max(a[1], b[1])], 70, 0.36, `rgba(${c.dark},0.3)`, seed + 2);
+  });
+  stroke(ctx, s.up.slice(8).concat([s.outline[33]], s.down.slice(8).reverse()), `rgba(${c.edgeRgb},0.75)`, 0.5);
+}
+
 // うでの つけねの 下ぬり。あたまより 先に ぬり、すきとおらせた つけねの うしろに 白い すきまを 出さない
 const armRoot = (ctx, spine, widths, c) => shape(ctx, snake(spine, widths, 32).outline, c.skin);
 
 // すなに つく ひらたい うで（いちばん 下の 1対）。あたまの 下から 出て 前の すなへ のびる うすい 葉。
 // あたまと えりより 先に 描いて 上の ふちを かくす（ぜんぶ 見せると くつや 貝に 見える）
-const FOOT = [[4, 2], [-20, 0], [-36, 6], [-49, 14], [-60, 23], [-69, 30.5], [-71, 34], [-63, 36.8], [-51, 36.2], [-37, 37.6], [-23, 36.6], [-10, 37.4], [-1, 34], [4, 24]];
+const FOOT = [[4, 2], [-17, 0], [-30, 6], [-41, 14], [-51, 23], [-59, 30.5], [-61, 34], [-54, 36.8], [-43, 36.2], [-31, 37.6], [-19, 36.6], [-8, 37.4], [-1, 34], [4, 24]];
 function footArm(ctx, c, bright, far) {
-  const pts = far ? FOOT.map(([x, y]) => [x * 0.9 - 24, y * 0.96 + 0.6]) : FOOT;
+  const pts = far ? FOOT.map(([x, y]) => [x * 0.9 - 19, y * 0.96 + 0.6]) : FOOT;
   shape(ctx, pts, vgrad(ctx, 4, 37, far ? c.farFoot : c.foot));
   within(ctx, pts, () => {
     // 下の ふちは くろっぽく ふとい ふちどり（はばの 1/4）。ふぞろいな まだらで（03・13）
     const low = far ? pts.slice(4, 13) : pts.slice(4, 14);
     mottleLine(ctx, resample(low, far ? 9 : 13).map(([x, y]) => [x, y - 1.5, 4.6]), 3.4, 30, bright ? '24,8,14' : '44,20,12', bright ? 0.72 : 0.8, 171, 1.2);
     // うすい すじが つけねから ふちへ ひらく（うでの 皮の しわ）
-    const o = far ? [-34, 2] : [-10, 2];
-    [[-60, 35, 1.8, 5], [-47, 36, 2.6, 4], [-36, 34, 1.4, 7], [-23, 38, 2.8, 4.4], [-8, 33, 1.8, 7.5]].forEach(([x, y, w, len], i) => {
-      const ex = far ? x * 0.9 - 24 : x;
+    const o = far ? [-27, 2] : [-8, 2];
+    [[-51, 35, 1.8, 5], [-40, 36, 2.6, 4], [-30, 34, 1.4, 7], [-19, 38, 2.8, 4.4], [-7, 33, 1.8, 7.5]].forEach(([x, y, w, len], i) => {
+      const ex = far ? x * 0.9 - 19 : x;
       const k = 0.86;
       mottle(ctx, o[0] + (ex - o[0]) * k, o[1] + (y - o[1]) * k, w, len, far ? 26 : 56, bright ? '250,220,204' : '244,184,96', (bright ? 0.62 : 0.5) * (far ? 0.6 : 1), 71 + i, Math.atan2(o[0] - ex, y - o[1]), 0.9);
     });
@@ -420,7 +529,7 @@ function footArm(ctx, c, bright, far) {
 
 // あたま。どうの えりに ふかく うまった ひろい かたまり（上の 線は どうの せなかと 同じ 高さで つづく）
 const FLAM_HEAD = [
-  [6, -30], [-6, -35.6], [-18, -35.4], [-30, -31.5], [-41, -25], [-50, -16], [-56, -5], [-56, 6], [-48, 14], [-36, 18], [-22, 20], [-8, 19.6], [6, 16], [9, -8],
+  [6, -31], [-5, -36], [-15, -35.4], [-25, -31], [-34, -24], [-41.5, -15], [-45.5, -5], [-45.5, 6], [-39, 14], [-30, 18], [-19, 20], [-7, 19.6], [6, 16], [9, -8],
 ];
 function flamHead(ctx, c, bright) {
   shape(ctx, FLAM_HEAD, rgrad(ctx, -20, -18, 48, c.body));
@@ -429,26 +538,26 @@ function flamHead(ctx, c, bright) {
   stroke(ctx, FLAM_HEAD.slice(8, 12), `rgba(${c.edgeRgb},0.55)`, 0.5);
   within(ctx, FLAM_HEAD, () => {
     if (bright) {
-      mottle(ctx, -38, 4, 9, 6, 120, '244,186,52', 0.6, 93, 0.1);
-      mottle(ctx, -17, 7, 2.2, 6, 80, '244,150,56', 0.8, 95, 0.1);
-      mottle(ctx, -14, -28, 10, 4, 120, '236,208,200', 0.36, 97, 0, 0.8);
-      mottle(ctx, -30, -17, 8, 5, 90, '232,176,160', 0.34, 99, 0.5, 0.8);
-      mottle(ctx, -4, -6, 4, 12, 90, '26,6,12', 0.42, 96);
-      mottle(ctx, -44, -10, 7, 7, 80, '26,6,12', 0.35, 98);
+      mottle(ctx, -31.2, 4, 7.7, 6, 120, '244,186,52', 0.6, 93, 0.1);
+      mottle(ctx, -13.9, 7, 1.9, 6, 80, '244,150,56', 0.8, 95, 0.1);
+      mottle(ctx, -11.5, -28, 8.6, 4, 120, '236,208,200', 0.36, 97, 0, 0.8);
+      mottle(ctx, -24.6, -17, 6.9, 5, 90, '232,176,160', 0.34, 99, 0.5, 0.8);
+      mottle(ctx, -3.3, -6, 3.4, 12, 90, '26,6,12', 0.42, 96);
+      mottle(ctx, -36.1, -10, 6, 7, 80, '26,6,12', 0.35, 98);
     } else {
-      mottle(ctx, -30, -6, 20, 14, 170, '70,32,18', 0.42, 89, 0, 0.9);
-      mottle(ctx, -24, 9, 14, 7, 190, '238,176,88', 0.46, 91);
-      mottle(ctx, -36, -14, 11, 9, 170, '238,176,88', 0.4, 93);
-      mottle(ctx, -14, -26, 11, 6, 120, '80,40,24', 0.4, 95);
-      mottle(ctx, -46, 2, 7, 9, 80, '80,40,24', 0.3, 97);
+      mottle(ctx, -24.6, -6, 17.2, 14, 170, '70,32,18', 0.42, 89, 0, 0.9);
+      mottle(ctx, -19.7, 9, 12, 7, 190, '238,176,88', 0.46, 91);
+      mottle(ctx, -29.5, -14, 9.5, 9, 170, '238,176,88', 0.4, 93);
+      mottle(ctx, -11.5, -26, 9.5, 6, 120, '80,40,24', 0.4, 95);
+      mottle(ctx, -37.7, 2, 6, 9, 80, '80,40,24', 0.3, 97);
     }
-    specks(ctx, [-56, -36, 8, 20], 240, 0.32, `rgba(${c.light},0.4)`, 101);
-    specks(ctx, [-56, -36, 8, 20], 180, 0.36, `rgba(${c.dark},0.32)`, 103);
+    specks(ctx, [-46, -36, 8, 20], 180, 0.32, `rgba(${c.light},0.4)`, 101);
+    specks(ctx, [-46, -36, 8, 20], 130, 0.36, `rgba(${c.dark},0.32)`, 103);
     ctx.fillStyle = rgrad(ctx, -24, -24, 20, ['rgba(255,232,214,0.16)', 'rgba(255,232,214,0)']);
     ctx.fillRect(-44, -44, 40, 40);
     ctx.fillStyle = vgrad(ctx, 2, 20, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.36)`]);
     ctx.fillRect(-58, 2, 68, 20);
-    ctx.fillStyle = lgrad(ctx, -9, 0, 3, 0, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.5)`]);
+    ctx.fillStyle = lgrad(ctx, -9, 0, 3, 0, [`rgba(${c.dark},0)`, `rgba(${c.dark},0.4)`]);
     ctx.fillRect(-9, -36, 20, 58);
   });
 }
@@ -462,30 +571,30 @@ const flamboyantCuttlefish = {
   group: 'cephalopod',
   level: 3,
   similar: ['cuttlefish', 'blueringedoctopus', 'nudibranch'],
-  box: [-100, -78, 109, 42],
+  box: [-86, -66, 109, 42],
   draw(ctx) {
     const c = BRIGHT;
-    sandBed(ctx, -82, 88, 36.5, 8, 3);
+    sandBed(ctx, -70, 90, 36.5, 8, 3);
     const root = 'rgba(107,54,43,0)';
-    const red = [root, '#6b362c', '#8c3a3a', '#b8285c', '#a81a54', '#8a1546'];
     footArm(ctx, c, true, true);
-    // むこうがわの うで: 前へ のばした 1本と、たてた 1本（色を すこし しずめる）
-    blade(ctx, [[-34, 4], [-58, 5], [-77, 5], [-91, 9], [-97, 17]], [20, 18, 17, 14, 7], ['#4d2622', '#4f2726', '#582a2b', '#8c2a48', '#9c1f4e', '#861545'], c, { seed: 121 });
+    // むこうがわの うで: 前へ のばした 1本（色を すこし しずめる）
+    blade(ctx, [[-28, 3], [-48, 5], [-63, 7], [-75, 11.5], [-81, 19]], [20, 19, 18, 15, 7], ['#4d2622', '#4f2726', '#582a2b', '#8c2a48', '#9c1f4e', '#861545'], c, { seed: 121 });
     footArm(ctx, c, true, false);
-    // たてた 2本は S字に ゆるく くねらせ、さきを 前へ まるめる（まっすぐ 立てて さきを とがらせると うしの つのに 見える）
-    const tall = [[[-20, -11], [-31, -23], [-37, -36], [-37, -49], [-42, -60], [-53, -67], [-62, -63], [-60, -57]], [28, 22, 17, 16, 15, 11, 6.5, 3]];
-    const low = [[[-36, -3], [-54, -10], [-69, -16], [-82, -25], [-90, -36], [-87, -45], [-80, -43]], [24, 20, 17, 15.5, 12, 7, 3]];
+    // たてた 2本。まんなかが ひろく さきの ほそい うすい 葉で、うちがわの 白っぽい 面を はばの 4わり 見せる
+    // （はばが そろった 1色の 管に すると ゾウの 鼻や うしの つのに 見える）
+    const tall = [[[-15, -11], [-20, -23], [-20.5, -35], [-18.5, -46], [-20, -55.5], [-26.5, -60], [-31.5, -56]], [24, 18, 17, 16.5, 12, 6, 1.6]];
+    const low = [[[-28, -3], [-42, -8], [-54, -14], [-64, -23], [-68, -34], [-63, -41], [-57, -38]], [22, 18, 16, 15, 11.5, 6, 1.6]];
     armRoot(ctx, ...tall, c);
     armRoot(ctx, ...low, c);
     flamHead(ctx, c, true);
-    flamMantle(ctx, c, 1, true);
+    flamMantle(ctx, c, true);
     collar(ctx, true);
-    blade(ctx, ...tall, red, c, { pale: 1, seed: 125, open: 8 });
-    blade(ctx, ...low, red, c, { pale: -1, seed: 123, open: 9 });
+    leafArm(ctx, ...tall, root, c, 1, 125);
+    leafArm(ctx, ...low, root, c, -1, 123);
     // いちばん てまえの うでは きいろで、さきだけ 赤むらさき（13・05）
-    blade(ctx, [[-30, 8], [-50, 12], [-68, 17], [-81, 21], [-90, 21]], [22, 19, 17, 14, 7], ['rgba(200,140,44,0)', '#b9782c', '#e9b534', '#e8b03a', '#bc2f5a', '#981a4c'], c, { seed: 127, open: 9 });
-    browFlap(ctx, -19.5, -12.5, 17, 5, c);
-    flamEye(ctx, -18, -5, c);
+    blade(ctx, [[-25, 8], [-42, 12], [-57, 17], [-68, 21], [-75, 21]], [22, 19, 17, 14, 7], ['rgba(200,140,44,0)', '#b9782c', '#e9b534', '#e8b03a', '#bc2f5a', '#981a4c'], c, { seed: 127, open: 9 });
+    browFlap(ctx, -15.5, -10.5, 1, c);
+    flamEye(ctx, -15.5, -5, c);
   },
 };
 
@@ -496,7 +605,7 @@ const flamboyantCuttlefish = {
 //   じん帯は つけねの すぐ となり、せまい はしの がわの ふちに そう ほそい おびで、長さ 0.13・はば 0.05（01・06）。こい オリーブ茶
 //   2まいの 長い じくの ひらきは 45度くらい（01 37度・10 40度）
 // ちょうちょ・うさぎの みみに 見えない ように: 2まいを 左右に 立てず、てまえの 1まいを よこに ねかせ、
-// むこうの 1まいは ちょうつがいの ところで 下に すこし かさなる。すなに ねて いるので ぜんたいを たてに 0.85 に ちぢめる
+// むこうの 1まいは ちょうつがいの ところで 下に すこし かさなる。どちらも ねて いるので ぜんたいを たてに 0.85 に ちぢめる
 
 // 1まいの りんかく（つけね = (0, 0)、u＋ = まるい はし、u− = せまい はし、v = ふちの がわ）
 const VALVE = [
@@ -524,28 +633,20 @@ function placeValve({ o, deg, up }) {
   return ([u, v]) => [o[0] - cs * u + up * sn * v, o[1] + (-sn * u - up * cs * v) * FLAT];
 }
 
-// からの 下の すな。りんかくを 右下へ ずらした ふぞろいな ふちで、からの かげも ここに おとす
-function sandUnder(ctx, valve, seed) {
+// からの 下に おちる うすい かげ。右下へ ずらし、そとへ むかって 6だんで きえる。
+// すなは 描かない（ふちに そって のぞかせると からの 茶いろい 皮や ビーズに 見え、ひろく しくと クイズの かげで からの 形が かくれる）
+function softShadow(ctx, valve) {
   const at = placeValve(valve);
-  const rnd = seeded(seed);
-  const pts = resample(VALVE.concat([VALVE[0]]).map(at), 40).slice(0, -1).map(([x, y]) => [x + 1.2 + rnd() * 1.8, y + 3.4 + rnd() * 2]);
-  const ys = pts.map((p) => p[1]);
-  const xs = pts.map((p) => p[0]);
-  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  shape(ctx, pts, '#e4d6b8');
-  within(ctx, pts, () => {
-    specks(ctx, box, 150, 0.62, 'rgba(255,250,236,0.75)', seed + 1);
-    specks(ctx, box, 120, 0.55, 'rgba(120,92,58,0.5)', seed + 2);
-    // かげは 8だんで うすく（だんが 見えない ように）
-    const line = VALVE.map(at).map(([x, y]) => [x + 0.6, y + 1.2]);
-    ctx.strokeStyle = 'rgba(104,72,52,0.075)';
-    ctx.beginPath();
-    trace(ctx, line, true);
-    for (let w = 8; w > 1; w -= 0.8) {
-      ctx.lineWidth = w;
-      ctx.stroke();
-    }
-  });
+  const pts = VALVE.map(at).map(([x, y]) => [x + 1.1, y + 2.5]);
+  ctx.beginPath();
+  trace(ctx, pts, true);
+  ctx.fillStyle = 'rgba(112,78,70,0.06)';
+  ctx.strokeStyle = 'rgba(112,78,70,0.04)';
+  ctx.fill();
+  for (const w of [4.6, 3.8, 3, 2.2, 1.4, 0.6]) {
+    ctx.lineWidth = w;
+    ctx.stroke();
+  }
 }
 
 function cherryValve(ctx, valve) {
@@ -613,9 +714,8 @@ const cherryShell = {
   draw(ctx) {
     const far = { o: [2, 1.5], deg: 36, up: 1, seed: 11, dim: 0.3 };
     const near = { o: [0, 3.6], deg: -12, up: -1, seed: 5, dim: 0.24 };
-    // すなは からの 下から すこしだけ のぞかせる（どちらの 1まいも ねて いる ことが わかり、かげの 形も からの まま）
-    sandUnder(ctx, far, 31);
-    sandUnder(ctx, near, 23);
+    softShadow(ctx, far);
+    softShadow(ctx, near);
     // ちょうつがいの じん帯: つけねの すぐ となりで、2まいの ふちの あいだに ねる ほそい おび。
     // からより 先に 描いて、ふちの すきまに だけ 見せる（上に のせると 木の くさびに 見える）
     const lig = [[1, 1], [8, 2], [15, 3.4], [21, 4.6], [23.4, 6.2], [23, 8.6], [20, 10], [11, 9.4], [4, 6]];
@@ -624,46 +724,42 @@ const cherryShell = {
     // むこうの 1まいと てまえの 1まい（つけねの ところで すこし かさなる）
     cherryValve(ctx, far);
     cherryValve(ctx, near);
-    // からの 下の はしに かかる すなつぶ
-    const rnd = seeded(77);
-    resample(VALVE.slice(7, 13).map(placeValve(near)), 20).forEach(([x, y], i) => {
-      disc(ctx, x + rnd() * 2, y - 0.4 + rnd() * 3, 0.45 + rnd() * 0.6, ['#efe4cc', '#cdb68c', '#a98c62', '#f7f0e0'][i % 4]);
-    });
   },
 };
 
 export const SPECIES = { flamboyantCuttlefish, cherryShell };
 export const MARK_POINTS = {
-  flamboyantCuttlefish: [[-82, -25, -1], [73, -42], [56, -12, 1], [-36, 28, -1]],
-  cherryShell: [[20, -30], [-4, 9], [40, 26], [-34, 38]],
+  flamboyantCuttlefish: [[-66, -26, -1], [78, -43], [56, -12, 1], [-31, 28, -1]],
+  cherryShell: [[24, -15], [-4, 9], [40, 26], [-34, 38]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;
 
-// 2まいめ: じみな いろの とき（03・04 の 写真）。どう・あたま・すなに つく うで・大きさは 1まいめと 同じで、いろと ひだの 高さだけ かわる。
+// 2まいめ: じみな いろの とき（03・04 の 写真）。あたま・すなに つく うで・大きさは 1まいめと 同じ。いろ・もよう・ひだの 高さ・おなかの 見える 深さが かわる。
 // たてて いた うでは おろして ほかの うでと そろえ、前の すなへ ななめに おろす（1本だけ さきが 前へ 出る。03）。
 // 白い しみと 赤い うでさきは 出ない。きいろい すじは つぶで うすく のこる
 flamboyantCuttlefish.alt = {
-  box: [-100, -56, 109, 42],
+  box: [-86, -57, 102, 42],
   draw(ctx) {
     const c = CALM;
-    sandBed(ctx, -82, 88, 36.5, 8, 13);
+    sandBed(ctx, -70, 84, 35.4, 9, 13);
     const root = 'rgba(176,108,48,0)';
-    const farStops = ['#7e4d2c', '#8f5a32', '#a86f3c', '#a06636', '#7a4726'];
+    const farStops = ['#7e4d2c', '#8f5a32', '#b0753c', '#b47c44', '#8a5630'];
     const stops = [root, '#a86a32', '#b37234', '#b97a38', '#a66630', '#754424'];
     footArm(ctx, c, false, true);
-    blade(ctx, [[-46, -5], [-62, -3], [-76, -4], [-88, -9.5], [-97, -14]], [18, 17, 12, 8, 3], farStops, c, { seed: 121 });
+    // むこうの 1本だけ 前へ 出し、ひらたい 葉を 波うたせる（まっすぐ とがらせると つのに 見える）
+    blade(ctx, [[-36, -3], [-50, -1], [-60, 1], [-70, -3], [-78, -10], [-84, -10]], [20, 18, 15, 12, 7, 2], farStops, c, { seed: 121 });
     footArm(ctx, c, false, false);
-    // そろえた うでは 3本。さきの 長さを ずらし、すこし はね上げる（2本だと くちばしや ワニの 口に 見える）
-    const up = [[[-28, -11], [-50, -8.5], [-66, 0.5], [-77, 12], [-86, 20], [-92, 18.5]], [26, 23.5, 19.5, 14.5, 8, 3]];
+    // そろえた うでは 3本。さきの 長さを ずらす（2本だと くちばしや ワニの 口に 見える）
+    const up = [[[-23, -11], [-41, -8.5], [-55, 0.5], [-65, 12], [-73, 20], [-79, 18.5]], [26, 24, 21, 16, 9, 3]];
     armRoot(ctx, ...up, c);
     flamHead(ctx, c, false);
-    flamMantle(ctx, c, 0.6, false);
+    flamMantle(ctx, c, false);
     collar(ctx, false);
     blade(ctx, ...up, stops, c, { seed: 123, open: 6 });
-    blade(ctx, [[-28, 1], [-48, 4], [-62, 11], [-73, 20.5], [-81, 27], [-87, 26]], [22, 20, 18, 14, 8, 3], stops, c, { seed: 125, open: 10 });
-    blade(ctx, [[-26, 11], [-42, 14], [-54, 21], [-63, 29], [-71, 34], [-77, 33.5]], [20, 18, 15, 11, 7, 3], stops, c, { seed: 127, open: 10 });
-    browFlap(ctx, -19.5, -12.5, 17, 4, c);
-    flamEye(ctx, -18, -5, c);
+    blade(ctx, [[-23, 1], [-40, 4], [-52, 11], [-62, 20.5], [-69, 27], [-75, 26]], [22, 21, 19, 15, 9, 3], stops, c, { seed: 125, open: 10 });
+    blade(ctx, [[-21, 11], [-35, 14], [-45, 21], [-53, 29], [-60, 34], [-66, 33.5]], [20, 18, 16, 12, 7, 3], stops, c, { seed: 127, open: 10 });
+    browFlap(ctx, -15.5, -10.5, 0.85, c);
+    flamEye(ctx, -15.5, -5, c);
   },
-  marks: [[1, 73, -36], [3, -36, 28]],
+  marks: [[1, 74, -38], [3, -31, 28]],
 };

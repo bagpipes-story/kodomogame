@@ -797,7 +797,7 @@ function hsSpine(ctx, finPts, [A, T], w) {
 }
 
 const hornshark = {
-  group: 'shark', level: 3, similar: ['whiteshark', 'whaleshark', 'remora', 'sandTigerShark'],
+  group: 'shark', level: 3, similar: ['whiteshark', 'whaleshark', 'remora', 'sandTigerShark', 'zebraShark'],
   box: [-88, -49, 91, 35],
   draw(ctx) {
     const edge = '#2e1e10';
@@ -903,7 +903,7 @@ const MI_BOT = [[-37.6, 6.6], [-34, 9.6], [-30.6, 15.2], [-25.4, 21.8], [-18.4, 
 const MI_BAND1 = [[-21.6, -30], [-13.4, -36], [-8.6, -33], [-9.4, -18], [-10.8, -2], [-10, 14], [-7.6, 26], [-6.4, 37], [-18, 33.4], [-23, 24], [-25.6, 12], [-27.2, -2], [-27.4, -12], [-25.2, -22]];
 const MI_BAND2 = [[3, -37], [13, -31], [16.6, -22], [16.2, -8], [15.8, 6], [16.8, 18], [18, 28], [9, 33], [2.6, 36], [3.4, 22], [4, 8], [3.6, -8], [2.6, -24]];
 const moorishidol = {
-  group: 'perch', level: 2, similar: ['bluetang', 'clownfish', 'filefish', 'emperorAngelfish'],
+  group: 'perch', level: 2, similar: ['bluetang', 'clownfish', 'filefish', 'emperorAngelfish', 'butterflyfish'],
   box: [-50, -75, 80, 60],
   draw(ctx) {
     const edge = '#1c1a14';
@@ -1008,7 +1008,7 @@ const moorishidol = {
 const MS_TOP = [[-79.4, 2], [-78.4, -3.6], [-74.6, -8.6], [-70, -12], [-68, -14.4], [-66.6, -18], [-64.2, -21.2], [-61, -22], [-58.2, -19.8], [-56.8, -15.4], [-52, -14], [-44, -13.4], [-34, -12.4], [-20, -10], [-4, -7], [12, -3.6], [28, -0.4], [44, 3.6], [58, 8.4], [68, 12], [74, 14.4]];
 const MS_BOT = [[-79.4, 7.6], [-76.6, 11], [-70, 14.4], [-60, 17.4], [-48, 19.4], [-34, 20.4], [-18, 21.2], [0, 21.8], [16, 22.2], [32, 22.2], [48, 21.8], [60, 21], [70, 19.8], [74, 18.8]];
 const mudskipper = {
-  group: 'goby', level: 2, similar: ['gardeneel', 'congereel'],
+  group: 'goby', level: 2, similar: ['gardeneel', 'congereel', 'fireGoby'],
   box: [-88, -46, 97, 32],
   draw(ctx) {
     const edge = '#262618';
@@ -1182,7 +1182,7 @@ const mudskipper = {
 const FP_TOP = [[-79.6, -1.6], [-76.6, -7.8], [-70.6, -13], [-62, -16.8], [-52, -18.8], [-40, -19.6], [-26, -19.8], [-10, -18.8], [6, -16.8], [20, -14.4], [34, -11], [46, -7.8], [56, -5.2], [64, -3.4], [68, -3]];
 const FP_BOT = [[-79.4, 8.4], [-75, 11.6], [-68, 14.4], [-58, 16.4], [-46, 17.4], [-30, 17.4], [-14, 16.4], [2, 14.6], [18, 11.8], [32, 8.6], [44, 6], [54, 4], [62, 3], [68, 2.8]];
 const finlessporpoise = {
-  group: 'whale', level: 2, similar: ['beluga', 'dolphin', 'dugong', 'commersonsDolphin'],
+  group: 'whale', level: 2, similar: ['beluga', 'dolphin', 'dugong', 'commersonsDolphin', 'rissosDolphin'],
   box: [-82, -22, 84, 34],
   draw(ctx) {
     const edge = '#4a5660';

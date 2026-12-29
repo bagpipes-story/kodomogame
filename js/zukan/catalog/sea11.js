@@ -73,7 +73,7 @@ function inside(poly, x, y) {
 // おなかの 白は むなびれの つけねの 下で とまる（上まで 白いのは マオナガ）
 const TH_TAIL = snake([[-6, -0.6], [5, -2.6], [17, -8.4], [31, -17.4], [47, -26], [65, -32.6], [85, -36.6]], [8.6, 9.6, 10.6, 10.2, 9.2, 8, 6.6, 5.2, 3.8, 2.6], 40);
 const thresherShark = {
-  group: 'shark', level: 2, similar: ['whiteshark', 'whaleshark', 'sandTigerShark'],
+  group: 'shark', level: 2, similar: ['whiteshark', 'whaleshark', 'sandTigerShark', 'zebraShark'],
   box: [-93, -41, 91, 37],
   draw(ctx) {
     const edge = '#101a2c';

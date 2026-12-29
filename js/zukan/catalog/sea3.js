@@ -229,7 +229,7 @@ const humpback = {
 // くちさきは みじかい。せびれが なく、せなかに ひくい もりあがりが あるだけ（こおりの 下を およぐ ため）。
 // くびの ほねが くっついて いないので、くびを うごかせる（くびれが ある）
 const beluga = {
-  group: 'whale', level: 1, similar: ['dolphin', 'dugong', 'seal'],
+  group: 'whale', level: 1, similar: ['dolphin', 'dugong', 'seal', 'rissosDolphin'],
   box: [-78, -24, 84, 32],
   draw(ctx) {
     const edge = '#5e6c78';
@@ -336,7 +336,7 @@ const dugong = {
 // カリフォルニアアシカ（オス）: 小さな みみたぶが ある（アザラシは あなだけ）。まえあしの ひれが ながく、からだを おこして すわる。
 // うしろあしを 前へ まげて、4本の あしで あるける。オスは おでこの ほねが もりあがる。イヌの ような 口先に ながい ひげ
 const sealion = {
-  group: 'seal', level: 2, similar: ['seal', 'otter', 'dugong'],
+  group: 'seal', level: 2, similar: ['seal', 'otter', 'dugong', 'ribbonSeal'],
   box: [-64, -58, 64, 48],
   draw(ctx) {
     const edge = '#1c1410';
@@ -407,7 +407,7 @@ const sealion = {
 // イワトビペンギン: 目の 上に ほそい きいろい まゆ、その うしろから きいろい かざりばねが たれる。あたまの 上の くろい はねは 立つ。
 // 目は あかく、くちばしは あかっぽい オレンジ。足は ピンク。岩場を りょうあしを そろえて とびはねる（コウテイペンギンの 半分ほどの 大きさ）
 const rockhopper = {
-  group: 'penguin', level: 2, similar: ['penguin', 'seal', 'orca'],
+  group: 'penguin', level: 2, similar: ['penguin', 'seal', 'orca', 'chinstrapPenguin'],
   box: [-40, -58, 40, 58],
   draw(ctx) {
     const edge = '#0e1014';

@@ -1680,7 +1680,7 @@ const blueDragon = {
 // その まわりに 白い てんが 5つ、から の 5本の すじに そって 青く ひかる 小さな 点（うすく。こい 青の 線は アオスジガンガゼの しるし）。
 // - ムラサキウニ（ふとく みじかい とげが びっしりで から が かくれる・オレンジの わ なし）と ちがう。おとなは とげが ぜんぶ くろ
 const longSpinedUrchin = {
-  group: 'echinoderm', level: 2, similar: ['urchin', 'crownofthorns', 'slatePencilUrchin'],
+  group: 'echinoderm', level: 2, similar: ['urchin', 'crownofthorns', 'slatePencilUrchin', 'bafunUrchin'],
   box: [-92, -90, 92, 88],
   draw(ctx) {
     const rnd = seeded(9801);
@@ -1858,7 +1858,7 @@ function petalRows(ctx, col, r, len = 25, wid = 7) {
 // - クッキー・ボタン・花に 見えない ように: こがね色に しない（くすんだ むらさきちゃ）、ふちを けば立たせ、あなを ほそながく つきぬけさせる
 //   （紙の 白が 見える）。ムラサキウニ（とげの ながい ボール）・ヒトデ（うで）と ちがう
 const sandDollar = {
-  group: 'echinoderm', level: 2, similar: ['urchin', 'starfish'],
+  group: 'echinoderm', level: 2, similar: ['urchin', 'starfish', 'bafunUrchin'],
   box: [-72, -72, 72, 72],
   draw(ctx) {
     const disc = sandDisc();

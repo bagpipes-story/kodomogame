@@ -53,7 +53,8 @@ function edgeShade(ctx, pts, rgb, wide, dark, steps = 12) {
 //   ぜんたいの たかさ ÷ はば = 0.93（10 ほぼ 真上）・0.91（07）・0.89（09）。とげの 長さ ÷ ぜんたいの はば = 0.12〜0.17（10）・0.10〜0.13（07）・0.14（09）。
 //   とげの つけねの ふとさ ÷ ぜんたいの はば = 0.010（10）・0.015（07）、先は その 半分。てっぺんの あかるい ところ ÷ はば = 0.07（06・07）、上から 0.34 の ところ（07）。
 //   帯は 10本で、あいだに 細い くらい みぞ（06・07・13）。
-//   絵は ぜんたいの はば 160・たかさ 144（0.90）、ふちの とげ 14〜21（0.09〜0.13）、とげの つけね 1.7（0.011）・先 0.4、見おろす 角度 56度、てっぺんは 上から 0.38。
+//   てっぺんの いたの あつまりは ふちが はっきり しない（06・07・13）。絵は ぜんたいの はば 160・たかさ 144（0.90）、ふちの とげ 14〜21（0.09〜0.13）、とげの つけね 1.7（0.011）・先 0.4、見おろす 角度 56度、てっぺんは 上から 0.38。
+// - 手前の はんぶんも、とげは てっぺんの すぐ そばから すきまなく はえる（06・07・13）
 // - とげは てっぺんから 外へ なでつけた 毛なみの ように 重ねる。面に まっすぐ はやすと、こちらを むいた とげが 点に つぶれて はだが 見え、きずの ように 見える
 // - 外がわの わから 先に 描いて、てっぺんで おわる（やねの かわらの 重なりかた。1つの わの 中では とげが 横に ならぶだけなので、黒い ふち線が なくても 1本ずつに 見える）
 // - 1つの 帯は まんなかが あかるく、みぞへ むかって くらい。みぞの きわの とげは ほんの すこし 帯の がわへ たおして、みぞを 見せる（ぜんぶ 同じ 色だと わらの 山や こけの 玉に 見える）
@@ -68,18 +69,9 @@ const bafunUrchin = {
     const E = 56 * RAD;
     const TURN = 7; // みぞが まっすぐ 正面に こない ように ずらす 角度（まんなかの みぞは われめに 見える）
     const [sE, cE] = [Math.sin(E), Math.cos(E)];
-    const flat = (p) => [p[0], -(p[1] * sE + p[2] * cE)];
     const LIGHT = [-0.5, 0.18, 0.85];
     const clamp = (v) => Math.max(0, Math.min(1, v));
 
-    // からの 上の 点と、そこから まっすぐ 外へ むく むき（th = てっぺんからの 角度、ph = まわりの 角度）
-    const onTest = (th, ph) => {
-      const h = th < PI / 2 ? TOP : LOW;
-      const [s, c] = [Math.sin(th), Math.cos(th)];
-      const n = [(s * Math.cos(ph)) / A, (s * Math.sin(ph)) / A, c / h];
-      const len = Math.hypot(...n);
-      return { p: [A * s * Math.cos(ph), A * s * Math.sin(ph), h * c], n: n.map((v) => v / len) };
-    };
     // 帯の はば（度）: ひろい 帯と すこし せまい 帯が かわりばんこ。u = 帯の 中の 位置（0 = まんなか、±1 = みぞ）
     const bandAt = (ph) => {
       const deg = (((ph / RAD - TURN) % 72) + 72) % 72;
@@ -91,7 +83,7 @@ const bafunUrchin = {
     for (let i = 0; i < 40; i++) {
       const a = (i / 40) * PI * 2;
       const s = Math.sin(a);
-      under.push([Math.cos(a) * (A + 4.5), s * Math.hypot(A * sE, (s < 0 ? TOP : LOW) * cE) + s * 4.5]);
+      under.push([Math.cos(a) * (A + 3), s * Math.hypot(A * sE, (s < 0 ? TOP : LOW) * cE) + s * 4.5]);
     }
     shape(ctx, under, rgrad(ctx, 0, -18, 58, ['#8c8050', '#6a6236', '#48431f', '#3c3819']), null);
 
@@ -136,33 +128,46 @@ const bafunUrchin = {
 
     // 外がわの わから てっぺんへ
     let th = 114 * RAD;
-    while (th > 7 * RAD) {
+    while (th > 5 * RAD) {
       const h = th < PI / 2 ? TOP : LOW;
       const ring = [];
-      const m = Math.max(12, Math.round((Math.sin(th) * A * PI * 2) / 2.7));
+      const m = Math.max(12, Math.round((Math.sin(th) * A * PI * 2) / 2.85));
       const off = rnd();
+      const [sT, cT] = [Math.sin(th), Math.cos(th)];
+      const tl = Math.sqrt((A * cT) ** 2 + (h * sT) ** 2);
+      const bend = Math.max(0, cT) ** 0.7;
+      const reach = Math.sin(Math.min(th, PI / 2));
       for (let j = 0; j < m; j++) {
         const ph = ((j + off + (rnd() - 0.5) * 0.8) / m) * PI * 2;
-        const { p, n } = onTest(th + (rnd() - 0.5) * 0.12, ph);
-        const facing = -n[1] * cE + n[2] * sE;
+        // からの 上の 点 p と、そこから まっすぐ 外へ むく むき n（かずが 多いので、ならびを 作らず 数の まま 計算する。はやい）
+        const t = th + (rnd() - 0.5) * 0.12;
+        const [ht, st, ct] = [t < PI / 2 ? TOP : LOW, Math.sin(t), Math.cos(t)];
+        const [cp, sp] = [Math.cos(ph), Math.sin(ph)];
+        let [n0, n1, n2] = [(st * cp) / A, (st * sp) / A, ct / ht];
+        const nl = Math.sqrt(n0 * n0 + n1 * n1 + n2 * n2);
+        n0 /= nl;
+        n1 /= nl;
+        n2 /= nl;
+        const facing = -n1 * cE + n2 * sE;
         const { kind, u } = bandAt(ph);
         // りんかくに 出る とげは（みぞの ほかは）まびいて、長さも ふぞろいに（つめて そろえると 刈った わらに 見える）
         const fringe = facing < 0.22;
         if (facing < -0.34 || (fringe && rnd() < 0.4 && Math.abs(u) < 0.7)) continue;
         // むき: 面に まっすぐ ＋ 外（下）へ たおす。ふちに ちかいほど たおさない（たおすと わらの やねの ように 下がる）
-        const comb = 0.08 + 0.6 * Math.max(0, Math.cos(th)) ** 0.7 + 0.5 * Math.max(0, 1 - th / 0.6) + (rnd() - 0.5) * 0.6;
-        const [s, c] = [Math.sin(th), Math.cos(th)];
-        const tl = Math.hypot(A * c, h * s);
-        const down = [(A * c * Math.cos(ph)) / tl, (A * c * Math.sin(ph)) / tl, (-h * s) / tl];
-        const side = -u * Math.abs(u) * (fringe ? 0 : 0.18) + (rnd() - 0.5) * 0.62;
-        const dir = [n[0] + down[0] * comb - Math.sin(ph) * side, n[1] + down[1] * comb + Math.cos(ph) * side, n[2] + down[2] * comb];
-        const dl = Math.hypot(...dir);
-        const L = (6.5 + 11.5 * clamp(Math.sin(Math.min(th, PI / 2)) * 1.1)) * (fringe ? 0.78 + rnd() * 0.44 : 0.8 + rnd() * 0.36) * (1 - 0.24 * u ** 4);
-        const a = flat(p);
-        const b = flat(p.map((v, i) => v + (dir[i] / dl) * L));
-        const d = [b[0] - a[0], b[1] - a[1]];
-        const len = Math.hypot(...d) || 1;
-        const lit = clamp(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+        // こちらを むく ところ（てっぺんの すぐ 手前）は もっと たおす。まっすぐ たてると 点に つぶれて、そこだけ はげた ブラシに 見える
+        const lean = clamp((facing - 0.6) / 0.35);
+        const comb = 0.08 + 0.6 * bend + 0.5 * Math.max(0, 1 - th / 0.6) + 1.3 * lean + (rnd() - 0.5) * 0.6;
+        const side = -u * Math.abs(u) * (fringe ? 0 : 0.18) + (rnd() - 0.5) * (0.62 + 0.3 * lean);
+        const d0 = n0 + ((A * cT * cp) / tl) * comb - sp * side;
+        const d1 = n1 + ((A * cT * sp) / tl) * comb + cp * side;
+        const d2 = n2 - ((h * sT) / tl) * comb;
+        const L = (6.5 + 11.5 * clamp(reach * 1.1)) * (fringe ? 0.78 + rnd() * 0.44 : 0.8 + rnd() * 0.36) * (1 - 0.24 * u ** 4);
+        const k3 = L / Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
+        const a = [A * st * cp, -(A * st * sp * sE + ht * ct * cE)];
+        const d = [d0 * k3, -(d1 * sE + d2 * cE) * k3];
+        const b = [a[0] + d[0], a[1] + d[1]];
+        const len = Math.sqrt(d[0] * d[0] + d[1] * d[1]) || 1;
+        const lit = clamp(n0 * LIGHT[0] + n1 * LIGHT[1] + n2 * LIGHT[2]);
         const v = (0.16 + 0.8 * lit) * (1 - 0.94 * Math.abs(u) ** 2.4) + (rnd() - 0.5) * 0.26;
         const col = ramps[kind][Math.round(clamp(v) * (TONES - 1))];
         const [nx, ny] = [-d[1] / len, d[0] / len];
@@ -183,18 +188,18 @@ const bafunUrchin = {
       ctx.lineWidth = 0.25;
       ctx.lineCap = 'butt';
       ctx.stroke();
-      th -= (th < 0.7 ? 2.4 : 3.4) / Math.hypot(A * Math.cos(th), h * Math.sin(th));
+      th -= (th < 0.7 ? 2.5 : 3.6) / Math.hypot(A * Math.cos(th), h * Math.sin(th));
     }
 
     // てっぺん: とげの ない 小さな まるい ところ（おしりの あなを かこむ、こまかい いた）
-    const [tx, ty] = flat([0, 0, TOP]);
-    oval(ctx, tx, ty + 0.6, 6.4, 5.2, 'rgba(40,34,12,0.45)');
-    oval(ctx, tx, ty, 5.4, 4.3, rgrad(ctx, tx - 1.4, ty - 1.6, 7, ['#cdbf98', '#b3a278', '#83744a']));
+    const [tx, ty] = [0, -TOP * cE];
+    // ふちは ぼかして、こまかい いたの あつまりだけで 見せる（はっきりした ふちと かげを つけると ボタンや きのこに 見える）
+    oval(ctx, tx, ty, 7.4, 6, rgrad(ctx, tx, ty, 7.4, ['rgba(186,166,128,1)', 'rgba(176,156,114,1)', 'rgba(142,124,80,0.75)', 'rgba(110,98,54,0)']));
     const plates = [];
-    for (let i = 0; i < 26; i++) {
-      const a = i * 2.4;
-      const q = Math.sqrt(i / 26) * 4.6;
-      plates.push([tx + Math.cos(a) * q, ty + Math.sin(a) * q * 0.8, 0.45 + rnd() * 0.3]);
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.4 + rnd() * 0.5;
+      const q = Math.sqrt(i / 34) * 5.2 + rnd() * 0.7;
+      plates.push([tx + Math.cos(a) * q, ty + Math.sin(a) * q * 0.8, (0.68 - q * 0.05) * (0.7 + rnd() * 0.6)]);
     }
     spots(ctx, plates.map(([x, y, q]) => [x + 0.25, y + 0.3, q]), 'rgba(84,66,38,0.35)');
     spots(ctx, plates, 'rgba(222,210,174,0.6)');
@@ -492,8 +497,9 @@ const beadletAnemone = {
       for (let i = 0; i < n; i++) {
         const a = ((i + off + (rnd() - 0.5) * 0.7) / n) * PI * 2;
         const q = ring + (rnd() - 0.5) * 0.05;
-        const L = len * (0.82 + rnd() * 0.3);
         const f = Math.max(0, -Math.sin(a)) ** 1.2; // sin が マイナス = 手前
+        // いちばん うちがわの、口の ま手前の ものは みじかく（口に かさなると、口から しょくしゅが 出て いる ように 見える）
+        const L = len * (0.82 + rnd() * 0.3) * (ring < 0.7 ? 1 - 0.36 * f ** 8 : 1);
         const e0 = up0 + (front0 - up0) * f + (rnd() - 0.5) * 18;
         const e1 = up1 + (front1 - up1) * f + (rnd() - 0.5) * 34;
         const twist = (rnd() - 0.5) * 0.9; // 1本ずつ ちがう むきへ ゆるく まがる
@@ -540,12 +546,12 @@ const beadletAnemone = {
 
 
 // 2まいめ: しおが ひいて しょくしゅを しまった ところ。写真 14・49・50・59 を はかった:
-//   たかさ ÷ はば = 0.78（49）・0.9（14。たてに なって いる）、てっぺんの もりあがった くちびる ÷ はば = 0.2〜0.25・すきま ÷ はば = 0.07（50）、
-//   あしの ふちの はりだし ÷ はば = 0.03〜0.05（14）。絵は はば 92・たかさ 74（ななめ 上から 見た 分も 入る）、くちびる 19・すきま 6.5、あしの ふち 3。
+//   たかさ ÷ はば = 0.78（49）・0.9（14。たてに なって いる）、てっぺんの とじた ところの くぼみ ÷ はば = 0.25〜0.3（55 の 3びき）、すきま ÷ はば = 0.09〜0.16（50。ふぞろいな 星の 形）、
+//   あしの ふちの はりだし ÷ はば = 0.03〜0.05（14）。絵は はば 92・たかさ 74（ななめ 上から 見た 分も 入る）、くぼみ 27（0.29）・すきま 12.6（0.14）、あしの ふち 3。
 // - つるつるの こい あかの 玉。よこの 面は ほとんど まっすぐ 立ち、あしは いわに ぴったり つく うすい ふち（あつく たらすと とけた ろうそくに 見える）
-// - てっぺんは からだと 同じ 色の やわらかい くちびるが すぼまり、ふぞろいな しわと、しまった しょくしゅの 先が すこし 見える
-//   （しわを 同じ 間かくに ならべたり、先を つやつやの 玉に したり すると、目玉や きかいに 見える）
-// - からだを めぐる すじは てっぺんの ちかくだけ とても うすく（下まで めぐらせると ねんどの つぼに 見える）
+// - てっぺんは もりあがらず、くぼんで すぼまる（55）。ふぞろいな すきまの 中に、しまった しょくしゅの 先が すこし 見える（50）
+//   （もりあがった まるい ふちを つけると ボタンに、しわを 同じ 間かくに ならべると きかいに 見える）
+// - からだを めぐる すじは てっぺんの ちかくだけ、とぎれとぎれに とても うすく（まるく つなげると まとの ように 見える）
 // - ぬれた しろい ひかりは ふぞろいに。となりに 小さい もう 1ぴきと フジツボを おいて、いその いわの 上だと わかる ように
 function closedAnemone(ctx, cx, cy, k, rnd, wide = 1) {
   const at = (list) => list.map(([x, y, c]) => (c ? [cx + x * k * wide, cy + y * k, c] : [cx + x * k * wide, cy + y * k]));
@@ -567,10 +573,10 @@ function closedAnemone(ctx, cx, cy, k, rnd, wide = 1) {
       const a0 = rnd() * 6;
       ctx.beginPath();
       trace(ctx, Array.from({ length: 9 }, (_, j) => {
-        const a = a0 + j * (0.16 + (i % 3) * 0.05);
+        const a = a0 + j * (0.08 + (i % 3) * 0.03);
         return at([[-3 + Math.cos(a) * q, -31.4 + i * 0.6 + Math.sin(a) * q * 0.5]])[0];
       }), false);
-      ctx.strokeStyle = i % 2 ? `rgba(50,0,8,${0.13 - i * 0.012})` : `rgba(255,140,126,${0.1 - i * 0.01})`;
+      ctx.strokeStyle = i % 2 ? `rgba(50,0,8,${0.07 - i * 0.007})` : `rgba(255,140,126,${0.05 - i * 0.005})`;
       ctx.lineWidth = S(0.6);
       ctx.stroke();
     }
@@ -583,30 +589,27 @@ function closedAnemone(ctx, cx, cy, k, rnd, wide = 1) {
     // 下の ほうの、いわから はねかえる うすい ひかり
     for (let i = 0; i < 6; i++) stroke(ctx, at([[-32 + i * 3, 18 + i * 0.5], [-14, 22.4], [8, 23.2], [30 - i * 3, 19.4 + i * 0.5]]), 'rgba(255,130,110,0.03)', S(6 - i * 0.8));
   });
-  // てっぺん: まわりの うすい かげ → もりあがった やわらかい くちびる（からだと 同じ 色）→ ふぞろいな すきま
+  // てっぺん: まわりの うすい くぼみ → ふぞろいな すきま → 中の しょくしゅの 先。
+  // うえの ふちに ひかりを 入れたり、まるい ふちどりを つけたり しない（もりあがった ボタンに 見える）
   const [dx, dy] = at([[-3, -31.6]])[0];
   const P = (list) => list.map(([x, y]) => [dx + S(x), dy + S(y)]);
-  for (let i = 0; i < 14; i++) oval(ctx, dx + S(0.5), dy + S(0.9), S(14.5 - i * 0.4), S(7.2 - i * 0.2), 'rgba(48,0,8,0.034)');
-  const lip = [[-9.4, 0.3], [-8, -2.9], [-4, -4.7], [0.8, -4.9], [5.4, -4.2], [8.8, -1.8], [9.4, 1], [7, 3.6], [2.6, 4.9], [-2.4, 4.7], [-6.8, 3.4]];
-  for (let i = 0; i < 6; i++) shape(ctx, P(lip.map(([x, y]) => [x * (1.04 - i * 0.05), y * (1.04 - i * 0.05)])), `rgba(186,52,48,${0.12 + i * 0.03})`, null);
-  // くちびるの 上がわの うすい ひかりと、下がわの かげ
-  for (let i = 0; i < 4; i++) stroke(ctx, P([[-6.6, -1.4], [-3.4, -3.3], [0.6, -3.7], [4.4, -3]]), 'rgba(255,170,150,0.07)', S(1.9 - i * 0.4));
-  for (let i = 0; i < 4; i++) stroke(ctx, P([[-5.6, 2.9], [-1.4, 4], [3, 3.9], [6.6, 2.4]]), 'rgba(60,0,8,0.09)', S(2 - i * 0.4));
-  const slit = [[-2.6, 0.5], [-2, -0.9], [-0.4, -1.5], [1.2, -1.2], [2.9, -1.5], [4.2, -0.3], [3.7, 1], [2, 1.3], [0.8, 1.9], [-1, 1.4]];
-  // うちがわの ふちの しわ: 長さも 間かくも ふぞろい
-  for (const [a, r0, r1, w] of [[-2.7, 2.4, 4.6, 0.5], [-1.9, 1.8, 3.3, 0.4], [-0.75, 2.8, 5.4, 0.55], [0.25, 3.9, 6.2, 0.5], [0.95, 2.6, 5.6, 0.6], [1.75, 1.8, 3.6, 0.45], [2.45, 2.2, 4.9, 0.55]]) {
-    const c = [Math.cos(a), Math.sin(a) * 0.62];
-    stroke(ctx, P([[0.8 + c[0] * r0, c[1] * r0], [0.8 + c[0] * (r0 + r1) * 0.5 + 0.2, c[1] * (r0 + r1) * 0.5], [0.8 + c[0] * r1, c[1] * r1]]), 'rgba(66,2,12,0.3)', S(w));
+  for (let i = 0; i < 20; i++) oval(ctx, dx + S(0.6 - i * 0.02), dy + S(0.3 - i * 0.03), S(14.6 - i * 0.42), S(5.9 - i * 0.18), 'rgba(48,0,8,0.032)');
+  // すきまから 外へ のびる やわらかい ひだ: 手前がわに かたよせ、みじかく ぼかす（まわり じゅうに とがらせて ならべると、われめや きずに 見える）
+  for (const [x0, y0, x1, y1, w] of [[-6.4, 0.9, -9.4, 1.9, 1.3], [-4.3, 1.8, -6.6, 3.9, 1.5], [-1.4, 2.6, -2.2, 4.7, 1.3], [1.6, 2.3, 2, 4.4, 1.5], [4.4, 1.9, 6.2, 3.7, 1.4], [6.8, 0.6, 9.4, 1.4, 1.2], [3.6, -2.2, 4.8, -3.3, 1.1], [-2.6, -2.3, -3.8, -3.2, 1]]) {
+    for (let i = 0; i < 6; i++) {
+      const q = 1 - i * 0.13;
+      stroke(ctx, P([[x0, y0], [x0 + (x1 - x0) * q * 0.5 + 0.2, y0 + (y1 - y0) * q * 0.5], [x0 + (x1 - x0) * q, y0 + (y1 - y0) * q]]), 'rgba(58,0,10,0.062)', S(w * (1.3 - i * 0.17)));
+    }
   }
-  shape(ctx, P(slit), '#46060f', null);
-  // しまった しょくしゅの 先: みじかく まるい ゆびの 形が ひしめく（つやは つけない）
-  within(ctx, P(slit), () => {
-    for (let i = 0; i < 14; i++) {
-      const a = i * 2.4 + rnd() * 0.5;
-      const q = Math.sqrt(i / 14);
-      const [x, y] = [0.9 + Math.cos(a) * q * 2.9, 0.1 + Math.sin(a) * q * 1.3];
-      stroke(ctx, P([[x, y], [x - Math.cos(a) * 0.5, y - 0.35]]), 'rgba(56,2,12,0.7)', S(1.1), false);
-      stroke(ctx, P([[x, y], [x - Math.cos(a) * 0.5, y - 0.35]]), i % 3 ? '#962329' : '#a83032', S(0.82), false);
+  const slit = P([[-6, 0.9], [-4.6, -0.5], [-3.4, -1.9], [-1.2, -2.3], [0.4, -3.2], [2, -2.5], [4.4, -2], [5.2, -0.7], [6.6, 0.3], [4.8, 1.2], [3.7, 2.4], [1.6, 2.4], [0.2, 3.1], [-1.4, 2.3], [-3.6, 2.2], [-4.4, 1.3]]);
+  for (let i = 0; i < 5; i++) shape(ctx, slit, null, 'rgba(52,2,10,0.1)', S(2.6 - i * 0.5));
+  shape(ctx, slit, '#36040b', null);
+  // しまった しょくしゅの 先: くらい すきまの まんなかに、まるい ゆびの 形が 小さく かたまる（50）。まわりは くらい まま のこす。
+  // すきまの ふちに そって ならべると 口と 歯に 見え、つやを つけると つぶつぶの 玉に 見える
+  within(ctx, slit, () => {
+    for (const [x, y, x1, y1, w, c] of [[-0.4, 0, -2.3, -0.9, 1.3, '#6a141a'], [0.6, -0.2, 0.9, -1.7, 1.3, '#6a141a'], [1.2, 0.1, 3, -0.6, 1.3, '#70161c'], [-0.6, 0.5, -2.6, 0.7, 1.4, '#7c1b20'], [1.4, 0.5, 2.8, 0.9, 1.4, '#7c1b20'], [0, 0.4, -0.7, -0.7, 1.5, '#8e2427'], [1, 0.6, 1.3, -0.3, 1.5, '#8a2226'], [0.2, 0.8, 0.1, 1.3, 1.5, '#96282a']]) {
+      stroke(ctx, P([[x, y], [x1, y1]]), 'rgba(40,0,8,0.6)', S(w + 0.45), false);
+      stroke(ctx, P([[x, y], [x1, y1]]), c, S(w), false);
     }
   });
   // ぬれた ひかり

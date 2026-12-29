@@ -243,7 +243,7 @@ const whaleshark = {
 // せなかの はいいろと おなかの 白の さかいが はっきり（ぎざぎざ）。高い 三角の 第1せびれ、小さな 第2せびれと しりびれ。
 // おの つけねに 左右へ はり出す りゅうき。おびれは 上と 下が ほぼ 同じ 大きさの 三日月（マグロと 同じ はやく およぐ 形）
 const whiteshark = {
-  group: 'shark', level: 1, similar: ['whaleshark', 'hammerhead', 'dolphin', 'sandTigerShark'],
+  group: 'shark', level: 1, similar: ['whaleshark', 'hammerhead', 'dolphin', 'sandTigerShark', 'baskingShark'],
   box: [-90, -40, 92, 38],
   draw(ctx) {
     const edge = '#14181c';

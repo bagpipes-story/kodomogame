@@ -736,7 +736,7 @@ function hairyLeg(ctx, J, W, C, seed, { chela = false, swell = 0.2 } = {}) {
 // 長節（太く ひらたい 8 前後）→ 腕節（みじかい）→ 前節 → 指節（ほそく とがる）。はさみの あし 1つい（左右 ほぼ 同じ）と あるく あし 4つい ＝ 10ぽん。
 // ズワイガニ（あしが ほそく 長い・毛が ない）・タラバガニ（とげだらけ・見える あし 8本）・ガザミ（よこに とがった ひしがた）と ちがう
 const hairycrab = {
-  group: 'crab', level: 2, similar: ['crab', 'kingcrab', 'swimmingcrab'],
+  group: 'crab', level: 2, similar: ['crab', 'kingcrab', 'swimmingcrab', 'floralEggCrab'],
   box: [-74, -65, 74, 55],
   draw(ctx) {
     const C = {
@@ -1434,7 +1434,7 @@ const blueringedoctopus = {
 //   （前の 下から のぞく しろい あしも ためしたが、からの 下に はさまった 棒に 見えたので 描かない）
 // - ハマグリ（つやつや・殻頂が まんなか・三角っぽい）や ホタテ（おうぎ形で 耳と 太い すじ）と ちがう ところを はっきり
 const manilaclam = {
-  group: 'bivalve', level: 2, similar: ['shell', 'turban', 'razorClam'],
+  group: 'bivalve', level: 2, similar: ['shell', 'turban', 'razorClam', 'cherryShell'],
   box: [-60, -47, 92, 40],
   draw(ctx) {
     const edge = '#4a3524';
@@ -1899,7 +1899,7 @@ const nudibranch = {
 // - 体柱を 大きく 見せると カップケーキや マフィンに 見えた（見なおし）ので、手前の ふちの 下に うすい かげの すじ だけ
 // - 重く ならない ように、触手は 1本ずつ 描かず、同じ 色の ものを 1つの パスに まとめる（かげ・2色の からだ・先の 光・むらさき の 5回）
 const seaanemone = {
-  group: 'anthozoa', level: 2, similar: ['coral', 'jellyfish', 'urchin'],
+  group: 'anthozoa', level: 2, similar: ['coral', 'jellyfish', 'urchin', 'beadletAnemone'],
   box: [-92, -58, 95, 52],
   draw(ctx) {
     const edge = '#4a3e1a';

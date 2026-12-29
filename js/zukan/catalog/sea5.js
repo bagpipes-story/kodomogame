@@ -181,7 +181,7 @@ const yellowtail = {
 // すがた: 左むき・よこむき（ほかの さかなと そろえる。立ちおよぎは 文で 書く）。うしろ半分だけ ゆるく 1回 うねらせる。
 // リュウグウノツカイ（あかい せびれ・かざり）・サンマ（ふたまたの おびれ・小さな ひれ）と 見分ける。比率: 全長 182・高さ 14（1/13）・あたま 23（1/8）
 const cutlassfish = {
-  group: 'perch', level: 2, similar: ['oarfish', 'saury', 'eel'],
+  group: 'perch', level: 2, similar: ['oarfish', 'saury', 'eel', 'barracuda'],
   box: [-95, -11, 93, 8],
   draw(ctx) {
     const edge = '#4a5664';
@@ -252,7 +252,7 @@ const cutlassfish = {
 // おの つけねの きいろの 中に、たおした ナイフの ような しろっぽい とげ（刃は 前むき）。
 // 比率: 体長（口先〜おの つけね）87・高さ 44・おびれ 18
 const bluetang = {
-  group: 'perch', level: 2, similar: ['clownfish', 'napoleonwrasse', 'emperorAngelfish'],
+  group: 'perch', level: 2, similar: ['clownfish', 'napoleonwrasse', 'emperorAngelfish', 'cleanerWrasse'],
   box: [-51, -31, 56, 30],
   draw(ctx) {
     const edge = '#0c1630';
