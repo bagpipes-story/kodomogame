@@ -332,7 +332,7 @@ const viperfish = {
 // 資料の 数字: 15cm くらい。みじかく 高い からだ（高さは 長さの 半分）に、長さの 1/3 を しめる 大きな あたま（骨の うねが ある）。
 // 下あごの 前の きばは とても 長い（口を とじると 上あごの あなに おさまる）。目は 小さい。はだは くろっぽく ざらざら。ひれは 小さい
 const fangtooth = {
-  group: 'fangtooth', level: 3, similar: ['anglerfish', 'viperfish', 'lanternfish'],
+  group: 'fangtooth', level: 3, similar: ['anglerfish', 'viperfish', 'lanternfish', 'flashlightFish'],
   box: [-51, -33, 58, 31],
   draw(ctx) {
     const edge = '#0c0a0a';
@@ -400,7 +400,7 @@ const fangtooth = {
 // うろこは 大きく うすくて はがれやすい（あみに かかると はだかに なる）。せびれは まんなか、その うしろに あぶらびれ。
 // からだの 下がわと おなかに 小さな まるい ひかる 点が ならび、目の 前にも 1つ
 const lanternfish = {
-  group: 'lanternfish', level: 2, similar: ['greeneye', 'hatchetfish', 'viperfish', 'barreleye'],
+  group: 'lanternfish', level: 2, similar: ['greeneye', 'hatchetfish', 'viperfish', 'barreleye', 'flashlightFish'],
   box: [-59, -26, 65, 23],
   draw(ctx) {
     const edge = '#10161c';
@@ -528,7 +528,7 @@ const hatchetfish = {
 // はだは あかちゃいろ〜えんじ。はがれやすく、むけた ところは 白い（とれた ものの すがた）。ひかる ところは ない。
 // 長い しょくわんは まっすぐだと 絵に 入らないので、1本は 右上へ・1本は 胴の 下を 左へ ゆるく まがる（カードを うめる）
 const giantSquid = {
-  group: 'squid', level: 1, similar: ['ghostSquid', 'bigfinSquid', 'vampireSquid'],
+  group: 'squid', level: 1, similar: ['ghostSquid', 'bigfinSquid', 'vampireSquid', 'diamondSquid'],
   box: [-68, -48, 61, 43],
   draw(ctx) {
     const edge = '#3c0e0a';

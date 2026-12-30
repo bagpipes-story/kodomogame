@@ -148,7 +148,7 @@ const COOK = handBody({
   bot: [[89.4, -18.8], [86.6, -14.6], [83.4, -9.4], [80.2, -4.0], [78.8, -0.6, 1], [80.0, 3.6], [82.2, 8.6], [84.6, 14.4, 1], [79.6, 12.6], [72, 9.4], [64, 6.4], [56, 4.8], [50, 4.8], [42, 5.8], [32, 7.6], [20, 9.6], [8, 11.0], [-6, 11.8], [-20, 12.2], [-34, 12.2], [-48, 12.0], [-60, 11.6], [-70, 10.6], [-77, 9.0], [-82.6, 6.8], [-86.8, 4.8], [-89.6, 3.0]],
 });
 const cookiecutterShark = {
-  group: 'shark', level: 2, similar: ['lanternShark', 'roughShark', 'greenlandShark'],
+  group: 'shark', level: 2, similar: ['lanternShark', 'roughShark', 'greenlandShark', 'swellShark'],
   box: [-91, -23, 92, 21],
   draw(ctx) {
     const edge = '#2a1a12';
@@ -252,7 +252,7 @@ const GREEN = handBody({
   bot: [[88.8, -17.0], [87.0, -13.8], [85.8, -12.0, 1], [83.6, -10.4], [80.6, -6.4], [78.2, -1.8], [77.2, 1.0, 1], [78.8, 4.6], [81.0, 8.6], [82.4, 11.8, 1], [77, 10.4], [70, 8.0], [64, 6.2], [58, 5.8], [50, 6.6], [40, 9.0], [28, 12.2], [16, 14.6], [4, 16.0], [-8, 16.6], [-20, 16.6], [-32, 16.0], [-44, 14.8], [-56, 13.2], [-66, 11.4], [-74, 9.6], [-80, 7.8], [-84.2, 6.2], [-87.4, 4.6], [-89.6, 2.8], [-90.7, 1.4]],
 });
 const greenlandShark = {
-  group: 'shark', level: 2, similar: ['sixgillShark', 'cookiecutterShark', 'megamouth'],
+  group: 'shark', level: 2, similar: ['sixgillShark', 'cookiecutterShark', 'megamouth', 'beakedWhale'],
   box: [-91, -25, 91, 24],
   draw(ctx) {
     const B = GREEN_B;
@@ -347,7 +347,7 @@ const greenlandShark = {
 // おびれは 大きく ふかく きれこみ、上下の 葉は とがる（ながさは SL の 0.33）。うろこは ざらざら（こまかく）。
 // 色: あざやかな あか（ひれも ぜんぶ あか）。わきは ぎんいろがかった ピンクで、おなかは うすい。オニキンメ（くろく みじかく きばが ある）と まちがえない ように
 const alfonsino = {
-  group: 'alfonsino', level: 1, similar: ['rosySeabass', 'kinki', 'opah'],
+  group: 'alfonsino', level: 1, similar: ['rosySeabass', 'kinki', 'opah', 'flashlightFish'],
   box: [-87, -47, 87, 39],
   draw(ctx) {
     const edge = '#6a1210';
@@ -433,7 +433,7 @@ const alfonsino = {
 const BLOB_TOP = [[-91.8, 10.0], [-91.2, 5.6], [-90.0, 0.4], [-88.2, -4.6], [-86.6, -7.6], [-85.8, -10.2], [-84.6, -13.8], [-80.6, -19.8], [-73, -25.8], [-63, -29.6], [-51, -31.0], [-39, -30.6], [-27, -28.4], [-14, -24.4], [0, -19.4], [14, -14.4], [28, -10.0], [42, -6.8], [54, -5.0], [62, -4.2]];
 const BLOB_BOT = [[62, 4.2], [54, 5.8], [42, 8.6], [28, 12.6], [14, 17.6], [0, 22.4], [-14, 25.8], [-28, 27.4], [-42, 27.6], [-54, 26.4], [-63, 24.0], [-67.6, 22.8], [-72, 22.2], [-77, 21.6], [-80.4, 21.0], [-81.6, 20.2], [-83.4, 20.7], [-86.0, 20.5], [-89.2, 18.5], [-91.2, 15.0]];
 const blobfish = {
-  group: 'blobfish', level: 2, similar: ['snailfish', 'lumpsucker'],
+  group: 'blobfish', level: 2, similar: ['snailfish', 'lumpsucker', 'wolffish'],
   box: [-87, -31, 88, 38],
   draw(ctx) {
     const edge = '#3e3c42';
@@ -658,7 +658,7 @@ const HAG_BOT = [[188.0, 2.6], [185.2, 4.6], [180, 5.4], [170, 5.6], [160, 5.8],
 // （まえは しっぽ ぜんたいを 同じ はばの うすい 白い 帯が つつみ、わっかや そで、あめの つつみがみに 見えた）
 const HAG_FOLD = [[146, -5.9], [156, -6.0], [166, -6.6], [174, -7.2], [180, -7.7], [184.6, -7.9], [188.4, -7.2], [191.4, -5.2], [193.0, -2.0], [193.2, 1.4], [192.0, 4.8], [189.4, 7.4], [185.4, 8.4], [180.4, 7.8], [174, 7.2], [164, 7.3], [152, 7.6], [140, 7.6], [128, 7.4], [118, 7.1], [110, 6.8], [104, 6.4]];
 const hagfish = {
-  group: 'hagfish', level: 2, similar: ['snipeEel', 'gulperEel', 'frilledShark'],
+  group: 'hagfish', level: 2, similar: ['snipeEel', 'gulperEel', 'frilledShark', 'wolffish'],
   box: [-93, -24, 93, 26],
   draw(ctx) {
     const P = HAG;

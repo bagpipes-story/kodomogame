@@ -330,7 +330,7 @@ const FF_ARMS = [
 ];
 const FF_W = [3.8, 3.4, 2.9, 2.3, 1.7, 1.15, 0.7];
 const fireflySquid = {
-  group: 'squid', level: 1, similar: ['bobtailSquid', 'strawberrySquid', 'giantSquid'],
+  group: 'squid', level: 1, similar: ['bobtailSquid', 'strawberrySquid', 'giantSquid', 'diamondSquid'],
   box: [-70, -18, 63, 18],
   draw(ctx) {
     const edge = '#6e2a26';
@@ -454,7 +454,7 @@ const CS_ARMS = [
 ];
 const CS_W = [9.6, 8.6, 7.2, 5.8, 4.4, 3, 1.6];
 const colossalSquid = {
-  group: 'squid', level: 2, similar: ['ghostSquid', 'giantSquid', 'fireflySquid'],
+  group: 'squid', level: 2, similar: ['ghostSquid', 'giantSquid', 'fireflySquid', 'diamondSquid'],
   box: [-98, -38, 101, 38],
   draw(ctx) {
     const edge = '#3c0c0a';
@@ -826,7 +826,7 @@ const VENT_LEGS = [
 ];
 const VENT_TWEAK = [[0, 4, -3, -6, -6], [0, -3, 4, 6, 7], [0, 3, -4, -6, -5], [0, -2, 3, 5, 6]];
 const ventCrab = {
-  group: 'ventCrab', level: 3, similar: ['yetiCrab', 'redSnowCrab'],
+  group: 'ventCrab', level: 3, similar: ['yetiCrab', 'redSnowCrab', 'kiwaCrab'],
   box: [-68, -47, 68, 45],
   draw(ctx) {
     // 色の ない からだ: 白〜クリーム色。かげは あたたかい うすい はいいろ（つやの 強い 白だと プラスチックに 見える ので 光は ひかえめ）
@@ -973,7 +973,7 @@ const ventCrab = {
 // からだは すきとおり、赤い 小さな 点（色素）が びっしり あって さくら色に 見える（あたまと あしは こい あか）。
 // おなかがわに 発光器が 160こ くらい → 小さな うすい あおの 点を おなかに そって ならべる（同じ 間かくに しない）
 const sakuraShrimp = {
-  group: 'crab', level: 1, similar: ['scampi', 'barrelShrimp', 'yetiCrab'],
+  group: 'crab', level: 1, similar: ['scampi', 'barrelShrimp', 'yetiCrab', 'botanShrimp'],
   box: [-63, -31, 96, 33],
   draw(ctx) {
     const edge = '#a8404a';

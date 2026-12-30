@@ -379,7 +379,7 @@ const MEGA_TOP = [[-91.0, 2.4], [-90.7, -2.4], [-89.4, -6.8], [-86.8, -10.8], [-
 const MEGA_BOT = [[90.0, -24.0], [86.6, -21.0], [85.0, -18.8, 1], [80.0, -15.8], [72.0, -11.2], [65.0, -6.4], [61.4, -2.8], [62.8, 2.4], [66.4, 9.0], [68.6, 13.4, 1], [63.4, 11.0], [56.0, 7.0], [50.0, 5.4], [42.0, 5.8], [32.0, 7.4], [20.0, 9.6], [8.0, 12.0], [-4.0, 14.2], [-16.0, 16.2], [-28.0, 17.6], [-40.0, 18.6], [-52.0, 19.0], [-62.0, 18.8], [-70.0, 17.8], [-77.0, 15.8], [-82.6, 13.0], [-87.2, 9.4], [-90.0, 5.8]];
 const MOUTH = [[-90.9, 3.6], [-86, 4.2], [-80, 5.2], [-73, 6.6], [-66.6, 8.2], [-62.4, 9.2], [-60.2, 9.8]];
 const megamouth = {
-  group: 'shark', level: 2, similar: ['goblinShark', 'frilledShark', 'coelacanth'],
+  group: 'shark', level: 2, similar: ['goblinShark', 'frilledShark', 'coelacanth', 'beakedWhale'],
   box: [-92, -31, 92, 35],
   draw(ctx) {
     const edge = '#241c1c';
@@ -836,7 +836,7 @@ const SLICK = handBody({
   gill: [[-40.6, -20.8], [-37.6, -12], [-36.4, -2], [-37.2, 7], [-40.4, 14.2]],
 });
 const giantSlickhead = {
-  group: 'slickhead', level: 3, similar: ['coelacanth', 'lancetfish', 'snailfish'],
+  group: 'slickhead', level: 3, similar: ['coelacanth', 'lancetfish', 'snailfish', 'wolffish'],
   box: [-91, -28, 92, 28],
   draw(ctx) {
     const edge = '#0a0e18';

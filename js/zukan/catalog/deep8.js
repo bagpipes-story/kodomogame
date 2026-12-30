@@ -755,7 +755,7 @@ const SLIT = (() => {
   return { H, R, g, at, lean, qOf };
 })();
 const slitShell = {
-  group: 'snail', level: 3, similar: ['scalyFoot', 'nautilus'],
+  group: 'snail', level: 3, similar: ['scalyFoot', 'nautilus', 'carrierShell'],
   box: [-80, -3, 62, 106],
   draw(ctx) {
     const S = SLIT;
@@ -1148,7 +1148,7 @@ const chestnutKingCrab = {
 // 白い 帯は 描かない（それは にた なかまの サガミアカザエビ）。ゆびの 先は すこし うすい だけ。
 const SC = { light: '#ffc9a6', base: '#e96f3f', dark: '#aa4422', tip: '#fff4e6', edge: '#7c2c14', groove: '#ffecd4' };
 const scampi = {
-  group: 'crab', level: 2, similar: ['sakuraShrimp', 'yetiCrab'],
+  group: 'crab', level: 2, similar: ['sakuraShrimp', 'yetiCrab', 'botanShrimp'],
   box: [-99, -61, 93, 62],
   draw(ctx) {
     const C = SC;

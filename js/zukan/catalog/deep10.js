@@ -604,7 +604,7 @@ function barrelFront(ctx) {
   stroke(ctx, hole, `rgba(${PB_LINE},0.5)`, 0.4);
 }
 const barrelShrimp = {
-  group: 'amphipod', level: 2, similar: ['sakuraShrimp', 'pyrosome'],
+  group: 'amphipod', level: 2, similar: ['sakuraShrimp', 'pyrosome', 'glassShrimp'],
   box: [-78, -42, 73, 46],
   draw(ctx) {
     barrelBack(ctx);
@@ -875,7 +875,7 @@ function carrierCrabArt(ctx, load) {
   for (const J of HOM_TONGS) homGrip(ctx, J);
 }
 const carrierCrab = {
-  group: 'crab', level: 2, similar: ['spiderCrab', 'redSnowCrab'],
+  group: 'crab', level: 2, similar: ['spiderCrab', 'redSnowCrab', 'carrierShell'],
   box: [-118, -74, 114, 80],
   draw(ctx) { carrierCrabArt(ctx, true); },
 };

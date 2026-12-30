@@ -439,7 +439,7 @@ const spiderCrab = {
 // 太い はさみ 1つい と、見える あるく あしは 3つい（4つい目は 小さく かくれる）。小さな 三角の ひたいの とげ。目は 小さい。
 // むねと はさみの 内がわに びっしり 毛（毛に つく 菌を たべる）。からだは 白〜クリーム色、毛は 菌で はいいろ〜ちゃいろっぽく 見える
 const yetiCrab = {
-  group: 'crab', level: 3, similar: ['spiderCrab', 'giantIsopod', 'scalyFoot'],
+  group: 'crab', level: 3, similar: ['spiderCrab', 'giantIsopod', 'scalyFoot', 'kiwaCrab'],
   box: [-58, -62, 58, 50],
   draw(ctx) {
     const edge = '#6a6052';
@@ -536,7 +536,7 @@ const SCALY_SPIRAL = (() => {
   return out;
 })();
 const scalyFoot = {
-  group: 'snail', level: 3, similar: ['slitShell', 'giantIsopod', 'yetiCrab'],
+  group: 'snail', level: 3, similar: ['slitShell', 'giantIsopod', 'yetiCrab', 'carrierShell'],
   box: [-55, -36, 51, 32],
   draw(ctx) {
     const edge = '#0c0c10';

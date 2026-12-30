@@ -166,7 +166,7 @@ function finMargin(ctx, base, tip, color, w) {
 const SIX_TOP = [[-91.0, 1.6], [-90.8, -1.0], [-89.4, -3.8], [-86.2, -6.4], [-81, -8.6], [-74, -10.4], [-65, -12.2], [-54, -14.0], [-42, -15.2], [-28, -15.6], [-12, -15.0], [4, -13.4], [16, -11.6], [24.4, -10.0]];
 const SIX_BOT = [[46.0, 6.6], [42.6, 7.0], [30, 8.8], [20, 10.8], [8, 12.8], [-4, 14.0], [-18, 14.6], [-32, 14.4], [-44, 13.8], [-55, 12.9], [-65, 11.8], [-73, 10.7], [-79.4, 9.4], [-84.4, 7.6], [-87.0, 6.0, 1], [-89.4, 4.4]];
 const sixgillShark = {
-  group: 'shark', level: 2, similar: ['greenlandShark', 'frilledShark'],
+  group: 'shark', level: 2, similar: ['greenlandShark', 'frilledShark', 'swellShark'],
   box: [-92, -27, 92, 27],
   draw(ctx) {
     const B = bender((x) => (x > 10 ? -3.4 * ((x - 10) / 80) ** 2 : 0));
