@@ -29,29 +29,40 @@ const norm3 = (v) => {
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const LIGHT = norm3([-0.5, -0.62, 0.62]); // 光は 左上の 手前から（ほかの 絵と 同じ）
 
+// 形の 計算は なんど 描いても 同じなので、1かいめに 計算して おぼえて おく（ずかんは 同じ 絵を 小さい 絵・影・詳細で なんども 描く）
+const kept = {};
+const once = (key, make) => (kept[key] ??= make());
+
 // 点・短い 線・形は、同じ 色を 1回で まとめて ぬる（数が 多いので、1つずつ ぬると おそい）
+// とても 小さい 点は、円では なく 同じ 広さの 6かくけいで ぬる（見た目は 同じで はやい）
+const HEX = steps(0, 5, 5).map((i) => [Math.cos((i / 3) * PI) * 1.1, Math.sin((i / 3) * PI) * 1.1]);
 function dotsAt(ctx, list, color) {
   ctx.beginPath();
   for (const [x, y, r] of list) {
-    ctx.moveTo(x + r, y);
-    ctx.arc(x, y, r, 0, PI * 2);
+    if (r < 0.3) {
+      ctx.moveTo(x + HEX[0][0] * r, y + HEX[0][1] * r);
+      for (let i = 1; i < 6; i++) ctx.lineTo(x + HEX[i][0] * r, y + HEX[i][1] * r);
+    } else {
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, PI * 2);
+    }
   }
   ctx.fillStyle = color;
   ctx.fill();
 }
-function linesAt(ctx, list, color, width) {
+function linesAt(ctx, list, color, width, cap = 'round') {
   ctx.beginPath();
   for (const l of list) l.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
-  ctx.lineCap = 'round';
+  ctx.lineCap = cap;
   ctx.lineJoin = 'round';
   ctx.stroke();
 }
 function fillPoly(ctx, pts, color) {
   ctx.beginPath();
-  pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
-  ctx.closePath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.fillStyle = color;
   ctx.fill();
 }
@@ -138,14 +149,14 @@ const diamondSquid = {
   draw(ctx) {
     const rnd = seeded(5814);
     const N = 42;
-    const arms = DS_ARMS.map((d) => ({ ...d, A: snake(dsAll(d.s), d.w, 40) }));
+    const arms = once('arms', () => DS_ARMS.map((d) => ({ ...d, A: snake(dsAll(d.s), d.w, 40) })));
     const K = ds(13, 0); // うでの つけね: ここの 近くでは 線を 出さない（あたまと 1つに つながる）
     const line = (r0 = 5, r1 = 15) => rgrad(ctx, ...K, r1, ['rgba(82,16,22,0)', DS_EDGE], ...K, r0);
 
     // ---- ながい うで（しょくわん）2本: 3ばんめと 4ばんめの うでの あいだから 出る。おなじ 太さの えの 先の 4ぶんの1だけ すこし 太く、先は まるい（01） ----
     // さいごに かさねる まくが うすく すけるので、あたまから つづいて いるのが 見える（まくの 下から 急に 出ると、ういて 見えた）
     for (const [l, v] of [[[[12, -7], [26, -14.4], [40, -19], [52, -20], [62, -21], [71, -25], [78.4, -29.8]], 1], [[[12, 7.4], [26, 17], [40, 23.4], [52, 25.2], [63, 25.4], [73, 29], [82, 33]], -1]]) {
-      const S = snake(dsAll(l), [3.6, 3.2, 3, 2.9, 2.9, 2.9, 2.9, 3.1, 3.7, 4.2, 4.2, 3.7, 2.4], 52);
+      const S = once(`long${v}`, () => snake(dsAll(l), [3.6, 3.2, 3, 2.9, 2.9, 2.9, 2.9, 3.1, 3.7, 4.2, 4.2, 3.7, 2.4], 52));
       dsLimb(ctx, S, { lift: 0.16, n: 8 });
       const e = v > 0 ? S.down : S.up;
       dotsAt(ctx, steps(38, 50, 24).map((i, k) => [...mixPt(pick(S.c, i), pick(e, i), [0.72, 0.1, 0.42][k % 3] - 0.12), 0.34]), 'rgba(255,230,216,0.92)'); // こんぼうの きゅうばん
@@ -153,7 +164,7 @@ const diamondSquid = {
     }
 
     // ---- 8本の うで ----
-    const web = ({ A, web: wide, side }) => {
+    const webShape = ({ A, web: wide, side }) => {
       // うすい まく: うでの うちがわ（きゅうばんの がわ）の ふちから はえた「うでの ふちの かわ」。先まで つづき、
       // ふちは ゆるく なみうつ。20本の ほそい すじが 支える（01・02・09・12）。芯より ずっと うすい 色に して、つばさでは なく うでに 見せる
       const E = side > 0 ? A.up : A.down; // うでは 左へ のびるので、芯の「右がわ」が 紙の 上
@@ -180,6 +191,11 @@ const diamondSquid = {
       const even = resample(rim, rim.length - 1);
       const top = steps(0, 1, 110).map((t) => mixPt(at(root, t), at(even, t), 1 + 0.055 * fold(t) * Math.min(1, t * 6)));
       const foot = steps(0, 1, 110).map((t) => at(root, t));
+      return { top, foot, fold };
+    };
+    const web = (arm) => {
+      const { side } = arm;
+      const { top, foot, fold } = once(`web${side}`, () => webShape(arm));
       fillPoly(ctx, [...foot, ...top.slice().reverse()], 'rgba(249,190,182,0.5)');
       bands(ctx, foot, top, 14, (t) => `rgba(206,70,62,${0.05 * (1 - t * 0.8)})`);
       // ひだの 明るい ところと くらい ところ（ふちが ゆれて いるので、うでから ふちへ むかって 出る）
@@ -226,7 +242,7 @@ const diamondSquid = {
     const head = dsAll([...headSide(-1), [22, 0], ...headSide(1).reverse()]);
     // まるみは どうと 同じ 光。前の ほうは うすく して うでへ とけこませる（はっきり 終わらせると、うでの 上に まるい 布を のせた ように 見えた）
     const skinAt = (q) => ramp(DS_RED, 0.26 + 0.54 * dot([DS.s * q, DS.c * q, Math.sqrt(1 - q * q)], LIGHT));
-    const across = (al) => lgrad(ctx, ...ds(6, -17), ...ds(6, 17), steps(-0.96, 0.96, 12).map((q) => css(skinAt(q), al)));
+    const across = (al) => lgrad(ctx, ...ds(6, -17), ...ds(6, 17), steps(-0.96, 0.96, 7).map((q) => css(skinAt(q), al)));
     for (let k = 0; k < 9; k++) {
       const u = 8 + k * 1.3;
       fillPoly(ctx, dsAll([[-6, -14.4], [0, -14.4], [4, -15.6], [Math.min(8, u), -16.2], [u, -15 + k * 0.7], [u + 2.6, -7 + k * 0.4], [u + 3, 0], [u + 2.6, 7 - k * 0.4], [u, 15 - k * 0.7], [Math.min(8, u), 16.2], [4, 15.6], [0, 14.4], [-6, 14.4]]), across(0.34));
@@ -257,18 +273,17 @@ const diamondSquid = {
     eye(8, -14.4, 5.4, 0.5, false);
     eye(8, 12.8, 5.6, 0.82, true);
 
-    // ---- ひれ: どうの はしから はしまで。つけねから ふちへ 20だんで 色を かえる ----
+    // ---- ひれ: どうの はしから はしまで。つけねから ふちへ 15だんで 色を かえる ----
     // 先は 左右を 1本の 線で つないでから 分ける（べつべつに ひくと、先に かどが 出た）
-    const rimAll = resample(dsAll([...DS_FIN.near, ...DS_FIN.far.slice(0, -1).reverse()]), N * 4);
+    const rimAll = once('fin', () => resample(dsAll([...DS_FIN.near, ...DS_FIN.far.slice(0, -1).reverse()]), N * 4));
     const tail = ds(DS_FIN.near[DS_FIN.near.length - 1][0], 0);
     const mid = rimAll.reduce((b, q, i) => (Math.hypot(q[0] - tail[0], q[1] - tail[1]) < Math.hypot(rimAll[b][0] - tail[0], rimAll[b][1] - tail[1]) ? i : b), 0);
     for (const sd of [-1, 1]) {
-      const edge = resample(sd > 0 ? rimAll.slice(0, mid + 1) : rimAll.slice(mid).reverse(), N);
-      const root = resample(dsAll(DS_W.map(([u, w]) => [u, w * 0.8 * sd])), N);
+      const [edge, root] = once(`fin${sd}`, () => [resample(sd > 0 ? rimAll.slice(0, mid + 1) : rimAll.slice(mid).reverse(), N), resample(dsAll(DS_W.map(([u, w]) => [u, w * 0.8 * sd])), N)]);
       const F = [...root, ...edge.slice().reverse()];
       const tone = sd > 0 ? [0.36, 0.62] : [0.6, 0.76];
       fillPoly(ctx, F, css(ramp(DS_RED, tone[1])));
-      bands(ctx, root, edge, 20, (t) => css(ramp(DS_RED, mixNum(tone[0], tone[1], t ** 0.7) + 0.05 * Math.sin(t * 5))), true);
+      bands(ctx, root, edge, 15, (t) => css(ramp(DS_RED, mixNum(tone[0], tone[1], t ** 0.7) + 0.05 * Math.sin(t * 5))), true);
       within(ctx, F, () => {
         // ゆるい 波（あつい ひれが うねって およぐ）: 明るい ところと くらい ところを ふちに そって おく
         for (const [u, v, r, rgb, a] of sd > 0
@@ -279,7 +294,7 @@ const diamondSquid = {
       });
       // 肉の すじ: つけねから ふちへ おうぎの ように（うすく。こいと 魚の ひれに 見える）
       for (const [color, d] of [['rgba(104,14,24,0.13)', 0], ['rgba(255,176,150,0.13)', 0.5]]) {
-        linesAt(ctx, steps(1, N - 4, 66).map((i) => { const k = i + d + rnd() * 0.5; const p = (t) => mixPt(pick(root, k), pick(edge, k + 1 * t), t); const [t0, t1] = [0.16 + rnd() * 0.4, 0.62 + rnd() * 0.34]; return [p(t0), p((t0 + t1) / 2), p(t1)]; }), color, 0.45);
+        linesAt(ctx, steps(1, N - 4, 66).map((i) => { const k = i + d + rnd() * 0.5; const p = (t) => mixPt(pick(root, k), pick(edge, k + 1 * t), t); const [t0, t1] = [0.16 + rnd() * 0.4, 0.62 + rnd() * 0.34]; return [p(t0), p(t1)]; }), color, 0.45, 'butt');
       }
       const pt = [[], []];
       for (let k = 0; k < 400; k++) {
@@ -293,9 +308,9 @@ const diamondSquid = {
     // ---- どう: ふとい つつ。はば方向に 22だんで まるく ぬる（ひれとの さかいは 線なしで、かげだけで つなぐ） ----
     const at = (s) => resample(dsAll(DS_W.map(([u, w]) => [u - (1 - s * s) * -2.4 * clamp(1 + u / 8), w * s])), N);
     const lim = 1;
-    const rows = steps(-lim, lim, 22).map(at);
+    const rows = once('body', () => steps(-lim, lim, 22).map(at));
     const collar = steps(-1, 1, 16).map((s) => ds(1 + 2.6 * (1 - s * s) + 1.4 * Math.exp(-((s / 0.25) ** 2)), 18.6 * s));
-    const body = [...at(-1), ...at(1).reverse(), ...collar.slice().reverse()];
+    const body = [...rows[0], ...rows[22].slice().reverse(), ...collar.slice().reverse()];
     within(ctx, head, () => { for (let k = 0; k < 8; k++) stroke(ctx, collar, 'rgba(60,6,16,0.09)', 1.5 + k * 1.1); }); // どうの ふちが あたまに おとす かげ
     rows.forEach((l, i) => {
       if (!i) return;
@@ -325,7 +340,7 @@ const diamondSquid = {
     dotsAt(ctx, pt[2], 'rgba(255,196,170,0.24)');
     // ぬれた つや（うすい ぎんいろがかった ももいろ）
     for (let k = 0; k < 9; k++) {
-      const g = snake(dsAll([[-5, -9.6], [-26, -10.6], [-48, -8.6], [-66, -5.4]]), [0.3, 1 + k * 0.7, 1.4 + k * 0.7, 1 + k * 0.6, 0.3], 24);
+      const g = once(`shine${k}`, () => snake(dsAll([[-5, -9.6], [-26, -10.6], [-48, -8.6], [-66, -5.4]]), [0.3, 1 + k * 0.7, 1.4 + k * 0.7, 1 + k * 0.6, 0.3], 24));
       shape(ctx, g.outline, 'rgba(255,226,216,0.036)');
     }
     ctx.restore();
@@ -463,7 +478,7 @@ function hull(pts) {
     const out = [];
     for (const c of list) {
       while (out.length > 1) {
-        const [a, b] = out.slice(-2);
+        const [a, b] = [out[out.length - 2], out[out.length - 1]];
         if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) break;
         out.pop();
       }
@@ -474,6 +489,7 @@ function hull(pts) {
   return [...side(p), ...side(p.reverse())];
 }
 
+const CR_TURN = steps(1, 10, 9).map((i) => [Math.cos((i / 5) * PI), Math.sin((i / 5) * PI)]); // 輪の 10この 点の むき
 // くっつけた まきがい 1つ。A → B（立体の 点。A = ほそい 先、B = 口の がわ）、w = いちばん 太い ところの 半径。
 // まき 1つずつを 輪 3つの 立体の「たる」として おくから 重ねる（こちらを むいた 貝は しぜんに みじかく 見える）
 // kind: 'auger' 先まで ほそ長い / 'spire' 口の 先に くだ（すいかん）が のびる
@@ -489,7 +505,8 @@ function crTurret(ctx, cam, A, B, w, { kind = 'auger', tint = [0, 0, 0], cords =
   // まきは 口へ むかって 大きく なる
   const cuts = steps(0, 1, count).map((k) => body * k * (0.5 + 0.5 * k));
   const slant = kind === 'spire' ? 0.14 : 0.24; // ぬいめは ななめ（まっすぐ 輪に すると、ねじや ばねに 見えた）
-  const ring = (t, r) => { const c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; return steps(0, PI * 2, 10).slice(1).map((f) => [c[0] + (nv[0] * Math.cos(f) + u[0] * (Math.sin(f) * lean + slant * Math.cos(f))) * r, c[1] + (nv[1] * Math.cos(f) + u[1] * (Math.sin(f) * lean + slant * Math.cos(f))) * r]); };
+  const unit = CR_TURN.map(([c, s]) => [nv[0] * c + u[0] * (s * lean + slant * c), nv[1] * c + u[1] * (s * lean + slant * c)]); // 半径 1の 輪（どの まきも 同じ 形なので 1回だけ 計算する）
+  const ring = (t, r) => { const [x, y] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; return unit.map((q) => [x + q[0] * r, y + q[1] * r]); };
   const sideLight = dot([nv[0], nv[1], 0], LIGHT); // ＋なら nv の がわが 明るい
   const color = (k, dim = 0) => css(ramp(CR_BONE, k - dim).map((c, i) => c + tint[i]));
   const fillAcross = (c, r, dim) => lgrad(ctx, c[0] - nv[0] * r, c[1] - nv[1] * r, c[0] + nv[0] * r, c[1] + nv[1] * r, steps(-0.95, 0.95, 6).map((q) => color(0.5 + 0.42 * (sideLight * q + 0.62 * Math.sqrt(1 - q * q)), dim)));
@@ -626,74 +643,88 @@ const crPlace = ([n, v, kind, size, o]) => {
 };
 function crDraw(ctx, cam, item) {
   const [, , kind, size, o] = item;
-  const { F, ends } = crPlace(item);
+  const { F, ends } = once(`load${item[0]}`, () => crPlace(item));
   if (ends) crTurret(ctx, cam, ends[0], ends[1], o.w, { ...o, kind });
   else if (kind === 'clam') crClam(ctx, cam, F, size, o);
   else crPebble(ctx, cam, F, size, size * o.ry, o.turn, o.base, o.seed);
+}
+
+const CR_CAM = crCam(29, -1.5, 8, -58);
+const crFacing = (n) => Math.sin(CR.end + n * PI * 2); // ＋ = 手前
+const crIsBack = ([n]) => crFacing(n) < -0.1;
+// からの まき 1つずつの 面・ふち・すじ（下の まきから 上へ）
+function crWhorls() {
+  const rnd = seeded(58);
+  const list = [];
+  for (let w = 0; w > -8; w--) {
+    const big = w === 0;
+    const us = steps(w - 1, w, big ? 102 : w > -2 ? 76 : w > -4 ? 56 : 17);
+    const vs = steps(0, 1, big ? 7 : w > -3 ? 4 : w > -5 ? 3 : 2);
+    const seen = (i) => crFacing((us[i] + us[i + 1]) / 2) > -0.8; // うらがわは 計算しない
+    const grid = us.map((n) => vs.map((v) => CR_CAM.at(crShell(n, v))));
+    const faces = [];
+    for (let i = 0; i < us.length - 1; i++) for (let j = 0; seen(i) && j < vs.length - 1; j++) {
+      const p = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]];
+      const [a, b, c, d] = p;
+      const n = norm3(cross3(sub3(d, b), sub3(c, a)));
+      if (n[2] < 0) continue;
+      const t = 0.22 + 0.7 * dot(n, LIGHT) - 0.24 * Math.max(0, 1 - ((j + 0.5) / (vs.length - 1)) * 3); // 上の ふちの すぐ 下は かげに 入る
+      const [mx, my] = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4];
+      const q = p.map(([x, y]) => { const [dx, dy] = [x - mx, y - my]; const k = 1 + 0.4 / (Math.abs(dx) + Math.abs(dy) + 0.2); return [mx + dx * k, my + dy * k]; });
+      faces.push({ z: a[2] + c[2], rim: n[2] < 0.3, p, q, color: css(ramp(CR_BONE, t)) });
+    }
+    if (!faces.length) continue;
+    faces.sort((a, b) => a.z - b.z);
+    const rim = us.map((n) => CR_CAM.at(crShell(n, 1)));
+    const on = (i) => i >= 0 && seen(Math.min(i, us.length - 2));
+    const edge = rim.map(([x, y], i) => [x, y, on(i - 1)]).filter((_, i) => on(i));
+    const lines = [];
+    for (let i = 0; i < (big ? 70 : 32); i++) {
+      const n = w - 1 + (i + rnd()) / (big ? 70 : 32);
+      if (crFacing(n) < 0.05) continue;
+      const [v0, v1] = [rnd() * 0.4, 0.55 + rnd() * 0.42];
+      lines.push(steps(v0, v1, 4).map((v) => CR_CAM.at(crShell(n - v * 0.03, v))));
+    }
+    list.push({ w, big, faces, low: hull(faces.flatMap((f) => f.p)), edge, lines, front: rim.filter((_, i) => crFacing(us[i]) > -0.1) });
+  }
+  return list;
 }
 
 const carrierShell = {
   group: 'snail', level: 2, similar: ['slitShell', 'scalyFoot', 'carrierCrab'],
   box: [-78, -59, 80, 30],
   draw(ctx) {
-    const cam = crCam(29, -1.5, 8, -58);
-    const rnd = seeded(58);
-    const facing = (n) => Math.sin(CR.end + n * PI * 2); // ＋ = 手前
-    const isBack = ([n]) => facing(n) < -0.1;
-    CR_LOAD.filter(isBack).forEach((it) => crDraw(ctx, cam, it));
+    CR_LOAD.filter(crIsBack).forEach((it) => crDraw(ctx, CR_CAM, it));
     // 下の まきから 上へ: 上の まきの ふちが 下の まきに かぶさる
-    for (let w = 0; w > -8; w--) {
-      const big = w === 0;
-      const us = steps(w - 1, w, big ? 102 : w > -2 ? 76 : w > -4 ? 56 : 17);
-      const vs = steps(0, 1, big ? 7 : w > -3 ? 4 : w > -5 ? 3 : 2);
-      const seen = (i) => facing((us[i] + us[i + 1]) / 2) > -0.8; // うらがわは 計算しない
-      const grid = us.map((n) => vs.map((v) => cam.at(crShell(n, v))));
-      const faces = [];
-      for (let i = 0; i < us.length - 1; i++) for (let j = 0; seen(i) && j < vs.length - 1; j++) {
-        const [a, b, c, d] = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]];
-        const n = norm3(cross3(sub3(d, b), sub3(c, a)));
-        if (n[2] < 0) continue;
-        faces.push({ z: a[2] + c[2], rim: n[2] < 0.3, p: [a, b, c, d], t: 0.22 + 0.7 * dot(n, LIGHT) - 0.24 * Math.max(0, 1 - ((j + 0.5) / (vs.length - 1)) * 3) }); // 上の ふちの すぐ 下は かげに 入る
-      }
-      if (!faces.length) continue;
-      faces.sort((a, b) => a.z - b.z);
-      const out = faces.flatMap((f) => f.p);
-      const rim = us.map((n) => cam.at(crShell(n, 1)));
+    for (const { w, big, faces, low, edge, lines, front } of once('whorls', crWhorls)) {
       if (!big) { // すぐ 下の まきに おちる かげ
-        const low = hull(out);
         for (let k = 0; k < 9; k++) fillPoly(ctx, low.map(([x, y]) => [x + (0.4 + k * 0.18) * CR.W ** w, y + 0.5 + k * 0.44 * CR.W ** w]), `rgba(96,68,52,${0.072 - k * 0.004})`);
       }
       // りんかくの 線（ふちに ちかい 面だけ すこし 外まで ぬって おいて、上から 面を ぬる）
       ctx.beginPath();
-      for (const { p, rim: near } of faces) if (near) { p.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.closePath(); }
-      let pen = false; // ふちの なみは 1本の 線で（面を 1まいずつ ふちどると おそい）
-      rim.forEach(([x, y], i) => { const on = seen(Math.min(i, us.length - 2)); if (on) ctx[pen ? 'lineTo' : 'moveTo'](x, y); pen = on; });
+      for (const { p, rim: near } of faces) if (near) { ctx.moveTo(p[3][0], p[3][1]); for (const [x, y] of p) ctx.lineTo(x, y); }
+      for (const [x, y, pen] of edge) ctx[pen ? 'lineTo' : 'moveTo'](x, y); // ふちの なみは 1本の 線で（面を 1まいずつ ふちどると おそい）
       ctx.strokeStyle = CR_EDGE;
       ctx.lineWidth = big ? 1.05 : 0.8;
       ctx.lineJoin = 'round';
       ctx.stroke();
-      for (const { p, t } of faces) {
-        const [mx, my] = [(p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4];
-        fillPoly(ctx, p.map(([x, y]) => { const [dx, dy] = [x - mx, y - my]; const k = 1 + 0.4 / (Math.abs(dx) + Math.abs(dy) + 0.2); return [mx + dx * k, my + dy * k]; }), css(ramp(CR_BONE, t)));
+      for (const { q, color } of faces) {
+        ctx.beginPath();
+        ctx.moveTo(q[0][0], q[0][1]);
+        for (let i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]);
+        ctx.fillStyle = color;
+        ctx.fill();
       }
       // こまかい すじ: ななめの 成長線
-      const lines = [];
-      for (let i = 0; i < (big ? 70 : 32); i++) {
-        const n = w - 1 + (i + rnd()) / (big ? 70 : 32);
-        if (facing(n) < 0.05) continue;
-        const [v0, v1] = [rnd() * 0.4, 0.55 + rnd() * 0.42];
-        lines.push(steps(v0, v1, 4).map((v) => cam.at(crShell(n - v * 0.03, v))));
-      }
       linesAt(ctx, lines, 'rgba(146,116,94,0.2)', 0.35);
-      const front = rim.filter((_, i) => facing(us[i]) > -0.1);
       stroke(ctx, front.map(([x, y]) => [x, y - 0.75]), 'rgba(255,253,246,0.7)', 0.8 * CR.W ** (w * 0.5));
       stroke(ctx, front.map(([x, y]) => [x, y + 0.1]), CR_EDGE, big ? 0.42 : 0.32); // ふちの 線が 面の かさなりで とぎれない ように、上から もう 1回
       if (w === -7) { // てっぺんの まるい つぶ
-        const [x, y] = cam.at([0, 0, -CR.H * CR.W ** -7.4]);
+        const [x, y] = CR_CAM.at([0, 0, -CR.H * CR.W ** -7.4]);
         shape(ctx, ell(x, y - 0.5, 1.7, 1.4, 14), rgrad(ctx, x - 0.6, y - 0.6, 2.6, ['#fffdf6', '#f1e6d6', '#d3bda7']), 'rgba(106,83,68,0.6)', 0.35);
       }
       // この まきの 上の もの
-      CR_LOAD.filter((it) => !isBack(it) && it[0] > w - 1 && it[0] <= w).forEach((it) => crDraw(ctx, cam, it));
+      CR_LOAD.filter((it) => !crIsBack(it) && it[0] > w - 1 && it[0] <= w).forEach((it) => crDraw(ctx, CR_CAM, it));
     }
   },
 };
