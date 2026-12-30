@@ -121,6 +121,10 @@ import * as deepCatalog7 from '../js/zukan/catalog/deep7.js';
 import * as deepCatalog8 from '../js/zukan/catalog/deep8.js';
 import * as deepCatalog9 from '../js/zukan/catalog/deep9.js';
 import * as deepCatalog10 from '../js/zukan/catalog/deep10.js';
+import * as deepCatalog11 from '../js/zukan/catalog/deep11.js';
+import * as deepCatalog12 from '../js/zukan/catalog/deep12.js';
+import * as deepCatalog13 from '../js/zukan/catalog/deep13.js';
+import * as deepCatalog14 from '../js/zukan/catalog/deep14.js';
 import { ZUKAN_TEXT as deepText } from '../js/i18n/zukan/deep.js';
 import * as dinoCatalog1 from '../js/zukan/catalog/dino.js';
 import * as dinoCatalog2 from '../js/zukan/catalog/dino2.js';
@@ -412,16 +416,16 @@ for (const id of Object.keys(freshText.species)) assert.ok(freshCatalog.SPECIES[
 assert.ok(hasZukanArt('deep'));
 {
   const seen = new Set();
-  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4], ['deep5', deepCatalog5], ['deep6', deepCatalog6], ['deep7', deepCatalog7], ['deep8', deepCatalog8], ['deep9', deepCatalog9], ['deep10', deepCatalog10]]) {
+  for (const [file, cat] of [['deep', deepCatalog1], ['deep2', deepCatalog2], ['deep3', deepCatalog3], ['deep4', deepCatalog4], ['deep5', deepCatalog5], ['deep6', deepCatalog6], ['deep7', deepCatalog7], ['deep8', deepCatalog8], ['deep9', deepCatalog9], ['deep10', deepCatalog10], ['deep11', deepCatalog11], ['deep12', deepCatalog12], ['deep13', deepCatalog13], ['deep14', deepCatalog14]]) {
     for (const id of Object.keys(cat.SPECIES)) {
       assert.ok(!seen.has(id), `${file} の ${id} が ほかの ファイルと かさなる`);
       seen.add(id);
     }
   }
 }
-const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4, deepCatalog5, deepCatalog6, deepCatalog7, deepCatalog8, deepCatalog9, deepCatalog10);
+const deepCatalog = mergeCatalogs(deepCatalog1, deepCatalog2, deepCatalog3, deepCatalog4, deepCatalog5, deepCatalog6, deepCatalog7, deepCatalog8, deepCatalog9, deepCatalog10, deepCatalog11, deepCatalog12, deepCatalog13, deepCatalog14);
 const nDeep = checkSet('deep', deepCatalog, deepText);
-assert.strictEqual(nDeep, 80); // v0.42.0 で 80種（deep9・deep10 に 11種。オオグソクムシは 外した）。v0.41.0 は 70種。v0.29.0 は 50種（足した 種類は ずかん画 だけ）
+assert.strictEqual(nDeep, 90); // v0.58.0 で 90種（deep11〜deep14 に 10種。これで 完成）。v0.42.0 で 80種（deep9・deep10 に 11種。オオグソクムシは 外した）。v0.41.0 は 70種。v0.29.0 は 50種（足した 種類は ずかん画 だけ）
 for (const id of Object.keys(deepText.species)) assert.ok(deepCatalog.SPECIES[id], `文字だけ ある: ${id}`);
 
 // きょうりゅう（v0.25.0）: 30種（バランスゲームと 同じ ID）。dino.js は なかま・タブと 描く 部品、絵は dino2〜dino5.js
