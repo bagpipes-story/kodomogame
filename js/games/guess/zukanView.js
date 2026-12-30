@@ -36,8 +36,10 @@ function softBreaks(name) {
     i >= 3 && all.length - i >= 3 && !/[ァィゥェォッャュョヮンー）]/.test(ch) ? `\u200b${ch}` : ch)).join(''));
 }
 
+// かっこの 中の「・」では 折らない（U+2060 = ここで 切らない しるし）。「イエティクラブ（キワ・／ヒルスタ）」と きれて いた（v0.58.0）
 function titleBreaks(name) {
-  return name.replace(/[^\s（）]{11,}/g, (word) => word.replace(TAILS, '\u200b$1'));
+  return name.replace(/（[^）]*）/g, (s) => s.replace(/・/g, '・\u2060'))
+    .replace(/[^\s（）]{11,}/g, (word) => word.replace(TAILS, '\u200b$1'));
 }
 
 export function openZukanView(overlay, opts) {
