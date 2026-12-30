@@ -501,6 +501,12 @@
 .kgb-guess-zukan-pic {
   width: 64px;
   height: 64px;
+  transition: opacity 0.15s;
+}
+
+/* まだ 描いて いない 小さい 絵。描けたら ふわっと 出す */
+.kgb-guess-zukan-pic.is-wait {
+  opacity: 0;
 }
 
 .kgb-guess-zukan-name {

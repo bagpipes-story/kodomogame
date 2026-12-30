@@ -604,23 +604,27 @@ export function mount(root, config, { onExit, onBack }) {
     return `${text.guessZukan}  ${found} / ${total}`;
   }
 
-  // ずかんの 1まいの 絵（見つけた 子は いろ、まだの 子は 黒い かげ）
-  function drawThumb(id, found) {
-    const art = artOf(id);
+  // ずかんの 1まいの 絵の いれもの。中の 絵は zukanView.js が 見えて いる ところから 少しずつ paintThumb で 描く
+  // （ぜんぶ いちどに 描くと、ひらいた ときに 画面が 1〜3秒 とまった。v0.60.0）
+  function blankThumb() {
     const ratio = Math.min(globalThis.devicePixelRatio || 1, 3);
     const c = document.createElement('canvas');
     c.className = 'kgb-guess-zukan-pic';
     c.width = THUMB * ratio;
     c.height = THUMB * ratio;
+    return c;
+  }
+
+  // 見つけた 子は いろ、まだの 子は 黒い かげ
+  function paintThumb(c, id, found) {
+    const art = artOf(id);
     const g = c.getContext('2d');
-    const box = art;
     const pad = art.pad;
-    const scale = Math.min(THUMB / (box.w + pad * 2), THUMB / (box.h + pad * 2)) * 0.92 * ratio;
-    g.setTransform(scale, 0, 0, scale, c.width / 2 - (box.minX + box.w / 2) * scale, c.height / 2 - (box.minY + box.h / 2) * scale);
+    const scale = Math.min(c.width / (art.w + pad * 2), c.height / (art.h + pad * 2)) * 0.92;
+    g.setTransform(scale, 0, 0, scale, c.width / 2 - (art.minX + art.w / 2) * scale, c.height / 2 - (art.minY + art.h / 2) * scale);
     art.draw(g);
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (!found) solidShadow(g, c.width, c.height);
-    return c;
   }
 
   // ずかんを ひらく（ひらいた ときに 作る。とじたら すてる）。画面は zukanView.js（v0.19.3）。
@@ -673,7 +677,8 @@ export function mount(root, config, { onExit, onBack }) {
       note: book === 'hard' ? text.guessZukanNoteHard : text.guessZukanNoteEasy,
       ids, found, tabs, allSections, detail,
       nameOf,
-      thumb: drawThumb,
+      thumb: blankThumb,
+      paint: paintThumb,
       onTap: playTap,
       signal: abort.signal,
     });

@@ -9,9 +9,10 @@
 import { text } from '../../i18n.js';
 
 const MARK_R = 11; // 番号の まるの 半径（CSS px）
+const PAINT_MS = 10; // 一覧の 小さい 絵を 1コマ（16ミリ秒）に 描く 時間の めやす。1まいは かならず 描く
 
 // opts = {
-//   title, bookLabel, note, ids, found: Set, nameOf(id), thumb(id, found) → canvas,
+//   title, bookLabel, note, ids, found: Set, nameOf(id), thumb() → からの canvas, paint(canvas, id, found) → その 中に 描く,
 //   tabs: null | [{ key, label, ids, sections: [{ label, ids }] }]（v0.19.4: 図鑑と 同じ 2だん。タブ＝目、見出し＝科）,
 //   allSections: 「ぜんぶ」タブの 見出しごとの ならび（目ごと）,
 //   detail: null | (id) → { name, groupLabel, note?, size, where, marks: [文字], points: [{ i, x, y, side? }], similar: [id], art,
@@ -52,9 +53,51 @@ export function openZukanView(overlay, opts) {
   let listScroll = 0; // 一覧に もどった とき 同じ ところを 見せる
 
   function thumbOf(id) {
-    if (!thumbs.has(id)) thumbs.set(id, opts.thumb(id, opts.found.has(id)));
+    if (!thumbs.has(id)) thumbs.set(id, newThumb(id));
     return thumbs.get(id);
   }
+
+  // 小さい 絵は、画面の 中と すぐ 近くの ものだけを、1コマに PAINT_MS ずつ 描く（v0.60.0）。
+  // ぜんぶ いちどに 描くと、絵が こまかく なるほど ひらいた ときに 画面が とまる ため
+  const waiting = new Map(); // canvas → id（まだ 描いて いない もの）
+  let frame = 0;
+
+  function newThumb(id) {
+    const c = opts.thumb();
+    c.classList.add('is-wait');
+    waiting.set(c, id);
+    return c;
+  }
+
+  function paintSome() {
+    frame = 0;
+    if (signal.aborted) return;
+    const H = overlay.clientHeight || globalThis.innerHeight;
+    const near = [];
+    for (const c of waiting.keys()) {
+      if (!c.isConnected) continue; // ほかの タブの 絵は、その タブを ひらいた ときに 描く
+      const r = c.getBoundingClientRect();
+      const far = r.top > H ? r.top - H : Math.max(0, -r.bottom);
+      if (far < H) near.push([far, c]);
+    }
+    near.sort((a, b) => a[0] - b[0]); // 見えて いる もの（far = 0）が 先。同じなら ならびの じゅん
+    const until = performance.now() + PAINT_MS;
+    let i = 0;
+    while (i < near.length && (i === 0 || performance.now() < until)) {
+      const c = near[i++][1];
+      const id = waiting.get(c);
+      waiting.delete(c);
+      opts.paint(c, id, opts.found.has(id));
+      c.classList.remove('is-wait');
+    }
+    if (i < near.length) wantPaint();
+  }
+
+  function wantPaint() {
+    if (!frame && waiting.size) frame = requestAnimationFrame(paintSome);
+  }
+  overlay.addEventListener('scroll', wantPaint, { signal, passive: true });
+  signal.addEventListener('abort', () => { cancelAnimationFrame(frame); waiting.clear(); }, { once: true });
 
   function el(tag, className, textContent) {
     const e = document.createElement(tag);
@@ -127,6 +170,7 @@ export function openZukanView(overlay, opts) {
     }
     parts.push(closeButton(text.guessZukanClose, 'close'));
     overlay.replaceChildren(...parts);
+    wantPaint();
   }
 
   // ---------- 詳細ページ ----------
@@ -254,12 +298,13 @@ export function openZukanView(overlay, opts) {
     if (d.similar.length) {
       parts.push(el('p', 'kgb-guess-zukan-sub', text.guessZukanSimilar));
       const row = el('div', 'kgb-guess-zukan-grid is-similar');
-      for (const other of d.similar) row.append(cell(other, opts.thumb(other, opts.found.has(other))));
+      for (const other of d.similar) row.append(cell(other, thumbOf(other))); // 一覧と 同じ 絵（一覧に もどると、また 一覧へ うつる）
       parts.push(row);
     }
     parts.push(closeButton(text.guessZukanBack, 'back'));
     overlay.replaceChildren(...parts);
     overlay.scrollTop = 0;
+    wantPaint();
   }
 
   // ---------- 入力（overlay に 1つ） ----------
