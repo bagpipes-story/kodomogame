@@ -6,7 +6,7 @@
 //   タップで skipWaiting → controllerchange で再読み込み（ゲーム途中に勝手に入れ替わらない）。
 // 外部通信は一切しない（同一オリジンのGETだけ扱う）。
 
-const VERSION = 'v0.58.0';
+const VERSION = 'v0.59.0';
 const CACHE_NAME = `kgb-${VERSION}`;
 
 // プリキャッシュ一覧（相対パス。tests/sw.test.js が「存在する」「漏れがない」を検査する）
@@ -69,6 +69,7 @@ const PRECACHE = [
   './js/zukan/catalog/insect4.js',
   './js/zukan/catalog/insect5.js',
   './js/zukan/catalog/insect6.js',
+  './js/zukan/catalog/insect7.js',
   './js/zukan/catalog/sea.js',
   './js/zukan/catalog/sea2.js',
   './js/zukan/catalog/sea3.js',
@@ -99,6 +100,8 @@ const PRECACHE = [
   './js/zukan/catalog/sea28.js',
   './js/zukan/catalog/sea29.js',
   './js/zukan/catalog/sea30.js',
+  './js/zukan/catalog/sea31.js',
+  './js/zukan/catalog/sea32.js',
   './js/zukan/catalog/animal.js',
   './js/zukan/catalog/animal2.js',
   './js/zukan/catalog/animal3.js',
@@ -118,6 +121,8 @@ const PRECACHE = [
   './js/zukan/catalog/animal17.js',
   './js/zukan/catalog/animal18.js',
   './js/zukan/catalog/animal19.js',
+  './js/zukan/catalog/animal20.js',
+  './js/zukan/catalog/animal21.js',
   './js/zukan/catalog/bird.js',
   './js/zukan/catalog/bird2.js',
   './js/zukan/catalog/bird3.js',
@@ -142,6 +147,7 @@ const PRECACHE = [
   './js/zukan/catalog/bird22.js',
   './js/zukan/catalog/bird23.js',
   './js/zukan/catalog/bird24.js',
+  './js/zukan/catalog/bird25.js',
   './js/zukan/catalog/fresh.js',
   './js/zukan/catalog/fresh2.js',
   './js/zukan/catalog/fresh3.js',
@@ -163,6 +169,7 @@ const PRECACHE = [
   './js/zukan/catalog/fresh19.js',
   './js/zukan/catalog/fresh20.js',
   './js/zukan/catalog/fresh21.js',
+  './js/zukan/catalog/fresh22.js',
   './js/zukan/catalog/deep.js',
   './js/zukan/catalog/deep2.js',
   './js/zukan/catalog/deep3.js',
@@ -177,6 +184,7 @@ const PRECACHE = [
   './js/zukan/catalog/deep12.js',
   './js/zukan/catalog/deep13.js',
   './js/zukan/catalog/deep14.js',
+  './js/zukan/catalog/deep15.js',
   './js/zukan/catalog/dino.js',
   './js/zukan/catalog/dino2.js',
   './js/zukan/catalog/dino3.js',
@@ -188,6 +196,8 @@ const PRECACHE = [
   './js/zukan/catalog/dino9.js',
   './js/zukan/catalog/dino10.js',
   './js/zukan/catalog/dino11.js',
+  './js/zukan/catalog/dino12.js',
+  './js/zukan/catalog/dino13.js',
   './js/zukan/catalog/herp.js',
   './js/zukan/catalog/herp2.js',
   './js/zukan/catalog/herp3.js',
@@ -206,6 +216,7 @@ const PRECACHE = [
   './js/zukan/catalog/herp16.js',
   './js/zukan/catalog/herp17.js',
   './js/zukan/catalog/herp18.js',
+  './js/zukan/catalog/herp19.js',
   './js/zukan/catalog/plant.js',
   './js/zukan/catalog/plant2.js',
   './js/zukan/catalog/plant3.js',
@@ -231,6 +242,7 @@ const PRECACHE = [
   './js/zukan/catalog/plant23.js',
   './js/zukan/catalog/plant24.js',
   './js/zukan/catalog/plant25.js',
+  './js/zukan/catalog/plant26.js',
   './js/games/abc/game.js',
   './js/games/abc/ui.js',
   './js/games/balance/animal.js',

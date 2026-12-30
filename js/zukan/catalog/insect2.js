@@ -6,15 +6,14 @@
 // - 同じ なかまでも 形を 使いまわさない（はねの 形・ツノ・あごは 種類ごとに 決める）
 // なかま（GROUPS）と 目（ORDERS）は insect.js。registry.js が 2つの ファイルを 1つに まとめる
 
-import {
-  PI, sym, ell, trace, shape, stroke, disc, oval, within, both,
-  vgrad, hgrad, rgrad, gloss, limb, leg, antenna, compoundEye, dots, seeded, fill3d, bbox, ribbon,
-} from '../draw.js';
+import { PI, sym, ell, shape, stroke, disc, oval, within, both, hgrad, rgrad, gloss, limb, leg, antenna, compoundEye, dots, seeded, fill3d, ribbon } from '../draw.js';
 import {
   dorsalBeetle, striae, speckle, stagAntenna, scarabAntenna, mandRidge, canthus, clearWing,
   cicada, CICADA_LEGS, dragonfly, dragonHead, butterfly, wingVeins, farSide, threadAntenna,
   plate, slimLeg, jumpLeg, tegmen, sideAbdomen, palps, mantisSide,
 } from './insect.js';
+// v0.59.0 で 描きなおした 絵。まえの 絵は 消し、いちらんの じゅんばんを 変えない ために ここへ 読みこむ
+import { giantHornet } from './insect7.js';
 
 // ---------- 甲虫（真上から） ----------
 
@@ -1315,58 +1314,6 @@ const wideMantis = {
 
 // ---------- ハチ・アリ（真上から。はたらきバチ・はたらきアリの すがた） ----------
 
-// オオスズメバチ: にほんで いちばん 大きい ハチ。あたまが 大きく オレンジいろ。むねは こげちゃ。
-// おなかは オレンジと こげちゃの しま。はねは ちゃいろっぽく すきとおる
-const giantHornet = {
-  group: 'bee', level: 1, similar: ['paperWasp', 'honeybee', 'carpenterBee'],
-  box: [-80, -60, 80, 46],
-  draw(ctx) {
-    const edge = '#1a0c02';
-    const orange = ['#ffd67e', '#f29c24', '#a85c0c'];
-    const dark = ['#6c4628', '#2e1808', '#0c0502'];
-    const legC = '#3a1e0a';
-    both(ctx, () => {
-      const hw = [[7, -13], [24, -11], [42, -9.5], [51, -6], [45, -2], [24, -3.5], [8, -8]];
-      clearWing(ctx, hw, 'rgba(196,130,50,0.36)', 'rgba(90,50,16,0.7)', [[[8, -11.5], [28, -9], [47, -6]], [[8, -9.5], [26, -5.5]]], 0.6);
-      const fw = [[7, -23], [26, -34], [52, -43], [70, -45], [77, -40], [69, -32], [46, -22], [24, -14.5], [8, -15.5]];
-      clearWing(ctx, fw, 'rgba(196,130,50,0.4)', 'rgba(90,50,16,0.7)', [
-        [[8, -22], [28, -32.5], [54, -41], [70, -42.5]], [[8, -20], [28, -26], [46, -31]], [[8, -18], [26, -19.5], [42, -24]],
-        [[46, -31], [56, -36], [66, -39]], [[42, -24], [54, -28], [64, -33]], [[46, -31], [42, -24]], [[56, -36], [54, -28]], [[28, -32.5], [28, -26]], [[66, -39], [64, -33]],
-      ], 0.6);
-    });
-    both(ctx, () => {
-      const opt = { tarsi: 5, claw: 1.2, tarsusColor: '#c88a2a' };
-      leg(ctx, [[6, -20], [17, -26], [23, -35], [27, -44]], [2.8, 2.1, 1.2], legC, edge, opt);
-      leg(ctx, [[7, -12], [21, -9], [28, 0], [34, 7]], [2.8, 2.1, 1.2], legC, edge, opt);
-      leg(ctx, [[7, -6], [19, 3], [26, 17], [31, 31]], [3, 2.3, 1.3], legC, edge, opt);
-    });
-    const abd = sym([[0, -3], [8, -2], [12.6, 5], [13.6, 16], [11.6, 28], [7, 37], [0, 42, 1]]);
-    fill3d(ctx, abd, orange, edge, 0.7);
-    within(ctx, abd, () => {
-      for (const [y0, y1] of [[1.5, 8], [12.5, 18], [22, 26.5], [30, 33]]) {
-        ctx.fillStyle = 'rgba(52,26,8,0.94)';
-        ctx.beginPath();
-        trace(ctx, [[-16, y0], [0, y0 + 1.4], [16, y0], [16, y1], [0, y1 + 1.4], [-16, y1]], true, 0.3);
-        ctx.fill();
-      }
-    });
-    const th = ell(0, -17, 11, 12.5, 24);
-    fill3d(ctx, th, dark, edge, 0.7);
-    speckle(ctx, th, 120, 0.4, 'rgba(200,150,80,0.25)', 361);
-    oval(ctx, 0, -7.5, 5, 2.2, 'rgba(150,90,36,0.7)');
-    // 大きな オレンジの あたま
-    const head = sym([[0, -44], [7, -43.6], [12.4, -40], [13.4, -34], [9.6, -30], [0, -29.4]]);
-    fill3d(ctx, head, orange, edge, 0.7);
-    both(ctx, () => {
-      compoundEye(ctx, 11.6, -37.4, 2.4, 4.8, '#2a160a', -0.2);
-      shape(ctx, [[1.5, -43.6], [6.5, -44], [3.5, -48.4, 1]], '#3a1a08', edge, 0.5); // 大あご
-      stroke(ctx, [[3, -42], [7, -50]], '#5a2e0e', 1.5, false);
-      antenna(ctx, [[7, -50], [12, -55], [17, -57], [21, -56]], 1.4, 1.1, '#5a2e0e', { beads: 8 });
-    });
-    dots(ctx, [[0, -36.5], [-2, -34.5], [2, -34.5]], 0.8, '#2a160a');
-    gloss(ctx, abd, -5, 12, 10, 0.25);
-  },
-};
 
 // クマバチ（オス）: まるく ふとい からだ。むねは きいろい 毛で ふさふさ。おなかは くろく つやが ある。
 // はねは くろっぽく、むらさきに ひかる。オスは めが 大きく、かおに きいろい 三角
@@ -1519,7 +1466,6 @@ export const MARK_POINTS = {
   moleCricket: [[26, -38], [-8, -16], [-7, 6], [9, 58]],
   giantKatydid: [[28, -17], [30, -50], [-10, -17]],
   wideMantis: [[14, -8], [40, 6], [-37, -9], [-26, -14]],
-  giantHornet: [[-8, -38], [9, 22], [50, -34], [-8, -17]],
   carpenterBee: [[-8, -12], [10, 20], [46, -24], [0, -29]],
   carpenterAnt: [[-4, -14], [16, -52], [0, 4.6], [8, 26]],
 };

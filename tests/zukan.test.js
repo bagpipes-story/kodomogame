@@ -521,4 +521,20 @@ assert.strictEqual((await loadZukanSet('sea')).ids.length, 200);
 assert.strictEqual((await loadZukanSet('animal')).name('bear'), 'ヒグマ');
 assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ');
 
+// 描きなおした 絵（v0.59.0）: 新しい ファイルの 絵が、前から ある ファイルを とおして ほんとうに つかわれて いる こと（古い 絵に もどって いない こと）
+for (const [catalog, files] of [
+  [insectCatalog, ['insect7']], [seaCatalog, ['sea31', 'sea32']], [animalCatalog, ['animal20', 'animal21']], [birdCatalog, ['bird25']], [freshCatalog, ['fresh22']],
+  [deepCatalog, ['deep15']], [dinoCatalog, ['dino12', 'dino13']], [herpCatalog, ['herp19']], [plantCatalog, ['plant26']],
+]) {
+  for (const file of files) {
+    const cat = await import(`../js/zukan/catalog/${file}.js`);
+    for (const [id, sp] of Object.entries(cat.SPECIES)) {
+      assert.strictEqual(catalog.SPECIES[id], sp, `${file}: ${id} が 古い 絵の まま`);
+      assert.ok(cat.MARK_POINTS[id], `${file}: ${id} の 見分けポイントの 場所が ない`);
+    }
+  }
+}
+// フクロウは とりと どうぶつの 両方に いる。同じ 鳥が べつの すがたに 見えない ように、絵は 1つを いっしょに つかう
+assert.strictEqual(animalCatalog.SPECIES.owl.draw, birdCatalog.SPECIES.owl.draw);
+
 console.log(`zukan.test.js: all passed (insect ${n}, sea ${nSea}, animal ${nAnimal}, bird ${nBird}, fresh ${nFresh}, deep ${nDeep}, dino ${nDino}, herp ${nHerp}, plant ${nPlant})`);
