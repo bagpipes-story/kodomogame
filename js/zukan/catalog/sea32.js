@@ -129,12 +129,13 @@ const coat = (lit, r, tones, vary = 0.2) => {
 };
 
 const SEA = 4; // 水めんの 高さ（まよこ）
-const BODY = [[-75, -20, 3], [-72.5, -18, 9.5], [-67, -14, 15.5], [-58, -10, 19.5], [-46, -9, 20], [-26, -7, 20.5], [0, -6, 20.5], [24, -5, 20], [42, -4.4, 19.6], [55, -2.6, 15], [64, -1, 9], [71, 0.4, 5]];
+// くびは 耳の うしろから はじめ、まるく ふくらんで かたへ つづく（耳の 下から はじめると かどと すきまが でき、あたまを のせた ように 見えた）
+const BODY = [[-62, -36, 5], [-64, -30, 10.5], [-65, -23.5, 14.5], [-63.6, -16.6, 17], [-57, -10.8, 19.2], [-46, -9, 20], [-26, -7, 20.5], [0, -6, 20.5], [24, -5, 20], [42, -4.4, 19.6], [55, -2.6, 15], [64, -1, 9], [71, 0.4, 5]];
 const TAIL = [[44, -5, 10], [54, -4, 11], [64, -2, 9.4], [78, 0.5, 8], [92, 2.5, 6], [103, 3.6, 3.6], [109, 4, 1.4]];
 
 function buildOtter() {
   const body = furTube(BODY, {
-    rows: 54, cols: 30, len: 6.8, width: 1.45, seed: 5,
+    rows: 51, cols: 29, len: 7, width: 1.45, seed: 5,
     color: (s, v, lit, r, q) => {
       // のど（あごの すぐ 下）は 顔と おなじ しろっぽい 毛、むねは 銀いろがかって、おなかから しっぽは こい ちゃいろ（写真 04）
       const front = 1 - ease(s + (q - 0.5) * 0.06, 0.14, 0.46);
@@ -149,6 +150,8 @@ function buildOtter() {
     body, tail,
     near: arm([[-37, -8, 11], [-26, -3, 10.5], [-15, -5, 9], [-9, -12, 7], [-6, -19, 5.4]], 21),
     far: arm([[-34, -20, 11], [-27, -30, 9], [-20, -39, 7], [-13, -45, 5.4]], 22, -0.1),
+    // てくびの 毛は 手の つけねに かぶせる（手が あとから つけた 箱に 見えない）
+    farWrist: arm([[-20, -35.6, 6], [-14.6, -41.4, 5.6], [-10.6, -44.4, 5], [-7.6, -44, 4]], 25, -0.06, { pale: 0.3, rows: 9, cols: 11 }),
     thigh: arm([[53, 7, 11], [50, -1, 12.5], [44, -9, 11.5], [38, -14.4, 8.6], [34.5, -17.4, 5.6], [33, -18.8, 3]], 23, 0.06, { pale: 0.25, from: 0.04, rows: 26, cols: 20 }),
     farThigh: arm([[45, -8, 11], [45, -17, 10], [43, -25, 7.4], [41.5, -30, 6]], 24, -0.1, { pale: 0.1 }),
     throat: throatFur(),
@@ -167,8 +170,10 @@ function throatFur() {
   const list = [];
   for (let i = 0; i < 620; i++) {
     const f = 1 - i / 620; // 1 = あごから 遠い ほう（先に 描く）
-    const a = lerp(26, 120, rnd()) * D;
-    const p = hp(Math.cos(a) * (HEAD.rx - 3 + f * 15), Math.sin(a) * (HEAD.ry - 3 + f * 13));
+    const a = lerp(14, 176, rnd()) * D;
+    // 耳の 下（左）では あたまの すぐ そばだけに はやす（遠くまで ならべると 毛が からだの 外に うく）
+    const g = f * lerp(1, 0.1, ease(a / D, 96, 150));
+    const p = hp(Math.cos(a) * (HEAD.rx - 3 + g * 15), Math.sin(a) * (HEAD.ry - 3 + g * 13));
     const dir = lerp(a, 0.35, 0.45) + (rnd() - 0.5) * 0.5;
     const lit = 0.62 - Math.sin(a) * 0.3 + (rnd() - 0.5) * 0.16 - 0.26 * Math.exp(-((f - 0.12) ** 2) * 60);
     const c = lit < 0.5 ? mixC(FUR.brow, FUR.tan, lit * 2) : mixC(FUR.tan, FUR.cream, (lit - 0.5) * 2);
@@ -180,7 +185,7 @@ function throatFur() {
 // ところどころの ぬれて 光る 毛（上の ほうだけ）
 function shineHairs(T) {
   const rnd = seeded(77);
-  return Array.from({ length: 420 }, () => {
+  return Array.from({ length: 360 }, () => {
     const k = Math.floor((0.12 + rnd() * 0.82) * 79);
     const v = -0.85 + rnd() * 1.1;
     const [t, r] = [T.N[k], T.R[k]];
@@ -237,9 +242,9 @@ function buildFace() {
   return bundle(list, 420);
 }
 
-// うしろあし: ひらたい 大きな ひれ。base = 足くび、deg = 先の むき、L = いちばん 長い ゆびまで、W = 先の はばの 半分。
-// いちばん 外の ゆび（上の ふち）が うちの ゆびの 1.4ばい 長く、先の ふちは ななめ。みずかきは ゆびの 先の 近くまで はる（写真 04・11）。
-// ゆびを 1本ずつ ふかく わけると、人の 手や ソーセージに 見えた
+// うしろあし: ひらたい 大きな ひれ。[bx, by] = 足くび、deg = 先の むき、L = いちばん 長い ゆびまで、W = 先の はばの 半分。
+// いちばん 外の ゆび（上の ふち）が うちの ゆびの 1.4ばい 長く、先の ふちは ななめ。みずかきは ゆびの 先まで はり、毛も 先まで はえる（写真 04・11）。
+// ゆびの あいだを 切れこませたり、つめを 外へ つき出したり すると、人の 手や てぶくろに 見えた。先は あさい なみに して、ゆびは うっすら すじだけで 見せる
 function buildPaddle([bx, by], deg, L, W, seed, k = 1) {
   const [c, s] = [Math.cos(deg * D), Math.sin(deg * D)];
   const sg = c < 0 ? 1 : -1; // 上の ふちを v = -1 に する
@@ -253,9 +258,9 @@ function buildPaddle([bx, by], deg, L, W, seed, k = 1) {
   const tips = [];
   toes.forEach((v, i) => {
     const r = reach(v);
-    out.push(edge(r - 1.3, v - 0.17), edge(r - 0.1, v), edge(r - 1.3, v + 0.17));
-    tips.push([edge(r - 1.2, v), edge(r + 1.1, v)]);
-    if (i < 4) out.push(edge((r + reach(toes[i + 1])) / 2 - 2, (v + toes[i + 1]) / 2));
+    out.push(edge(reach(v - 0.11) - 0.2, v - 0.11), edge(reach(v + 0.11) - 0.2, v + 0.11));
+    tips.push([edge(r - 1.9, v), edge(r - 0.7, v)]);
+    if (i < 4) out.push(edge((r + reach(toes[i + 1])) / 2 - 0.9, (v + toes[i + 1]) / 2));
   });
   out.push(edge(L * 0.52, 1), edge(L * 0.28, 1), edge(-5, 1));
   const rnd = seeded(seed);
@@ -266,24 +271,26 @@ function buildPaddle([bx, by], deg, L, W, seed, k = 1) {
       const u = lerp(-4, reach(v) - 2.4, (i + rnd()) / 26);
       const f = clamp(u / L);
       const near = Math.min(...toes.map((t) => Math.abs(v - t))); // 0 = ゆびの 上、0.2 = みずかきの まんなか
-      const l = 0.44 + 0.14 * (1 - ease(f, 0.02, 0.45)) - v * 0.2 + (0.1 - near) * 1.1 * ease(f, 0.3, 0.7) - 0.14 * ease(f, 0.55, 1) + (rnd() - 0.5) * 0.14;
+      const l = 0.44 + 0.14 * (1 - ease(f, 0.02, 0.45)) - v * 0.2 + (0.1 - near) * 0.9 * ease(f, 0.3, 0.8) - 0.1 * ease(f, 0.6, 1) + (rnd() - 0.5) * 0.14;
       const col = l < 0.4 ? mixC(FUR.deep, FUR.dark, l / 0.4) : mixC(FUR.dark, FUR.warm, (l - 0.4) / 0.6);
       const [p, q] = [edge(u, v), edge(u + 3 + rnd() * 1.6, v + (rnd() - 0.5) * 0.12)];
       list.push([tuft(p, Math.atan2(q[1] - p[1], q[0] - p[0]), Math.hypot(q[0] - p[0], q[1] - p[1]), 1.05), tone(col, k)]);
     }
   }
-  return { out, fur: bundle(list), tips, web: toes.slice(0, 4).map((v, i) => [edge(L * 0.46, (v + toes[i + 1]) / 2), edge((reach(v) + reach(toes[i + 1])) / 2 - 3, (v + toes[i + 1]) / 2)]), top: out.slice(0, 5) };
+  return { out, fur: bundle(list), tips, bones: toes.flatMap((v) => [1.5, 0.7].map((w) => snake([edge(L * 0.3, v * 0.8), edge(L * 0.5, v * 0.95), edge(reach(v) - 2.4, v)], [0.05, w, w, 0.3], 8).outline)), top: out.slice(0, 5) };
 }
 // ひれの はば（足くび → 先）
-const curveW = (t) => lerp(0.62, 1, ease(t, 0.05, 0.75));
-function paddle(ctx, { out, fur, tips, web, top }) {
+const curveW = (t) => lerp(0.56, 1.1, ease(t, 0.05, 0.95));
+function paddle(ctx, { out, fur, tips, bones, top }) {
   shape(ctx, out, css(FUR.dark), '#1a100a', 0.9);
   within(ctx, out, () => {
     paintFur(ctx, fur);
-    for (const l of web) for (const w of [2, 1.2, 0.5]) stroke(ctx, l, 'rgba(14,8,5,0.15)', w);
+    // ゆびの ほね: みずかきの 下で うっすら もり上がる
+    for (const b of bones) shape(ctx, b, 'rgba(170,138,108,0.13)', null);
     stroke(ctx, top, 'rgba(190,166,140,0.28)', 1.6);
   });
-  for (const [p, q] of tips) stroke(ctx, [p, q], '#120b07', 0.6);
+  // つめは 小さく、ふちの 中に おさめる
+  for (const [p, q] of tips) stroke(ctx, [p, q], '#0f0906', 0.75);
 }
 
 // アサリに にた 二枚貝。(x, y) = まんなか、r = 大きさ、rot = ちょうつがいの むき
@@ -466,6 +473,7 @@ export const otter = {
     paintFur(ctx, O.throat);
     clam(ctx, -3, -32, 9.4, 0.3);
     paw(ctx, O.farPaw);
+    paintFur(ctx, O.farWrist.fur);
     above();
     part(O.near, css(FUR.dark), true);
     ctx.restore();
