@@ -252,9 +252,10 @@ function amaSkin(x, y, r) {
   return mix(c, AB, ramp(b, 0.48, 0.74) * (1 - ramp(w, 0.34, 0.8)) * 0.56, c);
 }
 // とげ: [くびの どこ（0 = つけね、1 = あたま）, 長さ, うしろへの たおれ, はば]。長さも 間も すこしずつ ちがう。くびの どこでも うしろへ 25〜35度 たおす（くびが 下がる 前の ほうでは まっすぐ 上、かたでは ななめ うしろに 見える）
-const SPINES = [[0.965, 6, 0.62, 1.5], [0.875, 10.6, 0.6, 1.8], [0.78, 15.6, 0.56, 2.1], [0.68, 19.6, 0.55, 2.35], [0.575, 21.8, 0.5, 2.5], [0.47, 21, 0.5, 2.5], [0.365, 18.2, 0.48, 2.4], [0.262, 14, 0.46, 2.2], [0.165, 9.6, 0.46, 2], [0.075, 6.2, 0.5, 1.8]];
+// さいごの 数 = つけねの よこの 場所（−1〜1）。かたの ほうほど 1に よせる: かたでは くびが 太いので、同じ 数だと わきばらに ささった とげに 見えた。本物は せぼねの 一部なので、どの とげも せなかの 線の すぐ 下から はえる
+const SPINES = [[0.965, 6, 0.62, 1.5, 0.66], [0.875, 10.6, 0.6, 1.8, 0.66], [0.78, 15.6, 0.56, 2.1, 0.67], [0.68, 19.6, 0.55, 2.35, 0.68], [0.575, 21.8, 0.5, 2.5, 0.69], [0.47, 21, 0.5, 2.5, 0.71], [0.365, 18.2, 0.48, 2.4, 0.74], [0.262, 14, 0.46, 2.2, 0.79], [0.165, 10, 0.46, 2, 0.85], [0.075, 7, 0.5, 1.75, 0.95]];
 // とげの 芯の 線。v = つけねの よこの 場所（−1〜1）。はじめは 太く 立ち、先ほど うしろへ そる
-function spineLine([t, l, lean], v, dx0, dy0, from = 0) {
+function spineLine([t, l, lean, , v], dx0, dy0, from = 0) {
   const [x, y, w, dx, dy] = onTube(AMA.neck, t);
   const a = Math.atan2(dx, -dy) + lean - 0.1;
   const [c, s] = [Math.cos(a), Math.sin(a)];
@@ -269,11 +270,12 @@ function growSpine(ctx, L, w) {
   const [ux, uy] = [(p[0] - o[0]) / l, (p[1] - o[1]) / l];
   const P = (u, v) => [o[0] + ux * u - uy * v, o[1] + uy * u + ux * v];
   const top = 1 + l * 0.8;
-  shape(ctx, [P(-3.4, -w * 1.7), P(-1, -w * 0.86), P(top * 0.4, -w * 0.52), P(top, -w * 0.4), P(top, w * 0.4), P(top * 0.4, w * 0.52), P(-1, w * 0.86), P(-3.6, w * 1.8)], lgrad(ctx, ...P(-3.6, 0), ...P(top, 0), ['rgba(166,90,58,0)', 'rgba(166,90,58,0.95)', 'rgba(170,94,60,0.6)', 'rgba(170,94,60,0)']), null);
+  shape(ctx, [P(-3, -w * 1.5), P(-1, -w * 0.84), P(top * 0.4, -w * 0.52), P(top, -w * 0.4), P(top, w * 0.4), P(top * 0.4, w * 0.52), P(-1, w * 0.84), P(-3.2, w * 1.55)], lgrad(ctx, ...P(-3.2, 0), ...P(top, 0), ['rgba(166,90,58,0)', 'rgba(166,90,58,0.95)', 'rgba(170,94,60,0.6)', 'rgba(170,94,60,0)']), null);
   const side = (s, a, k) => {
     const nx = (e[1] - o[1]) / Math.hypot(e[0] - o[0], e[1] - o[1]);
     const ny = -(e[0] - o[0]) / Math.hypot(e[0] - o[0], e[1] - o[1]);
-    taper(ctx, [P(-3, w * 1.4 * s), P(-0.4, w * 0.72 * s), P(l, w * 0.42 * s), [q[0] - nx * w * 0.24 * s, q[1] - ny * w * 0.24 * s], e], `rgba(44,18,12,${a})`, k);
+    // すその 線は みじかく 止める（わきばらまで のばすと、よこから はりつけた とげに 見える）
+    taper(ctx, [P(-2, w * 1.14 * s), P(-0.2, w * 0.7 * s), P(l, w * 0.42 * s), [q[0] - nx * w * 0.24 * s, q[1] - ny * w * 0.24 * s], e], `rgba(44,18,12,${a})`, k);
   };
   side(1, 0.9, 0.4);
   side(-1, 0.8, 0.28);
@@ -288,7 +290,7 @@ export const amargasaurus = {
     groundShadow(ctx, -34, 60, 54.4);
     // むこうの 列: 手前の とげの すぐ うしろに 同じ むきで ならべ、すこし 前と 上へ ずらして くらく する（とげの 間に おくと 1れつの ぎざぎざに 見える）
     for (const s of SPINES) {
-      const L = spineLine(s, 0.62, -2.1, -1.4, -4 / s[1]); // つけねは からだの うしろまで のばす（ういて 見えない ように）
+      const L = spineLine(s, -2.1, -1.4, -4 / s[1]); // つけねは からだの うしろまで のばす（ういて 見えない ように）
       spike(ctx, L, s[3], ['#5e2f20', '#7d583c', '#6d4a36', '#36201a', '#1c100e'], { fat: 1.4, edge, glow: 0.14 });
     }
     const dim = (x, y, r) => mix(AM, AD, ramp(y + r * 8, 18, 50), TINT);
@@ -303,7 +305,7 @@ export const amargasaurus = {
     const at = (t, v) => { const [x, y, w, dx, dy] = onTube(neck, t); return [x - dy * v * w, y + dx * v * w]; };
     const run = (v, t0, t1) => Array.from({ length: 7 }, (_, i) => at(t0 + ((t1 - t0) * i) / 6, v));
     const H = (x, y) => hd([[x, y]])[0];
-    const near = SPINES.map((s) => spineLine(s, 0.62, 0, 0));
+    const near = SPINES.map((s) => spineLine(s, 0, 0));
     const body = relief('amargasaurusBody', outline, {
       g: 0.88, cell: 0.98, skin: amaSkin, seed: 5, fine: [[...H(9, 0), 11, 0.52]], under: '#4e281c', lit: 1.14, rough, plump: 11,
       bumps: [
@@ -353,6 +355,6 @@ export const amargasaurus = {
 export const SPECIES = { mamenchisaurus, amargasaurus };
 export const MARK_POINTS = {
   mamenchisaurus: [[-45, -22, 1], [15, 8.4, 1], [-89.6, -58.2, 1]],
-  amargasaurus: [[-43, -15.6, 1], [-50, 11, -1], [99, -6, -1]],
+  amargasaurus: [[-42.8, -10, 1], [-50, 11, -1], [101, -6, -1]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) if (SPECIES[id]) SPECIES[id].marks = pts;

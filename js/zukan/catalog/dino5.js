@@ -4,10 +4,11 @@
 // あしは ikLeg（ほねの 長さと 足を おく 場所）、むこうがわの あしは 先に こい 色。りゅうきゃくるいの あしは ゾウの ような 柱で、まるい 足。
 // 同じ 組み方でも 体の 比率と すがたは 種類ごとに 決める（かげだけで 見分けられる ように）
 
-import {
-  PI, ell, shape, stroke, disc, within, vgrad, lgrad, rgrad, seeded, volume, blob, chain, bbox, sprinkle,
-} from '../draw.js';
-import { G, groundShadow, baseFill, bulge, openEdge, ikLeg, pebbles, dinoEye } from './dino.js';
+import { PI, ell, shape, stroke, disc, within, vgrad, lgrad, rgrad, seeded, volume, blob, chain, sprinkle } from '../draw.js';
+import { G, groundShadow, baseFill, bulge, ikLeg, pebbles, dinoEye } from './dino.js';
+// v0.60.0 で 描きなおした 絵。まえの 絵は 消し、いちらんの じゅんばんを 変えない ために ここへ 読みこむ
+import { diplodocus } from './dino22.js';
+import { mamenchisaurus, amargasaurus } from './dino23.js';
 
 // ---------- 部品（この ファイルだけ） ----------
 
@@ -78,16 +79,6 @@ function paintQuad(ctx, Q, o, inside = null) {
   volume(ctx, body, { dark: 0.15, wide: 3.6, light: 0.08 });
   shape(ctx, body, null, o.edge, 0.6);
   return body;
-}
-
-// りゅうきゃくるいの 足の つめ: まえあしは おやゆびの つめ 1つ（前がわ）、うしろあしは 3つ
-function sauroNails(ctx, Q, s = 1) {
-  for (const [J, f] of [[Q.farF, '#3e3a2c'], [Q.nearF, '#4a4434']]) {
-    const [x] = J[3];
-    shape(ctx, [[x - 3.8 * s, G - 0.8 * s], [x - 4.8 * s, G - 2 * s], [x - 4.2 * s, G - 3.1 * s], [x - 2.8 * s, G - 2.6 * s], [x - 2.6 * s, G - 1 * s]], f, 'rgba(26,22,14,0.7)', 0.35);
-  }
-  nails(ctx, Q.nearH, 3, 1.7 * s);
-  nails(ctx, Q.farH, 2, 1.6 * s, '#3e3a2c');
 }
 
 // 点の 列の まんなかの 点（関節の 列などから 印の 場所を 作る）
@@ -177,259 +168,6 @@ const brachiosaurus = {
     }
     nails(ctx, BRACHIO.nearH, 3, 1.7);
     nails(ctx, BRACHIO.farH, 2, 1.6, '#3e3a2c');
-  },
-};
-
-// くびの ぬり（りゅうきゃくるい）: 下がわ（のど）の うすい 色・上の ふちの 光・よこの しわ。くびの むきに 直角な むきで ずらす
-function neckShade(ctx, N, belly = '214,214,186') {
-  const side = (k) => N.map(([x, y, r], i) => {
-    const [ax, ay] = N[Math.max(0, i - 1)];
-    const [bx, by] = N[Math.min(N.length - 1, i + 1)];
-    const l = Math.hypot(bx - ax, by - ay) || 1;
-    // 法線は のどがわ（芯の むきを 右へ 90°。あたまが 左上の とき 下がわ）
-    let nx = -(by - ay) / l;
-    let ny = (bx - ax) / l;
-    if (ny < 0) { nx = -nx; ny = -ny; }
-    return [x + nx * r * k, y + ny * r * k];
-  });
-  stroke(ctx, side(0.72), `rgba(${belly},0.4)`, 2.2);
-  stroke(ctx, side(-0.62), 'rgba(255,255,236,0.1)', 1.2);
-  for (let i = 1; i < N.length - 1; i++) {
-    const [x, y, r] = N[i];
-    stroke(ctx, [[x - r * 0.5, y + r * 0.2], [x + r * 0.2, y + r * 0.55], [x + r * 0.7, y + r * 0.2]], 'rgba(40,40,30,0.22)', 0.45);
-  }
-}
-
-// ---------- ディプロドクス（真横・左むき・あるく すがた） ----------
-// 資料の 数字（1m ≒ 8 として 描く）: 全長 25m。こし（上）が いちばん 高く 4m くらい、かたは 3m で ひくい。
-// あしの ほね: 上うで 0.95m・前うで 0.65m ／ もも 1.54m・すね 0.97m（まえあしが ずっと みじかい）。くびは 6m で 前へ（すこし 上げる）、
-// しっぽは 12m で とても ながく、先は むちの ように ほそい（つけねは もちあげ、先は 地面の すぐ 上で すこし 上へ まがる）。
-// あたまは ほそながく ひくい。せなかと しっぽの まんなかに 小さな とがった とげの 列（ひふの あと）。はだは うろこ
-const DIPLO = (() => {
-  const nearF = ikLeg([-20, 22.4, 4.4], [7.6, 5.2, 2.6], [3.2, 2.6, 2.5], -21.6, 0, 1);
-  const farF = ikLeg([-16, 22, 4], [7.6, 5.2, 2.6], [2.9, 2.4, 2.3], -12, -3, 1);
-  const nearH = ikLeg([16, 15.2, 5.4], [12.3, 7.8, 2], [3.8, 3, 2.9], 14.6, -2, -1);
-  const farH = ikLeg([19, 14.8, 5], [12.3, 7.8, 2], [3.5, 2.8, 2.7], 24, 4, -1);
-  const neck = [[-26, 16, 7.4], [-36, 8.6, 5.8], [-46, 0.8, 4.6], [-56, -6.8, 3.7], [-64, -12.6, 3]];
-  const tail = [[36, 15, 6.2], [49, 20, 4.6], [61, 26, 3.2], [71, 31, 2.2], [80, 34.5, 1.4], [88, 35.5, 0.9], [95, 34, 0.6], [100, 30.5, 0.42], [103, 26.4, 0.3]];
-  return {
-    nearF, farF, nearH, farH, neck, tail,
-    body: [
-      { e: [-19, 21, 8.6, 8.6] }, // むね（ひくい）
-      { e: [-2, 18, 21, 8.6, -0.16], k: 9 }, // どう（こしへ 上がる）
-      { e: [15, 14, 9.2, 8], k: 8 }, // こし（いちばん 高い）
-      { e: [-3, 23, 14, 5.6], k: 6 }, // おなか
-      { e: [-25, 17, 7, 8, -0.7], k: 7 }, // くびの つけね
-      ...chain(neck, 4),
-      // あたま（ほそながく ひくい。目の 上に はなの あなの ふくらみ）
-      { e: [-69.2, -13.8, 5.6, 2.4, 0.2], k: 2.4 },
-      { e: [-66.4, -15.2, 2.8, 2.1], k: 2 },
-      { e: [-68.2, -12.2, 4.2, 1.6, 0.2], k: 1.6 },
-      { c: [22, 12, 8, 36, 15, 6.2], k: 7 },
-      ...chain(tail, 0.8),
-      ...chain(nearF, 3), padFoot(nearF, 3.2, 2.2),
-      ...chain(nearH, 3), padFoot(nearH, 4, 2.6),
-      { e: [nearH[1][0] + 1.4, nearH[1][1] - 5, 5, 7.4, -0.15], k: 5 }, // もも
-      FLAT,
-    ],
-    far: [...chain(farF, 2.4), padFoot(farF, 3, 2), ...chain(farH, 2.4), padFoot(farH, 3.8, 2.4), FLAT],
-  };
-})();
-const diplodocus = {
-  group: 'diplo', level: 2, similar: ['brachiosaurus', 'mamenchisaurus', 'amargasaurus'],
-  box: [-76, -18, 104, 41],
-  draw(ctx) {
-    const edge = '#30261a';
-    const D = DIPLO;
-    groundShadow(ctx, -30, 30);
-    paintQuad(ctx, D, {
-      edge, far: ['#6a5640', '#5e4c38', '#524230'], skin: ['#7a6448', '#9a8262', '#b9a382', '#dccdae'],
-      belly: [18, 32, '226,214,186'], blot: [5201, 22, -30, 96, (x) => (x < 16 ? 9 + Math.max(0, -x - 20) * -0.4 : 8 + (x - 16) * 0.3), 5, 'rgba(60,44,26,0.26)', 0.9],
-      lights: [[-18, 14, 9], [15, 9, 10]], dark: [-2, 26, 16], seed: 5202, dens: 46, pr: 0.6,
-    }, () => {
-      neckShade(ctx, D.neck, '226,214,186');
-      // しっぽの 下がわの うすい 色
-      stroke(ctx, D.tail.map(([x, y, r]) => [x + r * 0.2, y + r * 0.6]), 'rgba(226,214,186,0.35)', 2.4);
-    });
-    // せなかと しっぽの 小さな とげの 列（からだの ふちに そって。つけねは しずめる）
-    const top = [[-58, -11.4], [-50, -5.6], [-42, 0.2], [-34, 5.4], [-26, 8.6], [-16, 9.6], [-6, 8.4], [4, 6.6], [12, 5.8], [20, 5.6], [30, 8.4], [40, 11.2], [50, 15.2], [60, 20], [70, 25.4], [78, 29.6]];
-    const rs = seeded(5203);
-    for (let i = 0; i < top.length; i++) {
-      const [x, y] = top[i];
-      const h = (i < 3 ? 1 : i > 12 ? 1.1 : 1.6) * (0.85 + rs() * 0.3);
-      shape(ctx, [[x - 0.9, y + 0.9], [x + 0.25, y - h, 1], [x + 1.1, y + 0.9]], '#8a7252', null);
-      stroke(ctx, [[x - 0.9, y + 0.5], [x + 0.25, y - h], [x + 1.1, y + 0.5]], edge, 0.35);
-    }
-    // 口・はなの あな（目の 上の ふくらみ）・目
-    stroke(ctx, [[-73.4, -12.2], [-71.4, -11.8], [-68.4, -11.4], [-66.2, -11.6]], 'rgba(30,24,16,0.8)', 0.4);
-    shape(ctx, ell(-66.8, -16.6, 0.8, 0.5, 10, 0.3), 'rgba(24,18,12,0.85)', null);
-    dinoEye(ctx, -66.2, -13.8, 0.62, { iris: '#8a6a2c' });
-    sauroNails(ctx, D, 0.85);
-  },
-};
-
-// ---------- マメンチサウルス（真横・左むき・あるく すがた） ----------
-// 資料の 数字（1m ≒ 7.5 として 描く）: 全長 22m。くびは 9.5m で からだの はんぶん ちかく（くびの ほねは 19こ）。
-// せなかは ほぼ たいら（かたと こしが 同じくらいの 高さ）。くびは 前へ のばして すこし 上げる。しっぽは 7m で ディプロドクスより みじかい。
-// あたまは 小さい。くびの ほねの 下に ながい ほね（くびを ささえる）が かさなる。はだは うろこ
-const MAMEN = (() => {
-  const nearF = ikLeg([-18, 21, 4.6], [8.2, 5.6, 2.6], [3.2, 2.6, 2.5], -19.4, 0, 1);
-  const farF = ikLeg([-14, 20.6, 4.2], [8.2, 5.6, 2.6], [2.9, 2.4, 2.3], -9, -3, 1);
-  const nearH = ikLeg([14, 19, 5.6], [9.8, 6.4, 1.9], [3.8, 3, 2.9], 12.4, -2, -1);
-  const farH = ikLeg([18, 18.6, 5.2], [9.8, 6.4, 1.9], [3.5, 2.8, 2.7], 23, 4, -1);
-  const neck = [[-24, 13, 7.2], [-37, 5.4, 5.6], [-50, -2, 4.6], [-63, -9, 3.8], [-76, -15.6, 3.1], [-85, -19.6, 2.6]];
-  return {
-    nearF, farF, nearH, farH, neck,
-    body: [
-      { e: [-17, 17, 9.6, 9.6] }, // むね
-      { e: [-1, 16, 20, 9.2], k: 9 }, // どう（せなかは ほぼ たいら）
-      { e: [14, 15, 9.4, 8.4], k: 8 }, // こし
-      { e: [-2, 21, 14, 5.6], k: 6 }, // おなか
-      { e: [-23, 13, 7, 8.6, -0.6], k: 7 }, // くびの つけね
-      ...chain(neck, 4),
-      // あたま（小さい）
-      { e: [-89.6, -20, 4.4, 2.2, 0.2], k: 2 },
-      { e: [-87.2, -21.2, 2.4, 2], k: 1.6 },
-      { e: [-88.8, -18.6, 3.4, 1.4, 0.2], k: 1.4 },
-      // しっぽ（ディプロドクスより みじかい。ほぼ まっすぐ うしろへ）
-      { c: [20, 12, 8, 33, 13.4, 6], k: 7 },
-      ...chain([[33, 13.4, 6], [46, 16, 4.2], [58, 19.6, 2.8], [68, 23.4, 1.6], [75, 26, 0.7]], 0.8),
-      ...chain(nearF, 3), padFoot(nearF, 3.2, 2.2),
-      ...chain(nearH, 3), padFoot(nearH, 4, 2.6),
-      { e: [nearH[1][0] + 1.4, nearH[1][1] - 5, 5.2, 7.6, -0.15], k: 5 }, // もも
-      FLAT,
-    ],
-    far: [...chain(farF, 2.4), padFoot(farF, 3, 2), ...chain(farH, 2.4), padFoot(farH, 3.8, 2.4), FLAT],
-  };
-})();
-const mamenchisaurus = {
-  group: 'mamenchi', level: 3, similar: ['diplodocus', 'brachiosaurus', 'tambatitanis'],
-  box: [-94, -24, 76, 41],
-  draw(ctx) {
-    const edge = '#262c2c';
-    const M = MAMEN;
-    groundShadow(ctx, -28, 30);
-    paintQuad(ctx, M, {
-      edge, far: ['#4e585c', '#454e52', '#3c4448'], skin: ['#5e6a6e', '#7c878a', '#9ea6a6', '#cfd2cc'],
-      belly: [16, 30, '220,224,214'], blot: [5301, 18, -26, 70, (x) => (x < 20 ? 8 : 8 + (x - 20) * 0.26), 5, 'rgba(36,42,46,0.26)'],
-      lights: [[-16, 11, 9], [14, 10, 10]], dark: [-2, 24, 16], seed: 5302, dens: 46, pr: 0.6,
-    }, () => {
-      neckShade(ctx, M.neck, '220,224,214');
-      // くびの ふぞろいな こい まだら（大きさ・間かく・むきを ばらばらに）
-      const rn = seeded(5303);
-      for (let k = 0; k < 14; k++) {
-        const t = rn();
-        const f = t * (M.neck.length - 1);
-        const i = Math.min(M.neck.length - 2, Math.floor(f));
-        const u = f - i;
-        const [x0, y0, r0] = M.neck[i];
-        const [x1, y1] = M.neck[i + 1];
-        const x = x0 + (x1 - x0) * u;
-        const y = y0 + (y1 - y0) * u - r0 * (0.1 + rn() * 0.5);
-        shape(ctx, ell(x, y, (1.2 + rn() * 2.4) * (r0 / 5), (0.7 + rn() * 1) * (r0 / 5), 10, 0.4 + (rn() - 0.5) * 0.8), 'rgba(36,42,46,0.22)', null);
-      }
-    });
-    // 口・はなの あな・目
-    stroke(ctx, [[-92.8, -18.8], [-91.2, -18.4], [-88.6, -18], [-86.4, -18.2]], 'rgba(24,26,26,0.8)', 0.4);
-    shape(ctx, ell(-88, -22.2, 0.7, 0.45, 10, 0.3), 'rgba(20,22,22,0.85)', null);
-    dinoEye(ctx, -86.6, -20.2, 0.58, { iris: '#8a6a2c' });
-    sauroNails(ctx, M, 0.85);
-  },
-};
-
-// ---------- アマルガサウルス（真横・左むき・あるく すがた） ----------
-// 資料の 数字（1m ≒ 14 として 描く）: 全長 10m の 小さな りゅうきゃくるい。くびは りゅうきゃくるいと しては みじかい（2.5m）。
-// うしろあしが まえあしより ながく、こしが いちばん 高い。しっぽは 先が むちの ように ほそい。あたまは ほそながく ひくい（ディプロドクスに にる）。
-// くびの ほねの とげが 2つに わかれて、2れつの ながい とげが ならぶ（いちばん 高いのは くびの まんなかで 60cm）。せなかの とげは ひくい。
-// とげが ひふの まく（ほ）で つながって いたか、つのの ような さやだったかは わかって いない（ここでは とげ として 描く）
-const AMARGA = (() => {
-  const nearF = ikLeg([-20, 16, 6], [10.5, 7, 2.8], [4.4, 3.6, 3.6], -21.6, 0, 1);
-  const farF = ikLeg([-15, 15.6, 5.4], [10.5, 7, 2.8], [4, 3.3, 3.3], -10, -4, 1);
-  const nearH = ikLeg([14, 10.8, 7], [14, 9.1, 2.1], [5.2, 4.2, 4], 12.4, -3, -1);
-  const farH = ikLeg([18, 10.4, 6.4], [14, 9.1, 2.1], [4.8, 3.9, 3.7], 25, 5, -1);
-  const neck = [[-28, 8, 9.4], [-40, 2, 7.6], [-52, -4, 6.2], [-62, -9, 5.2]];
-  return {
-    nearF, farF, nearH, farH, neck,
-    body: [
-      { e: [-20, 14, 12, 12] }, // むね
-      { e: [-4, 12, 22, 11.4, -0.12], k: 9 }, // どう（こしへ 上がる）
-      { e: [14, 7, 12, 10.6], k: 8 }, // こし（いちばん 高い）
-      { e: [-4, 18, 17, 7.4], k: 6 }, // おなか
-      { e: [-27, 8, 9, 10.6, -0.6], k: 7 }, // くびの つけね
-      ...chain(neck, 5),
-      // あたま（ほそながく ひくい）
-      { e: [-69, -10.4, 7, 3.4, 0.2], k: 3 },
-      { e: [-65.2, -12.4, 3.6, 3], k: 2.4 },
-      { e: [-68, -7.8, 5.4, 2.2, 0.2], k: 2 },
-      // しっぽ（先は むち）
-      { c: [22, 4, 10, 36, 8, 7.6], k: 8 },
-      ...chain([[36, 8, 7.6], [50, 13, 5.4], [63, 19, 3.6], [74, 25, 2.2], [83, 29.4, 1.2], [90, 31.4, 0.6]], 0.8),
-      ...chain(nearF, 3), padFoot(nearF, 4.4, 3),
-      ...chain(nearH, 3), padFoot(nearH, 5.4, 3.4),
-      { e: [nearH[1][0] + 2, nearH[1][1] - 6, 7, 10, -0.15], k: 6 }, // もも
-      FLAT,
-    ],
-    far: [...chain(farF, 3), padFoot(farF, 4, 2.8), ...chain(farH, 3), padFoot(farH, 5, 3.2), FLAT],
-  };
-})();
-// くびの とげ（くびの 芯の 上の ふちから 上・うしろへ）。[芯の 位置 0〜1, 長さ]
-const AMARGA_SPINES = [[0.12, 3.4], [0.24, 6.4], [0.36, 9.4], [0.48, 11.6], [0.6, 12.6], [0.71, 11.4], [0.81, 9], [0.9, 6.4], [0.98, 4.2]];
-const amargasaurus = {
-  group: 'dicraeo', level: 3, similar: ['diplodocus', 'mamenchisaurus', 'nigersaurus'],
-  box: [-77, -27, 91, 41],
-  draw(ctx) {
-    const edge = '#30201a';
-    const A = AMARGA;
-    // くびの 芯（あたま → かた）に そった 位置と 上の ふち
-    const N = A.neck.slice().reverse(); // あたまがわ → かた
-    const at = (t) => {
-      const f = t * (N.length - 1);
-      const i = Math.min(N.length - 2, Math.floor(f));
-      const u = f - i;
-      const [x0, y0, r0] = N[i];
-      const [x1, y1, r1] = N[i + 1];
-      return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r0 + (r1 - r0) * u];
-    };
-    // とげ 1本（つけね (x, y) から 上・うしろへ。すこし うしろへ そる）。つけねは からだに しずめ、ふちの 線は 2つの よこだけ
-    const spine = (x, y, len, w, fill, ink) => {
-      const lean = 0.34;
-      const tip = [x + len * lean, y - len];
-      const pts = [[x - w * 0.5, y + 2], [x - w * 0.55 + len * lean * 0.45, y - len * 0.5], [tip[0], tip[1], 1], [x + w * 0.45 + len * lean * 0.55, y - len * 0.45], [x + w * 0.5, y + 2]];
-      shape(ctx, pts, fill, ink, 0.4);
-    };
-    groundShadow(ctx, -34, 32);
-    // むこうがわの 列の とげ（すこし うしろに ずれ、こい 色）
-    const farRow = () => {
-      for (const [t, len] of AMARGA_SPINES) {
-        const [x, y, r] = at(t);
-        spine(x + 1.6, y - r * 0.82, len * 0.96, 1.5, lgrad(ctx, x, y, x + 3, y - len, ['#6a4a38', '#7e5c46', '#4a3226']), 'rgba(40,26,18,0.7)');
-      }
-    };
-    paintQuad(ctx, A, {
-      edge, far: ['#664634', '#5a3e2e', '#4e3628'], skin: ['#7a5640', '#97705a', '#b48f78', '#d9c3ac'],
-      belly: [12, 28, '228,210,190'], blot: [5401, 18, -30, 86, (x) => (x < 14 ? 2 + Math.max(0, -x - 20) * -0.3 : 0 + (x - 14) * 0.34), 6, 'rgba(70,40,26,0.26)'],
-      lights: [[-20, 8, 11], [14, 2, 12]], dark: [-4, 22, 18], seed: 5402, dens: 44, pr: 0.75,
-      behind: () => {
-        farRow();
-        // せなかの ひくい とげ（2れつ。こしの 上で すこし 高い）
-        for (const [x, y, len] of [[-20, 1.6, 2.4], [-12, 0.6, 2.6], [-4, -0.8, 2.8], [4, -2.6, 3], [12, -3.6, 3.2], [20, -3, 2.8], [28, -0.6, 2.2]]) {
-          spine(x + 1, y + 1.4, len * 0.9 + 1.4, 1.2, '#7e5c46', 'rgba(40,26,18,0.7)');
-          spine(x, y + 1.6, len + 1.4, 1.3, '#a88466', edge);
-        }
-        // 手前の 列も くびの うしろに 描く（とげは くびの 上の まんなかから 出るので、まるい くびが つけねを かくす）
-        for (const [t, len] of AMARGA_SPINES) {
-          const [x, y, r] = at(t);
-          spine(x, y - r * 0.62, len + r * 0.16, 1.7, lgrad(ctx, x, y, x + 3, y - len, ['#9a7458', '#c2a080', '#7a5440']), edge);
-        }
-      },
-    }, () => {
-      neckShade(ctx, A.neck, '228,210,190');
-    });
-    // 口・はなの あな・目
-    stroke(ctx, [[-75.6, -8.6], [-72, -8], [-68.2, -7.6], [-65.4, -7.8]], 'rgba(30,20,14,0.8)', 0.45);
-    shape(ctx, ell(-65.8, -14.4, 1, 0.6, 10, 0.3), 'rgba(24,16,10,0.85)', null);
-    dinoEye(ctx, -65.4, -10.8, 0.85, { iris: '#8a6a2c' });
-    sauroNails(ctx, A, 1.2);
   },
 };
 
@@ -790,9 +528,6 @@ export const SPECIES = {
 // 見分けポイントの 印の 場所（文字の marks と 同じ 数・同じ じゅん。絵の はこの 中）
 export const MARK_POINTS = {
   brachiosaurus: [[-41, -23], mid(BRACHIO.nearF[1], BRACHIO.nearF[2]), [44, 19], [-52, -46]],
-  diplodocus: [[80, 34], [-46, 1], [4, 6]],
-  mamenchisaurus: [[-56, -5], [0, 9], [-87, -20]],
-  amargasaurus: [[-46, -16], [-46, -1], [74, 25]],
   stegosaurus: [[16, -26], [86, -8], [-64, 18]],
   kentrosaurus: [[-26, -5], [64, -24], [-11, -2]],
   ankylosaurus: [[92, -6], [0, 0], [-44, 9]],
