@@ -28,7 +28,9 @@ const LOADERS = {
     import('./catalog/animal8.js'), import('./catalog/animal9.js'), import('./catalog/animal10.js'),
     import('./catalog/animal11.js'), import('./catalog/animal12.js'), import('./catalog/animal13.js'),
     import('./catalog/animal14.js'), import('./catalog/animal15.js'), import('./catalog/animal16.js'),
-    import('./catalog/animal17.js'), import('./catalog/animal18.js'), import('./catalog/animal19.js'), import('./catalog/animal20.js'), import('./catalog/animal21.js'), import('../i18n/zukan/animal.js')])
+    import('./catalog/animal17.js'), import('./catalog/animal18.js'), import('./catalog/animal19.js'), import('./catalog/animal20.js'), import('./catalog/animal21.js'),
+    import('./catalog/animal22.js'), import('./catalog/animal23.js'), import('./catalog/animal24.js'), import('./catalog/animal25.js'), import('./catalog/animal26.js'),
+    import('./catalog/animal27.js'), import('./catalog/animal28.js'), import('./catalog/animal29.js'), import('./catalog/animal30.js'), import('./catalog/animal31.js'), import('../i18n/zukan/animal.js')])
     .then((m) => [mergeCatalogs(...m.slice(0, -1)), m[m.length - 1]]),
   // とり（v0.22.0）: bird.js = なかま・タブと とりを 描く 部品、bird2〜bird6.js = 絵（48種）、bird7〜bird10.js = v0.22.2 で 足した 32種、bird11・bird12.js = v0.35.0 で 足した 20種、bird13・bird14.js = v0.36.0 で 足した 20種、bird15・bird16.js = v0.37.0 で 足した 20種、bird17〜bird20.js = v0.48.0 で 足した 20種、bird21〜bird24.js = v0.52.0 で 足した 20種
   bird: () => Promise.all([import('./catalog/bird.js'), import('./catalog/bird2.js'), import('./catalog/bird3.js'), import('./catalog/bird4.js'),
