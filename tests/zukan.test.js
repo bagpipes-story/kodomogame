@@ -523,7 +523,7 @@ assert.strictEqual((await loadZukanSet('bird')).name('crane'), 'タンチョウ'
 
 // 描きなおした 絵（v0.59.0〜）: 新しい ファイルの 絵が、前から ある ファイルを とおして ほんとうに つかわれて いる こと（古い 絵に もどって いない こと）
 for (const [catalog, files] of [
-  [insectCatalog, ['insect7']], [seaCatalog, ['sea31', 'sea32']], [animalCatalog, ['animal20', 'animal21']], [birdCatalog, ['bird25']], [freshCatalog, ['fresh22']],
+  [insectCatalog, ['insect7']], [seaCatalog, ['sea31', 'sea32']], [animalCatalog, ['animal20', 'animal21', 'animal22', 'animal23', 'animal24', 'animal25', 'animal26', 'animal27', 'animal28', 'animal29', 'animal30', 'animal31']], [birdCatalog, ['bird25']], [freshCatalog, ['fresh22']],
   [deepCatalog, ['deep15']], [dinoCatalog, ['dino12', 'dino13', 'dino14', 'dino15', 'dino16', 'dino17', 'dino18', 'dino19', 'dino20', 'dino21', 'dino22', 'dino23']], [herpCatalog, ['herp19']], [plantCatalog, ['plant26']],
 ]) {
   for (const file of files) {

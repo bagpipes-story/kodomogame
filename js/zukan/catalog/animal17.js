@@ -12,7 +12,11 @@ import {
   vgrad, lgrad, rgrad, seeded, bbox,
   volume, snake, furFlow, mEye, blob, chain, bones,
 } from '../draw.js';
-import { coat, fuzz, band, whiskers, legShade, legBands, farLegs, edgeOf, ground } from './animal2.js';
+import { coat, fuzz, band, whiskers, legShade, farLegs, edgeOf, ground } from './animal2.js';
+// v0.61.0 で 描きなおした 絵。まえの 絵は 消し、いちらんの じゅんばんを 変えない ために ここへ 読みこむ
+import { bandedMongoose } from './animal28.js';
+import { japaneseWeasel } from './animal29.js';
+import { siamang } from './animal30.js';
 
 // ---------- 部品（この ファイルだけ。animal5.js と 同じ もの） ----------
 
@@ -173,11 +177,6 @@ function glow(ctx, x, y, rx, ry, rgb, a) {
   ctx.restore();
 }
 
-// あしの 先を べつの 色に ぬる（くろい あし・くつした）。J = 関節の 列、from = どの 関節から、len = 足の 長さ
-function sock(ctx, J, from, color, w, len, G) {
-  const end = [J[J.length - 1][0] - len, G - 2];
-  stroke(ctx, [...J.slice(from).map(([x, y], i) => (i ? [x, y] : [x + (J[from + 1][0] - x) * 0.3, y + (J[from + 1][1] - y) * 0.3])), end], color, w, false);
-}
 
 // ふさふさの しっぽ（からだの うしろに 描く）。spine・widths、stops = つけね → 先の 色、rings = [[t0, t1], …]（こい わ）
 function bushyTail(ctx, spine, widths, { stops, ring = null, rings = [], dark = 'rgba(40,30,22,0.4)', lightC = 'rgba(250,240,220,0.4)', fz = '#6a5a48', tip = null, seed = 1, len = 4 }) {
@@ -264,31 +263,6 @@ function smoothTail(ctx, spine, widths, { stops, edge, tip = null, fur = null, r
   shape(ctx, T.outline, null, edge, w);
   return T;
 }
-
-// りんかくの 高さ y での いちばん 左（前）の x（のど・むねの 前の ふちに もようを そわせる）
-function leftX(poly, y) {
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, ay] = poly[i];
-    const [bx, by] = poly[(i + 1) % poly.length];
-    if ((ay - y) * (by - y) > 0 || ay === by) continue;
-    best = Math.min(best, ax + ((bx - ax) * (y - ay)) / (by - ay));
-  }
-  return best;
-}
-
-// りんかくの 高さ y での いちばん 右（うしろ）の x（しりの うしろの ふちに 毛を そわせる）
-function rightX(poly, y) {
-  let best = -Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, ay] = poly[i];
-    const [bx, by] = poly[(i + 1) % poly.length];
-    if ((ay - y) * (by - y) > 0 || ay === by) continue;
-    best = Math.max(best, ax + ((bx - ax) * (y - ay)) / (by - ay));
-  }
-  return best;
-}
-
 
 
 // あしの ふぞろいな しま（animal14.js と 同じ）
@@ -737,146 +711,9 @@ const smallClawedOtter = {
   },
 };
 
-// ニホンイタチ（オス・真横・左むき・せなかを まるめて あるく）: ほそながい からだと みじかい あし。ちゃいろ〜やまぶきいろの 毛。
-// 目の まわりから はなへ こげちゃの マスク、口の まわり・あごは 白。しっぽは からだの 半分より みじかく、先まで 同じ 色（オコジョは 先が くろい）
-// 資料の 数字（まとめ役の しらべ・日本の 図鑑）: オスの からだ 27〜37cm、しっぽ 12〜16cm → しっぽ ÷ からだ ≒ 0.43
-// もと: オコジョ（animal11.js）の 数字。しっぽを 長く ふさふさに
-// この 絵: からだ 80、かたの 高さ 32、しっぽ 36
-const JWEASEL = (() => {
-  const G = 30;
-  const H = head({ at: [-46, -8], r: [7, 6], d: 6, ml: 5, mr: [4.8, 3.3], drop: 1.4, ears: [{ kind: 'round', a: -2.6, b: 5.6, rx: 2.1, ry: 2.1 }] });
-  return quad({
-    G, head: H,
-    trunk: [[-22, 8, 9.4, 10], [-3, 2, 13.6, 9.4, -0.15], [16, 8, 10, 10.4], [-4, -4, 11, 5]],
-    neck: [[-27, 3, 7.4], [-35, -2, 6.4], [-41, -6, 6]],
-    nF: foreLeg([-23, 13, 5.4], G, [10, -14, -1], [3.6, 2.5, 2.1]),
-    fF: foreLeg([-19, 13, 5], G, [24, 10, 1], [3.4, 2.3, 1.9]),
-    nH: hindLeg([17, 13, 6.4], G, [-4, 40, 1], [4, 2.5, 2.1]),
-    fH: hindLeg([12, 13, 6], G, [-30, 26, -1], [3.8, 2.3, 1.9]),
-    paw: [4.8, 2.1], pawH: [5.6, 2.1],
-  });
-})();
-const japaneseWeasel = {
-  group: 'weasel', level: 2, similar: ['stoat', 'marten', 'smallClawedOtter'],
-  box: [-58, -16, 58, 32],
-  draw(ctx) {
-    const edge = '#4a2c10';
-    const H = JWEASEL.head;
-    const fdir = flow(14, -40);
-    let topE = null;
-    paint(ctx, JWEASEL, {
-      edge,
-      stops: ['#f0c070', '#dca04a', '#c08232', '#9a6422'],
-      light: [0.3, 0.12],
-      farStops: ['#8a5a22', '#9e6c2e', '#b07c3a'],
-      farEar: { dx: 2, dy: 0.3, color: '#9a6a30' },
-      shade: 'rgba(70,40,10,0.2)',
-      vol: { dark: 0.12, wide: 2.6, light: 0.05 },
-      // ふさふさの しっぽ（からだと 同じ 色。先は くろく ない）
-      behind: () => bushyTail(ctx, [[22, 5], [31, 3], [39, 3.2], [46, 5], [51, 8.6]], [3.4, 4.6, 5, 4.4, 2.8], { stops: ['#d09444', '#c88c3e', '#be8438', '#b07a32'], fz: '#b8803a', dark: 'rgba(90,50,14,0.3)', lightC: 'rgba(255,232,180,0.35)', seed: 1771, len: 2.8 }),
-      pattern: (c, body) => {
-        topE = edgeOf(body, -30, 22, 26, true);
-        // おなかは すこし うすい
-        ctx.fillStyle = vgrad(ctx, 8, 26, ['rgba(255,236,190,0)', 'rgba(255,236,190,0.34)']);
-        ctx.fillRect(-110, 8, 220, 30);
-        // かお: 目の まわりから はなへ こげちゃ（マスク）、口の まわり・あごは 白
-        shape(ctx, [H.L(11, 2.6), H.L(6.4, 4.2), H.L(1.6, 3.8), H.L(0.6, 1.2), H.L(3, -0.6), H.L(7.6, -0.8), H.L(11.4, -0.4)], 'rgba(86,52,26,0.85)', null);
-        shape(ctx, [H.L(11, -0.8), H.L(6, -1), H.L(1, -2.6), H.L(-1, -5), H.L(4, -5.6), H.L(9, -4.2), H.L(11.4, -2.6)], 'rgba(253,250,242,0.96)', null);
-      },
-      furs: [
-        { n: 300, len: 1.6, dir: fdir, color: 'rgba(110,60,14,0.24)', seed: 1772, w: 0.26 },
-        { n: 220, len: 1.6, dir: fdir, color: 'rgba(255,236,190,0.36)', seed: 1773, w: 0.26 },
-      ],
-      face: () => {
-        if (topE) fuzz(ctx, topE.map(([x, y]) => [x, y + 0.5]), () => -0.4, () => 'rgba(190,130,58,0.9)', 60, 1.6, 1774, 0.34);
-        shape(ctx, ell(...H.L(-2.6, 5.6), 1.2, 1.3, 10), 'rgba(150,96,50,0.7)', null);
-        muzzleMarks(ctx, H, { nose: '#2e1e16', size: 1.1, mouth: 'rgba(90,60,40,0.7)', mw: 0.35 });
-        mEye(ctx, ...H.L(2.9, 1.8), 1.3, { iris: '#140e0c', pr: 0.8, ring: 'rgba(0,0,0,0.95)' });
-        disc(ctx, ...H.L(3.3, 2.3), 0.36, 'rgba(255,255,255,0.9)');
-        const [wx, wy] = H.L(8.6, -1.8);
-        whiskers(ctx, wx, wy, [[-6, -1, 0.3], [-6.6, 1, 0.1], [-6, 3, -0.2]], 'rgba(255,252,244,0.85)', 0.2);
-      },
-    });
-  },
-};
 
 // ---------- マングース・ハイエナの なかま ----------
 
-// シママングース（真横・左むき・あるく）: はいいろがかった ちゃいろの かたい 毛。せなかの うしろ半分（かたの うしろ〜しっぽの つけね）に
-// こい よこじまが 10本 いじょう。ほそながい からだと とがった はな、小さな まるい みみ。先へ ほそく なる しっぽ（先は こい）。まえあしの 長い つめ
-// 資料の 数字（Field Museum・Smithsonian 国立動物園・dimensions.com）: あたまと からだ 30〜46cm、しっぽ 15〜29cm、かたの 高さ 15〜23cm
-// → かたの 高さ ÷ からだ ≒ 0.45、しっぽ ÷ からだ ≒ 0.6。
-// もと: ユーラシアカワウソ・オコジョ（animal11.js）の 長い どう＋みじかい あしの 組み方（せなかは こしが すこし 高い）
-// この 絵: あたまと からだ 92（どう 70・あたま 22）、かたの 高さ 40、しっぽ 54
-const BMONGOOSE = (() => {
-  const G = 30;
-  const H = head({ at: [-44, 0], r: [8.4, 7.4], d: 12, ml: 9.4, mr: [4.8, 2.6], drop: 1.4, ears: [{ kind: 'round', a: -4.6, b: 6.6, rx: 2.5, ry: 2.4 }] });
-  return quad({
-    G, head: H,
-    trunk: [[-22, 6, 11.6, 12], [0, 3.6, 20, 11], [20, 3, 12.4, 13.4]],
-    extra: [{ c: [-19, -4.4, 4.4, 17, -8, 5], k: 10 }],
-    neck: [[-27, 4, 9.4], [-35, 2, 8.2]],
-    nF: foreLeg([-24, 12, 7], G, [10, -18, -1], [4.6, 3.1, 2.6]),
-    fF: foreLeg([-19, 12, 6.6], G, [26, 12, 1], [4.4, 2.9, 2.4]),
-    nH: hindLeg([22, 10, 8.6], G, [-6, 42, 1], [5.2, 3.1, 2.6]),
-    fH: hindLeg([17, 10, 8.2], G, [-34, 28, -1], [5, 2.9, 2.4]),
-    paw: [6.4, 2.6], pawH: [7.4, 2.6],
-    tailSpine: [[28, 0], [38, 3], [48, 8], [58, 14], [67, 19], [76, 22]],
-    tailW: [5.4, 4.8, 4, 3.2, 2.4, 1.6],
-  });
-})();
-const bandedMongoose = {
-  group: 'mongoose', level: 3, similar: ['meerkat', 'japaneseWeasel', 'civet'],
-  box: [-64, -13, 80, 32],
-  draw(ctx) {
-    const edge = '#33291f';
-    const H = BMONGOOSE.head;
-    const fdir = flow(14, -38);
-    let topE = null;
-    paint(ctx, BMONGOOSE, {
-      edge,
-      stops: ['#c4b49c', '#a4927a', '#86745e', '#685846'],
-      light: [0.3, 0.1],
-      farStops: ['#4a3e32', '#5a4c3e', '#6a5a4a'],
-      farEar: { dx: 2, dy: 0.3, color: '#5a4c3e' },
-      shade: 'rgba(40,30,20,0.2)',
-      claws: ['#e6dcc8', 2.6, 0.8],
-      behind: () => smoothTail(ctx, BMONGOOSE.tailSpine, BMONGOOSE.tailW, { stops: ['#96846c', '#86745e', '#4a3e32'], edge, tip: [0.74, 'rgba(34,26,20,0.95)'], fur: { n: 110, len: 1.8, color: 'rgba(40,30,20,0.3)', light: 'rgba(250,240,220,0.24)' }, seed: 1791 }),
-      pattern: (c, body) => {
-        topE = edgeOf(body, -30, 30, 30, true);
-        // せなかの うしろ半分の こい よこじま（せなかの ふちから わきへ。11本。太さ・長さを すこし ふぞろいに、下へ ほそく きえる）
-        const rs = seeded(1795);
-        for (let k = 0; k < 11; k++) {
-          const x = -5 + k * 3.4 + (rs() - 0.5) * 0.8;
-          const top = topE.reduce((b, p) => (Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b), topE[0]);
-          const len = 13 + rs() * 4 + (k > 8 ? -3 : 0) + (k < 2 ? -3 : 0);
-          const w = 1.3 + rs() * 0.5;
-          band(ctx, [[x - 0.6, top[1] + 0.4], [x - 0.6, top[1] + len * 0.35], [x + 0.2, top[1] + len * 0.7], [x + 1.6, top[1] + len]], [w, w * 1.1, w * 0.8, w * 0.25], 'rgba(40,30,22,0.74)');
-        }
-        // あしの 先は こい、のど・おなかは すこし うすい
-        ctx.fillStyle = vgrad(ctx, 16, 28, ['rgba(40,30,22,0)', 'rgba(40,30,22,0.6)']);
-        ctx.fillRect(-110, 16, 220, 20);
-        glow(ctx, -2, 13, 18, 3.4, '236,224,200', 0.5);
-        // 口先は こい
-        { const [gx, gy] = H.L(13, -0.4); glow(ctx, gx, gy, 5, 3.4, '50,36,26', 0.5); }
-      },
-      furs: [
-        { n: 520, len: 1.9, dir: fdir, color: 'rgba(40,30,20,0.3)', seed: 1792, w: 0.3 },
-        { n: 420, len: 1.9, dir: fdir, color: 'rgba(250,244,230,0.34)', seed: 1793, w: 0.28 },
-      ],
-      face: () => {
-        if (topE) fuzz(ctx, topE.map(([x, y]) => [x, y + 0.6]), () => -0.4, () => 'rgba(110,96,78,0.9)', 80, 2, 1794, 0.4);
-        // 小さな まるい みみ（あたまの りんかくから 上・うしろへ 出す。うちがわは やわらかい かげ だけ）
-        within(ctx, H.earShapes[0], () => glow(ctx, ...H.L(-4.4, 6.8), 1.6, 1.6, '60,46,36', 0.7));
-        muzzleMarks(ctx, H, { nose: '#2a1e18', size: 1.2, mouth: 'rgba(40,30,22,0.75)', mw: 0.4 });
-        mEye(ctx, ...H.L(3.6, 2.4), 1.35, { iris: '#5a3414', pr: 0.6, ring: 'rgba(10,6,4,0.9)' });
-        disc(ctx, ...H.L(4, 2.9), 0.36, 'rgba(255,255,255,0.85)');
-        const [wx, wy] = H.L(12.6, -1.2);
-        whiskers(ctx, wx, wy, [[-6, 0.4, 0.2], [-5.6, 2.2, 0]], 'rgba(40,30,22,0.5)', 0.22);
-      },
-    });
-  },
-};
 
 // アードウルフ（真横・左むき・あるく）: シマハイエナを 小さく ほっそり させた すがた。きいろっぽい 毛に、ほそい くろい たてじまが 4〜5本
 // （ふぞろい。バーコードに しない）、まえあし・うしろあしの 上に みじかい よこじま、足先は くろい。せなかの 長い たてがみ。
@@ -971,102 +808,6 @@ const aardwolf = {
 
 // ---------- サル・テナガザルの なかま ----------
 
-// フクロテナガザル（オス・真横・左むき・えだに かた手で ぶらさがって なく）: いちばん 大きい テナガザル。ぜんしんが まっくろな 長い 毛
-// （シロテテナガザルの ような 白い 手・かおの 白い わは ない）。あごの 下の のどの ふくろを ふうせんの ように ふくらませる（はいいろがかった ピンクの はだ）。
-// からだより ずっと 長い うで、しっぽは ない。かおは くろい はだで、おだやかな 目
-// 資料の 数字（まとめ役の しらべ・図鑑）: からだ 70〜90cm、うでを ひろげると 1.5m、ふくろは あたまと 同じ くらいの 大きさまで ふくらむ
-// もと: シロテテナガザル（animal10.js）の 組み方（ぶらさがる うで・前下へ のばす うで・ひざを まげた あし）。どう・うで・あしを 太く、毛を 長く
-// この 絵: あたま〜しり 41、ぶらさがる うで 36（かた〜て首）、ふくろの 直径 12（あたま 12）
-const SIAMANG = (() => {
-  const up = [[3.4, -12, 5], [2.4, -31, 3.9], [0, -47, 3.3]];
-  const free = [[2, -6, 4.6], [-9, 8, 3.7], [-19, 20, 3.1]];
-  const leg = [[7, 15, 5.4], [-3.4, 17, 4.2], [-2, 26, 3.3]];
-  return {
-    up, free, leg,
-    body: [
-      { e: [4.6, -3, 8.4, 11.4, 0.04] }, // むね（シロテテナガザルより はばが ある）
-      { e: [6, 10.6, 7.4, 8.4], k: 6 }, // はら・こし
-      { e: [-3.6, -15.4, 6.2, 5.8], k: 3 }, // あたま
-      { e: [-9, -13.4, 1.9, 1.7], k: 1.2 }, // 口もと
-      { e: [-5, -8.4, 4.2, 4.2], k: 2 }, // のど（ふくろの つけね）
-      ...chain(up, 3),
-      ...chain(free, 3),
-      { p: [[-21, 18.6], [-17, 21], [-17.6, 25.6], [-20.6, 28.6], [-23.6, 27], [-23.4, 22]], k: 1.2 }, // のばした 手（長い ゆびを かるく まげる）
-      ...chain(leg, 3),
-      { p: [[-5, 25], [0.8, 26], [1.4, 30], [-3, 31.4], [-8, 30.4], [-7, 27.4]], k: 1.4 }, // 足
-    ],
-    far: [
-      ...chain([[9, 14, 4.8], [-1, 15, 3.8], [1.6, 24, 3]], 2),
-      { p: [[-0.6, 23], [5, 24], [5.4, 28], [1, 29.2], [-4, 28.4], [-3, 25.4]], k: 1.2 },
-    ],
-  };
-})();
-const siamang = {
-  group: 'gibbon', level: 2, similar: ['gibbon', 'chimp', 'orangutan'],
-  box: [-27, -56, 28, 33],
-  draw(ctx) {
-    const edge = '#070605';
-    branch(ctx, -25, 26, -51, 3, 1801);
-    const far = blob(SIAMANG.far, { all: true });
-    farLegs(ctx, far, ['#221e1b', '#1a1715', '#12100e'], edge, 8, 30);
-    const body = blob(SIAMANG.body);
-    const fdir = (x, y) => (y < -18 ? -PI / 2 + 0.06 : x < -6 && y > -2 ? 0.95 : PI / 2 - 0.1);
-    coat(ctx, body, {
-      stops: ['#4c4640', '#2e2a26', '#1c1917', '#0e0c0b'],
-      light: [0.4, 0.3],
-      pattern: () => {
-        glow(ctx, 5, -4, 9, 9, '150,142,132', 0.28);
-        legShade(ctx, SIAMANG.up, 'rgba(0,0,0,0.28)', 'rgba(170,162,150,0.2)');
-        legShade(ctx, SIAMANG.free, 'rgba(0,0,0,0.28)', 'rgba(170,162,150,0.18)');
-        legShade(ctx, SIAMANG.leg, 'rgba(0,0,0,0.28)', 'rgba(170,162,150,0.16)');
-        // 手のひら・足の うらは 毛の ない くろい はだ（すこし はいいろ）
-        shape(ctx, ell(-20.6, 24, 2.6, 4, 14, 0.3), 'rgba(70,64,60,0.8)', null);
-        shape(ctx, [[-5, 26.4], [0.8, 27.2], [1.6, 30.4], [-3, 32], [-8.4, 31], [-7.4, 28]], 'rgba(70,64,60,0.8)', null);
-      },
-      furs: [
-        { n: 380, len: 3, dir: fdir, color: 'rgba(170,162,150,0.22)', seed: 1802, w: 0.28 },
-        { n: 300, len: 3, dir: fdir, color: 'rgba(0,0,0,0.34)', seed: 1803, w: 0.3 },
-      ],
-      vol: { dark: 0.16, wide: 2.4, light: 0.04 },
-      edge,
-    });
-    // かお: 毛の ない くろい はだ（毛より すこし あかるい こげちゃ。白い わは ない）
-    within(ctx, body, () => {
-      shape(ctx, ell(-6.6, -14.6, 3.4, 3.8, 18), rgrad(ctx, -7.2, -15.4, 4, ['#6e5e58', '#483c38', '#2a2220']), null);
-    });
-    shape(ctx, body, null, edge, 0.6);
-    // 長い 毛（うで・せなか・あたまの うしろ・ももから 下へ たれる。ねもとは りんかくの 内がわ）
-    const hair = (pts, a, n, seed, len = 3.2) => fuzz(ctx, pts, () => a, () => 'rgba(16,14,12,0.95)', n, len, seed, 0.42);
-    hair([[5.4, -43], [6.4, -30], [7.6, -17]], PI / 2 - 0.5, 26, 1804);
-    hair([[-2.2, -42], [-1, -30], [-1.2, -21.6]], PI / 2 + 0.5, 18, 1805, 2.6);
-    hair([[12, -9], [12.6, 2], [12.6, 12], [11, 19]], PI / 2 - 0.6, 30, 1806);
-    hair([[-1, 3], [-8, 12], [-15, 21]], PI / 2 + 0.1, 22, 1807);
-    hair([[1.4, -19], [2.4, -15], [2, -11]], PI / 2 - 0.9, 10, 1808, 2.4);
-    hair([[4, 21], [-1, 21.4], [-5, 22]], PI / 2, 14, 1809, 2.6);
-    // のどの ふくろ（ふうせんの ように まるく ふくらむ。あごの すぐ 下。はいいろがかった ピンクの はだ）
-    const sac = ell(-9.8, -5.5, 6, 6.1, 22);
-    shape(ctx, sac, rgrad(ctx, -11.4, -7.4, 8, ['#f0d2cc', '#d2a6a4', '#a67c7e', '#86626a']), 'rgba(40,24,24,0.9)', 0.5);
-    within(ctx, sac, () => {
-      glow(ctx, -11.8, -7.8, 3, 2.6, '255,244,240', 0.7);
-      // ふくろの つけね（あごの 下）は 毛の かげ
-      ctx.fillStyle = vgrad(ctx, -11.6, -9, ['rgba(20,16,14,0.6)', 'rgba(20,16,14,0)']);
-      ctx.fillRect(-16, -12, 14, 3.4);
-    });
-    // えだを にぎる くろい 手（ゆびを えだの 上に かける）
-    const hand = [[-3.8, -46.4], [-5, -50.6], [-3.8, -54], [0.6, -54.8], [4.2, -53.4], [3.8, -49.6], [2.2, -46.2]];
-    shape(ctx, hand, rgrad(ctx, 0, -50.6, 5.4, ['#4a4440', '#2c2824', '#161412']), edge, 0.45);
-    for (const x of [-2.2, 0, 2.2]) stroke(ctx, [[x, -54], [x + 0.3, -51.2]], 'rgba(130,122,112,0.6)', 0.34);
-    // のばした 手の ゆびの さかいめ
-    for (const [x, dx] of [[-21.8, -0.5], [-20.2, -0.2], [-18.8, 0.2]]) stroke(ctx, [[x, 24.4], [x + dx, 27.4]], 'rgba(130,122,112,0.5)', 0.3);
-    // 目（おだやか）・はな・口（とじて まっすぐ）
-    mEye(ctx, -7.4, -15.6, 1, { iris: '#6a4424', pupil: 'round', pr: 0.55, ring: 'rgba(0,0,0,0.9)' });
-    disc(ctx, -7.75, -15.95, 0.26, 'rgba(255,255,255,0.85)');
-    disc(ctx, -9.8, -13.7, 0.36, '#000');
-    stroke(ctx, [[-10, -12.2], [-8.4, -12.15], [-6.8, -12.2]], 'rgba(0,0,0,0.85)', 0.36);
-    // みみ（小さい。毛に なかば かくれる）
-    shape(ctx, ell(-0.8, -14.6, 1.1, 1.6, 10), '#3a322e', 'rgba(0,0,0,0.4)', 0.25);
-  },
-};
 
 // ジェフロイクモザル（オス・真横・左むき・しっぽと かた手で えだに ぶらさがる）: からだより 長い しっぽを えだに まきつけて つかむ（5本めの 手）。
 // クモの ように ほそく 長い 手あし、小さな あたま、ぽっこりした おなか。きんいろがかった ちゃいろの からだに、手・足・ひじ・ひざから 先と あたまの てっぺんが くろい。
@@ -1187,10 +928,7 @@ export const MARK_POINTS = {
   coyote: [[10, -18], [-55, -50], [-76, -27], [52, 20]],
   bushDog: [[0, 14], [-50.3, -19.5], [48, 5], [-48, -10]],
   smallClawedOtter: [[-34, 28], [-36, 8], [-48, -4], [34, 6]],
-  japaneseWeasel: [[-4, 2], [10, -2], [-50, -7], [46, 4]],
-  bandedMongoose: [[12, -2], [-56, 2], [66, 19], [-30, 28]],
   aardwolf: [[2, -6], [-20, -24], [-50, -36], [-10, 20]],
-  siamang: [[-10, -5.5], [7, 4], [2.4, -31], [11, 16]],
   spiderMonkey: [[18.6, -51], [-2.4, 21], [-22.4, 15], [-13.6, -20.8]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) SPECIES[id].marks = pts;

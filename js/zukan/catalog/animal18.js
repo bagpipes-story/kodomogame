@@ -5,15 +5,13 @@
 // （角を まるめた どう・かたと ももの 筋肉・ふしの 小さい あし）を そのまま 使い、もとに した 種類を 種類ごとに 書く。
 // 口は とじる。毛・たてがみは からだの ふちから はえる。似た 種類とは 小さな カード（はば 250）で 見分けられる こと
 
-import {
-  PI, ell, shape, stroke, disc, oval, within,
-  vgrad, hgrad, lgrad, rgrad, seeded, bbox, resample,
-  volume, snake, furFlow, mEye, blob, chain,
-} from '../draw.js';
+import { PI, ell, shape, stroke, disc, oval, within, vgrad, lgrad, rgrad, seeded, bbox, resample, volume, snake, furFlow, mEye, blob, chain } from '../draw.js';
 import {
   groundShadow, openEdge, hoof, hoofAt, farLegs, legShade, bellyShade, bulge, toe, hoofSpan, G, ikLeg, mv,
 } from './animal3.js';
 import { fuzz, lock, coat, edgeOf, farLegs as farLegs2 } from './animal2.js';
+// v0.61.0 で 描きなおした 絵。まえの 絵は 消し、いちらんの じゅんばんを 変えない ために ここへ 読みこむ
+import { kudu } from './animal25.js';
 
 // ---------- 部品（この ファイルだけ。animal12.js と 同じ もの） ----------
 // 角を まるめる（チャイキン法。とじた 多角形）
@@ -167,41 +165,6 @@ function bellyGlow(ctx, cx, cy, rx, ry, rgb, a = 0.9) {
   ctx.fillStyle = rgrad(ctx, 0, 0, rx, [`rgba(${rgb},${a})`, `rgba(${rgb},${a * 0.75})`, `rgba(${rgb},0)`]);
   ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
   ctx.restore();
-}
-// ねじれた つの（エランド・マーコール）: 芯に そって 先へ ほそく なる つのを ぬり、ななめの すじ（らせんの うね）を 入れる。
-// n = うねの かず、slant = すじの かたむき（芯の むきに たいして）、shine = 光の すじ
-function twistHorn(ctx, core, w, fill, edge, { n = 6, slant = 0.9, tip = 0.2, ridge = 'rgba(20,14,8,0.55)', shine = 'rgba(255,250,236,0.28)', lw = 0.45 } = {}) {
-  const s = tine(ctx, core, w, fill, edge, lw, tip);
-  const P = resample(core, 60);
-  within(ctx, s.outline, () => {
-    for (let k = 0; k < n; k++) {
-      const i = Math.min(57, Math.round(((k + 0.6) / (n + 0.4)) * 56));
-      const [x, y] = P[i];
-      const [x2, y2] = P[i + 1];
-      const l = Math.hypot(x2 - x, y2 - y) || 1;
-      const ux = (x2 - x) / l;
-      const uy = (y2 - y) / l;
-      const nx = -uy;
-      const ny = ux;
-      const ww = w * (1 - (i / 59) * (1 - tip)) * 1.1;
-      // （うねは 芯に ななめ: 片がわの ふちから もう 片がわの ふちへ、すこし 先へ ずれる）
-      stroke(ctx, [[x - nx * ww, y - ny * ww], [x + ux * ww * slant * 0.5, y + uy * ww * slant * 0.5], [x + nx * ww + ux * ww * slant, y + ny * ww + uy * ww * slant]], ridge, Math.max(0.5, ww * 0.32));
-    }
-    stroke(ctx, P.slice(2, 44).map(([x, y], i) => [x - 0.5, y + (i % 2 ? 0 : 0)]), shine, Math.max(0.6, w * 0.22));
-  });
-  return s;
-}
-// ---------- この ファイルで 足した 部品 ----------
-// りんかくの 高さ y での いちばん 左（前）の x
-function leftX18(poly, y) {
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, ay] = poly[i];
-    const [bx, by] = poly[(i + 1) % poly.length];
-    if ((ay - y) * (by - y) > 0 || ay === by) continue;
-    best = Math.min(best, ax + ((bx - ax) * (y - ay)) / (by - ay));
-  }
-  return best;
 }
 // みみ（葉の 形）: つけね [x, y] から むき a（ラジアン）へ 長さ len、はば w。うちがわは うすい 色
 function leafEar(ctx, x, y, a, len, w, fill, inner, edge, lw = 0.45) {
@@ -373,104 +336,6 @@ const alpaca = {
 // のどに 長い たてがみ、目の あいだに 白い「く」の字、大きな まるい みみ。はいいろがかった ちゃいろ
 // → この 絵: かたの 高さ 84、どう 100、むねの ふかさ 38、あし 42、つの 50（らせん 2かい半）
 const mv18 = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
-// らせんの つのの 芯: つけね A から 先 B へ、直角の むきに ゆれる（n かい）
-const spiralCore = (A, B, n, amp, m = 26) => {
-  const dx = B[0] - A[0];
-  const dy = B[1] - A[1];
-  const l = Math.hypot(dx, dy);
-  const nx = -dy / l;
-  const ny = dx / l;
-  const out = [];
-  for (let i = 0; i <= m; i++) {
-    const t = i / m;
-    const w = Math.sin(t * n * PI * 2) * amp * (0.35 + 0.65 * Math.sin(PI * Math.min(1, t * 1.15)) ** 0.6) * (1 - t * 0.3);
-    out.push([A[0] + dx * t + nx * w, A[1] + dy * t + ny * w]);
-  }
-  return out;
-};
-const KUDU = (() => {
-  const RF = [5, 3.1, 2.2, 2.7, 2.6];
-  const RH = [6.6, 3.1, 2.3, 2.7, 2.6];
-  const sm = (R) => R.map((v) => v * 0.92);
-  const nearF = fore([-26, -1], -32, RF, { kx: -0.4 });
-  const farF = fore([-17, -1], -11, sm(RF), { kx: 0.3 });
-  const nearH = hind([46, -4], [57, 19], 57.6, RH, {});
-  const farH = hind([37, -4], [41, 19.6], 38.6, sm(RH), {});
-  const torso = roundPoly([[-28, -36], [-16, -40], [0, -37], [22, -35], [40, -35.6], [54, -34], [62, -27], [64.6, -16], [61, -7], [52, -2], [40, 0], [22, 2.6], [2, 4], [-16, 3.6], [-28, 1], [-35, -6], [-37, -17], [-34, -28]], 1);
-  return {
-    nearF, farF, nearH, farH, torso,
-    body: [
-      { p: torso },
-      { e: [-24, -13, 10.6, 15, 0.15], k: 6 },
-      { e: [50, -15, 11.6, 14, -0.25], k: 6 },
-      // くび（エランドより ほそい。かたに ひろく のり、あたまへ ほそく なる）
-      { p: [[-18, -38], [-28, -44], [-38, -51], [-45, -55], [-50, -53], [-52, -46], [-49, -37], [-44, -26], [-39, -15], [-32, -8], [-24, -12]], k: 6 },
-      // あたま（ほそながい くさび形。はなすじは まっすぐ）
-      { p: [[-43, -60], [-48.6, -62.6], [-54, -60], [-60, -53.4], [-65.6, -46.4], [-70, -39.6], [-72.6, -34.6], [-72.4, -31], [-69.6, -29], [-65.4, -29.8], [-61, -33.4], [-56.6, -38.6], [-52, -44.6], [-47, -49.6], [-44, -54]], k: 3 },
-      { e: [-50.6, -47.6, 5.6, 6.4, 0.3], k: 3 },
-      ...legParts([-26, -9, 8.4], nearF), toe(nearF, 2.8, 2.6),
-      ...legParts([46, -11, 10], nearH, 2.4, true), toe(nearH, 2.8, 2.6),
-    ],
-    far: [...legParts([-17, -9, 7.8], farF), toe(farF, 2.6, 2.4), ...legParts([37, -11, 9.4], farH, 2.4, true), toe(farH, 2.6, 2.4)],
-    horn: spiralCore([-47.6, -60.6], [-31, -106], 2.5, 7.4),
-  };
-})();
-const kudu = {
-  group: 'bovid', level: 2, similar: ['eland', 'bongo', 'gemsbok'],
-  box: [-76, -112, 68, 47],
-  draw(ctx) {
-    const edge = '#2c2218';
-    const hornFill = lgrad(ctx, -48, -60, -33, -104, ['#4a4036', '#6e6052', '#3a322a', '#d8ccb4']);
-    twistHorn(ctx, mv18(KUDU.horn, 6, -1), 3.4, '#3e352c', 'rgba(16,12,8,0.9)', { n: 9, tip: 0.25, ridge: 'rgba(0,0,0,0.4)', shine: 'rgba(255,250,236,0.1)' });
-    leafEar(ctx, -42, -58, -0.5, 13, 9, '#8a7866', null, edge, 0.4); // むこうの みみ
-    const { body } = quad(ctx, KUDU, {
-      edge, shadow: [-44, 70],
-      farStops: ['#6e6052', '#8c7c6a', '#b0a08a'], farY0: -8,
-      fill: lgrad(ctx, -10, -42, 10, 44, ['#b8a690', '#a8947c', '#98846c', '#8a7660']),
-      hoofs: { near: [[KUDU.nearF, 2.8, 2.6], [KUDU.nearH, 2.8, 2.6]], far: [[KUDU.farF, 2.6, 2.4], [KUDU.farH, 2.6, 2.4]], h: 4.2, color: ['#3a3430', '#141210'] },
-      behind: () => {
-        const tail = snake([[60, -30], [64, -25], [66, -15], [66.4, -4], [66, 4]], [2.6, 2.4, 2.2, 2, 1.6], 20);
-        shape(ctx, tail.outline, lgrad(ctx, 60, -30, 66, 4, ['#a08c74', '#8a7660', '#2a2018']), edge, 0.4);
-        within(ctx, tail.outline, () => stroke(ctx, [[63, -24], [65, -14], [65.4, -4]], 'rgba(250,246,236,0.7)', 1)); // しっぽの うらは 白い
-      },
-      pattern: (bd) => {
-        flankStripes(ctx, bd, -10, 7.4, 8, 1811, { a: 0.9, w: 0.9, bot: -8, lean: 2.6 });
-        bellyGlow(ctx, 10, 3, 26, 4.4, '236,226,206', 0.6);
-        // せなかの 線の みじかい たてがみ（白と こげちゃ）の ねもと、かたの こぶ
-        bulge(ctx, -22, -20, 12, 'rgba(255,246,226,0.16)');
-        bulge(ctx, 48, -20, 12, 'rgba(255,246,226,0.14)');
-        legShade(ctx, [KUDU.nearF.slice(2), KUDU.nearH.slice(2)], 'rgba(50,36,22,0.2)', 'rgba(255,244,220,0.16)');
-        // あしの 下は あかるい ちゃ
-        ctx.fillStyle = vgrad(ctx, 14, 40, ['rgba(200,160,110,0)', 'rgba(200,160,110,0.5)']);
-        ctx.fillRect(-120, 14, 240, 30);
-        // かお: 目の あいだの 白い「く」の字、ほおの 白い 点、口の まわりの 白、はなづらは こい
-        stroke(ctx, [[-56.4, -50.4], [-60.6, -48], [-63, -44.6]], 'rgba(252,248,238,0.95)', 1.3);
-        for (const [x, y] of [[-55, -42.6], [-52.4, -39.6]]) disc(ctx, x, y, 0.9, 'rgba(252,248,238,0.9)');
-        shape(ctx, [[-68, -36], [-72.6, -34.6], [-72.4, -31], [-69.6, -29], [-65.4, -29.8], [-64, -33]], 'rgba(250,244,232,0.75)', null);
-        shape(ctx, [[-70.6, -38], [-72.6, -34.6], [-71, -33.6], [-68.6, -36.6]], 'rgba(40,28,20,0.7)', null);
-      },
-      furs: [
-        { n: 400, len: 1.5, dir: (x, y) => (y > 0 ? PI / 2 : x < -26 && y < -32 ? 0.95 : 0.14), color: 'rgba(60,44,28,0.2)', seed: 1812, w: 0.22 },
-        { n: 240, len: 1.5, dir: (x, y) => (y > 0 ? PI / 2 : 0.14), color: 'rgba(255,248,232,0.18)', seed: 1813, w: 0.22 },
-      ],
-      vol: { dark: 0.14, wide: 3.6, light: 0.08 },
-    });
-    // のどの 長い たてがみ（あごの 下〜むねの 前。くびの 下の ふちから 下へ たれる。白と こげちゃが まじる）
-    const throat = resample([[-50.6, -41], [-48, -34], [-43.4, -24], [-38.6, -14.6], [-33, -8.6]], 10).map(([x, y]) => [x + 1.4, y]); // （くびの 下の ふちの すこし 内がわ）
-    fuzz(ctx, throat, () => PI / 2 + 0.25, () => 'rgba(120,104,86,0.9)', 70, 4.6, 1814, 0.5);
-    fuzz(ctx, throat, () => PI / 2 + 0.2, () => 'rgba(236,226,210,0.9)', 50, 3.8, 1816, 0.4);
-    // せなかの みじかい たてがみ（くびの うしろ〜かた）
-    const crest = edgeLine(body, -44, -14, () => -46, 10, 1.2);
-    fringe(ctx, crest, 3, -PI / 2 + 0.5, 1815, ['#7a6854', '#f0e8d8'], 'rgba(60,44,28,0.5)', { taper: true, lw: 0.35, streak: 'rgba(40,28,16,0.35)', light: 'rgba(255,250,240,0.4)' });
-    // 手前の みみ（大きく まるい。うちがわは ピンクがかった 白）
-    leafEar(ctx, -45, -57.6, -0.42, 14, 10, '#b09c84', 'rgba(244,224,210,0.85)', edge);
-    // 手前の つの（ひらいた らせん 2かい半。先は 白っぽい）
-    twistHorn(ctx, KUDU.horn, 4.6, hornFill, 'rgba(16,12,8,0.9)', { n: 10, tip: 0.25, ridge: 'rgba(0,0,0,0.45)' });
-    oval(ctx, -71.6, -33.6, 0.7, 1.2, '#140e0a', null, 0, -0.6);
-    stroke(ctx, [[-72, -30.6], [-68.6, -30.2], [-65.6, -31.4]], 'rgba(20,12,8,0.6)', 0.45);
-    mEye(ctx, -57.6, -49.4, 1.9, { iris: '#2a1608', pupil: 'bar', pr: 0.7, lid: 'rgba(20,12,8,0.85)' });
-  },
-};
 
 // ========== ボンゴ（オス・真横・左むき・ゆっくり あるく） ==========
 // もとに した 種類: エランド・クーズー（同じ なかま）。もりに すむ ので からだは 重く あしは みじかめ、せなかは まるい。
@@ -1310,7 +1175,6 @@ export const SPECIES = {
 // 見分けポイントの 印の 場所（文字の marks と 同じ 数・同じ じゅん。絵の はこの 中）
 export const MARK_POINTS = {
   alpaca: [[8, -12], [-20, -59], [-16, -62], [-20, -32]],
-  kudu: [[-38, -84], [10, -20], [-46, -24], [-60, -48]],
   pronghorn: [[-44, -60], [-36, -24], [41, -12], [-42.6, -34.6]],
   grevyZebra: [[10, -26], [12, -8], [-39, -73], [36, -39]],
   lowlandTapir: [[10, -2], [-31, -25], [-75, 10], [-47, -28]],

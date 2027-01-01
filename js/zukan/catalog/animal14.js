@@ -15,6 +15,9 @@ import {
   volume, snake, furFlow, mEye, blob, chain, bones,
 } from '../draw.js';
 import { coat, fuzz, band, whiskers, legShade, legBands, farLegs, edgeOf, ground } from './animal2.js';
+// v0.61.0 で 描きなおした 絵。まえの 絵は 消し、いちらんの じゅんばんを 変えない ために ここへ 読みこむ
+import { slothBear } from './animal26.js';
+import { fossa } from './animal27.js';
 
 // ---------- 部品（この ファイルだけ。animal5.js と 同じ もの） ----------
 
@@ -175,11 +178,6 @@ function glow(ctx, x, y, rx, ry, rgb, a) {
   ctx.restore();
 }
 
-// あしの 先を べつの 色に ぬる（くろい あし・くつした）。J = 関節の 列、from = どの 関節から、len = 足の 長さ
-function sock(ctx, J, from, color, w, len, G) {
-  const end = [J[J.length - 1][0] - len, G - 2];
-  stroke(ctx, [...J.slice(from).map(([x, y], i) => (i ? [x, y] : [x + (J[from + 1][0] - x) * 0.3, y + (J[from + 1][1] - y) * 0.3])), end], color, w, false);
-}
 
 // ふさふさの しっぽ（からだの うしろに 描く）。spine・widths、stops = つけね → 先の 色、rings = [[t0, t1], …]（こい わ）
 function bushyTail(ctx, spine, widths, { stops, ring = null, rings = [], dark = 'rgba(40,30,22,0.4)', lightC = 'rgba(250,240,220,0.4)', fz = '#6a5a48', tip = null, seed = 1, len = 4 }) {
@@ -267,17 +265,6 @@ function smoothTail(ctx, spine, widths, { stops, edge, tip = null, fur = null, r
   return T;
 }
 
-// りんかくの 高さ y での いちばん 左（前）の x（のど・むねの 前の ふちに もようを そわせる）
-function leftX(poly, y) {
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, ay] = poly[i];
-    const [bx, by] = poly[(i + 1) % poly.length];
-    if ((ay - y) * (by - y) > 0 || ay === by) continue;
-    best = Math.min(best, ax + ((bx - ax) * (y - ay)) / (by - ay));
-  }
-  return best;
-}
 
 // りんかくの 高さ y での いちばん 右（うしろ）の x（しりの うしろの ふちに 毛を そわせる）
 function rightX(poly, y) {
@@ -291,26 +278,6 @@ function rightX(poly, y) {
   return best;
 }
 
-// みみの 先の ふさげ（みみの 先から みみの むきに のびる 細長い くろい ふさ）。E = みみの 形（point）
-function earTuft(ctx, E, len, color = '#1a130f') {
-  const base = [(E[0][0] + E[4][0]) / 2, (E[0][1] + E[4][1]) / 2];
-  const [tx, ty] = E[2];
-  const d = Math.hypot(tx - base[0], ty - base[1]) || 1;
-  const ux = (tx - base[0]) / d;
-  const uy = (ty - base[1]) / d;
-  const px = -uy;
-  const py = ux;
-  // 根もとは みみの 先の 内がわ。先へ とがる 毛の たば（なめらかに なぞると 先が まるく なる ので、まっすぐな 線で とがらせる）
-  const P = (a, b) => [tx + ux * a + px * b, ty + uy * a + py * b];
-  const tipP = P(len, len * 0.14);
-  ctx.beginPath();
-  for (const [i, q] of [P(-4.5, 0), P(-1.4, 1), P(len * 0.35, 1), P(len * 0.7, 0.5 + len * 0.08), tipP, P(len * 0.66, -0.2 + len * 0.06), P(len * 0.3, -0.9), P(-1.4, -0.9)].entries()) (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  // 先の ほうの 毛の すじ（すこし ひらく）
-  for (const [k, b] of [[0.9, 0.5], [0.84, -0.4], [0.78, 0.9]]) stroke(ctx, [P(len * 0.45, b * 0.4), P(len * k, b + len * 0.1)], color, 0.3);
-}
 
 // ---------- ネコの なかま ----------
 
@@ -1072,112 +1039,6 @@ const batEaredFox = {
 
 // ---------- クマの なかま ----------
 
-// まがった 長い つめ（足の 先から 前へ のびて 下へ まがる）。J = あしの 関節の 列、[len, r] = 足の 長さ・太さ、cl = つめの 長さ
-function hookClaws(ctx, J, [len, r], G, cl, color, w) {
-  const [x] = J[J.length - 1];
-  for (const k of [1.0, 0.76, 0.52]) {
-    const x0 = x - len * k - r * 0.3;
-    stroke(ctx, [[x0, G - r * 0.95], [x0 - cl * 0.55, G - r * 0.85], [x0 - cl * 0.92, G - r * 0.35], [x0 - cl, G - 0.3]], 'rgba(60,50,40,0.5)', w + 0.5, false);
-    stroke(ctx, [[x0, G - r * 0.95], [x0 - cl * 0.55, G - r * 0.85], [x0 - cl * 0.92, G - r * 0.35], [x0 - cl, G - 0.3]], color, w, false);
-  }
-}
-
-// ナマケグマ（真横・左むき・あるく）: ぼさぼさの 長い くろい 毛（くびの うしろ〜かたは とくに 長い たてがみ）。
-// しろっぽく 長い 口先（くちびるを のばして アリを すう。はなは はいいろ）、大きな ぼさぼさの みみ。
-// まえあしの まがった とても 長い 白い つめ。むねの 白い U・Y の もよう。
-// ツキノワグマ（つやの ある みじかい 毛・みかづき）・マレーグマ（みじかい 毛・オレンジ）・メガネグマ（目の わ）との ちがい
-// 資料の 数字（Wikipedia 英語版・Animal Diversity Web・Britannica・Smithsonian 国立動物園）: かたの 高さ 60〜92cm（ふつう 75）、
-// あたまと からだ 140〜190cm、しっぽ 8〜17cm、まえあしの つめ 6〜10cm（アイボリー）、くびの うしろ〜かたの 毛 30cm まで
-// → かたの 高さ ÷ あたまと からだ ≒ 0.45、つめ ÷ かたの 高さ ≒ 0.1。
-// この 絵: かたの 高さ 72（たてがみ こみ 80）、あたまと からだ 152（どう 116・あたま 36）、口先 12（メガネグマ 7.6）、つめ 5、みみ 4.2
-const SLOTHBEAR = (() => {
-  const G = 44;
-  const H = head({ at: [-59, -22], r: [11, 10], d: 14, ml: 12, mr: [7, 5.4], drop: 2, ears: [{ kind: 'round', a: -4.4, b: 9.8, rx: 4.2, ry: 4.4 }] });
-  return quad({
-    G, head: H,
-    trunk: [[-26, -8, 18.6, 19.6], [6, -8, 29, 17.6], [32, -7, 17, 18.6]],
-    extra: [{ c: [-24, -22, 6, 28, -20, 6], k: 12 }],
-    neck: [[-33, -13, 14.6], [-44, -18, 12.6], [-52, -21, 11.4]],
-    nF: foreLeg([-29, -1, 12], G, [8, -18, -1], [9, 6.4, 5]),
-    fF: foreLeg([-22, -1, 11.4], G, [28, 14, 1], [8.6, 6, 4.8]),
-    nH: hindLeg([33, 0, 14], G, [-4, 38, 1], [9.6, 6.4, 5]),
-    fH: hindLeg([25, 0, 13.2], G, [-34, 28, -1], [9, 6, 4.8]),
-    paw: [11.6, 5], pawH: [13, 4.8],
-    tail: [[48, -6, 3.4], [51, -1, 2.6]],
-  });
-})();
-const slothBear = {
-  group: 'bear', level: 3, similar: ['blackBear', 'sunBear', 'spectacledBear'],
-  box: [-84, -50, 62, 46],
-  draw(ctx) {
-    const edge = '#100c0a';
-    const H = SLOTHBEAR.head;
-    const G = SLOTHBEAR.G;
-    const fdir = flow(10, -50);
-    const ivory = '#eee4ce';
-    const cream = 'rgba(236,226,206,0.95)';
-    let topE = null;
-    let botE = null;
-    paint(ctx, SLOTHBEAR, {
-      edge,
-      stops: ['#4a4240', '#262220', '#181614', '#100e0c'],
-      light: [0.32, 0.1],
-      farStops: ['#100e0c', '#161412', '#1c1916'],
-      farEar: { dx: 3.4, dy: 0.5, color: '#141210' },
-      shade: 'rgba(0,0,0,0.25)',
-      shadeLight: 'rgba(170,160,150,0.08)',
-      bulge: 'rgba(170,160,150,0.16)',
-      toes: 'rgba(120,110,100,0.5)',
-      // むこうの まえあしの つめ（あしの うしろに 描く。つめは 足より 前に 出る）
-      behind: () => hookClaws(ctx, SLOTHBEAR.fF, SLOTHBEAR.paw, G, 4.6, '#d8ccb4', 1),
-      vol: { dark: 0.2, wide: 4, light: 0.05 },
-      pattern: (c, body) => {
-        topE = edgeOf(body, -50, 46, 48, true);
-        botE = edgeOf(body, -16, 30, 24, false, 22, 4);
-        for (const [x, y, r, a] of [[-24, -18, 16, 0.16], [8, -20, 22, 0.12], [32, -18, 15, 0.14]]) {
-          ctx.fillStyle = rgrad(ctx, x, y, r, [`rgba(170,160,150,${a})`, 'rgba(170,160,150,0)']);
-          ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        }
-        // 長い 口先: 目の 前から はなまで しろっぽい はいいろ（まるく。とがらせない）
-        shape(ctx, [H.L(22, 4.4), H.L(15, 5.2), H.L(9.6, 4.6), H.L(7.4, 1.4), H.L(7.8, -3.2), H.L(11, -6.2), H.L(16, -6.6), H.L(22, -4.6)], cream, null);
-        shape(ctx, [H.L(10, 4.4), H.L(7.4, 1.4), H.L(7.8, -3.2), H.L(10, -5.6)], 'rgba(200,188,168,0.6)', null);
-        // むねの 白い もよう（むねの 前で U の そこ、のどの ほうと かたの ほうへ のびる 2本の うで）
-        // （むねの 前の ふちに そった 三日月。U の そこは 前あしの あいだで 真横からは 見えない ので、下の はしを うしろへ すこし まげる。
-        //  あごの 下より 上は 口先の ふちを ひろう ので y −6 から 下だけ）
-        const ys = [-6, -2, 2, 6, 9];
-        const xs = ys.map((y) => leftX(body, y));
-        if (xs.every(Number.isFinite)) band(ctx, [...ys.map((y, i) => [xs[i] + 2.6 + i * 0.4, y]), [xs[4] + 8, 10.4]], [1.2, 2.4, 3, 3, 2.6, 1.4], cream);
-      },
-      furs: [
-        { n: 600, len: 3.4, dir: fdir, color: 'rgba(160,150,140,0.2)', seed: 1451 },
-        { n: 420, len: 3.4, dir: fdir, color: 'rgba(0,0,0,0.45)', seed: 1452 },
-      ],
-      face: () => {
-        // ぼさぼさの 長い 毛: せなかの ふち・おなかの 下・くびの うしろ〜かたの たてがみ（いちばん 長い）。根もとは ふちの 内がわ
-        if (topE?.length > 4) {
-          const mane = topE.filter(([x]) => x > -50 && x < -6);
-          fuzz(ctx, topE.map(([x, y]) => [x, y + 0.8]), () => -0.5, () => 'rgba(22,20,18,0.95)', 190, 4, 1453, 0.6);
-          if (mane.length > 2) {
-            fuzz(ctx, mane.map(([x, y]) => [x, y + 1.4]), (i) => -1 + i * 0.012, () => 'rgba(20,18,16,0.97)', 160, 6.4, 1454, 0.75);
-            fuzz(ctx, mane.map(([x, y]) => [x, y + 1.8]), () => -0.9, () => 'rgba(80,74,68,0.7)', 60, 5, 1455, 0.45);
-          }
-        }
-        if (botE?.length > 2) fuzz(ctx, botE.map(([x, y]) => [x, y - 0.8]), (i) => 1.5 + (i % 3) * 0.12, () => 'rgba(20,18,16,0.95)', 90, 2.8, 1456, 0.55);
-        // 大きな ぼさぼさの みみ
-        const E = H.earShapes[0];
-        within(ctx, E, () => shape(ctx, ell(...H.L(-4, 9.4), 2, 2.2, 10), 'rgba(70,64,60,0.7)', null));
-        fuzz(ctx, E.slice(10, 16).concat(E.slice(0, 3)), () => -1.1, () => 'rgba(22,20,18,0.95)', 30, 2.4, 1458, 0.45);
-        // 手前の あしの まがった 長い 白い つめ（まえあしは とても 長く、うしろあしは みじかい）
-        hookClaws(ctx, SLOTHBEAR.nF, SLOTHBEAR.paw, G, 5, ivory, 1.15);
-        hookClaws(ctx, SLOTHBEAR.nH, SLOTHBEAR.pawH, G, 2.4, ivory, 0.9);
-        // はな（はいいろ）と 口の 線（とじて まっすぐ）
-        muzzleMarks(ctx, H, { nose: '#5a524c', size: 1.15, mouth: 'rgba(70,62,56,0.85)', mw: 0.5 });
-        mEye(ctx, ...H.L(4.4, 3.2), 1.3, { iris: '#3a2414', pr: 0.55, ring: 'rgba(0,0,0,0.9)', lid: 'rgba(60,50,40,0.5)' });
-        disc(ctx, ...H.L(4.8, 3.6), 0.36, 'rgba(255,255,255,0.8)');
-      },
-    });
-  },
-};
 
 // ---------- イタチの なかま ----------
 
@@ -1462,74 +1323,6 @@ const binturong = {
   },
 };
 
-// フォッサ（真横・左むき・ひくく あるく）: ほそながい からだと、からだと 同じ くらい 長い しっぽ（先まで ほぼ 同じ 太さ）。
-// もようの ない あかちゃいろの みじかい 毛（おなかは うすい 色）。からだの わりに 小さな あたま、まるく 大きめの みみ。
-// みじかい あしで、うしろあしは かかとを じめんに つけて あるく（足の うらが 長い）。
-// ピューマ（大きな からだ・しっぽの 先が くろい・あしが 長い）・ハクビシン（はなすじの 白い すじ）との ちがい
-// 資料の 数字（Wikipedia 英語版・Animal Diversity Web・Britannica・Duke Lemur Center）: あたまと からだ 70〜80cm、しっぽ 65〜70cm、
-// かたの 高さ 37cm くらい、体重 6〜10kg。足の うらを つけて あるく（ときどき つまさきで あるく）
-// → かたの 高さ ÷ あたまと からだ ≒ 0.49、しっぽ ÷ あたまと からだ ≒ 0.9。
-// この 絵: かたの 高さ 42、あたまと からだ 86（どう 68・あたま 18）、しっぽ 80、うしろの 足の うら（かかと〜ゆび）16
-const FOSSA = (() => {
-  const G = 30;
-  // （1回目の 見なおし: どうが ふかく みじかく、ずんぐりした イヌに 見えた → どうを ほそく 長く、あたまを 小さく）
-  const H = head({ at: [-55, -6], r: [7.4, 6.6], d: 6, ml: 5.8, mr: [5, 3.6], drop: 1.2, ears: [{ kind: 'round', a: -3, b: 6.2, rx: 2.9, ry: 3.1 }] });
-  return quad({
-    G, head: H,
-    trunk: [[-29, 1, 10.4, 10.6], [-2, -1, 25, 8.2], [26, 0, 10.6, 10.4]],
-    extra: [{ c: [-27, -7.4, 3.8, 26, -8, 3.8], k: 10 }],
-    neck: [[-34, -2, 8], [-42, -4.6, 7.2], [-48, -5.6, 6.8]],
-    nF: foreLeg([-31, 6, 7], G, [10, -16, -1], [4.6, 3.2, 2.6]),
-    fF: foreLeg([-26, 6, 6.6], G, [24, 10, 1], [4.4, 3, 2.4]),
-    // うしろあし: かかとが じめんに つく（ひざ下を みじかく して、さいごの ほね（かかと〜ゆびの つけね）を じめんに ねかせる）
-    nH: bones([27, 5, 8], [[12, -10, 5.2], [10, 22, 3.4], [10, -1, 2.6]], G),
-    fH: bones([22, 5, 7.6], [[12, -30, 5], [10, 20, 3.2], [10, -1, 2.4]], G),
-    paw: [6, 2.6], pawH: [6, 2.6],
-    tailSpine: [[34, -5], [45, -4], [57, -1], [69, 3], [81, 6], [93, 6], [103, 3], [110, -1]],
-    tailW: [5.2, 4.9, 4.6, 4.4, 4.1, 3.8, 3.4, 2.8],
-  });
-})();
-const fossa = {
-  group: 'fossa', level: 3, similar: ['puma', 'civet', 'eurasianOtter'],
-  box: [-68, -18, 112, 34],
-  draw(ctx) {
-    const edge = '#4a2410';
-    const H = FOSSA.head;
-    const fdir = flow(8, -48);
-    paint(ctx, FOSSA, {
-      edge,
-      stops: ['#d4946a', '#b4744a', '#965a36', '#764428'],
-      farStops: ['#6a3a20', '#7c4628', '#8c5232'],
-      farEar: { dx: 2.6, dy: 0.4, color: '#6a3a22' },
-      shade: 'rgba(90,40,10,0.16)',
-      toes: 'rgba(90,50,30,0.55)',
-      farFur: { n: 40, color: 'rgba(90,46,20,0.22)', seed: 1491 },
-      behind: () => smoothTail(ctx, FOSSA.tailSpine, FOSSA.tailW, { stops: ['#a46640', '#9a5e3a', '#8a5232'], edge, fur: { n: 160, len: 1.6, color: 'rgba(90,46,20,0.24)', light: 'rgba(255,220,180,0.22)' }, seed: 1492 }),
-      pattern: (c, body) => {
-        // おなか・のど・あごは うすい 色
-        glow(ctx, -2, 7, 22, 4, '226,186,146', 0.6);
-        shape(ctx, [[-62, -1], [-55, 0], [-48, 3], [-44, 9], [-49, 6], [-55, 3], [-62, 2]], 'rgba(230,196,160,0.8)', null);
-        // かおは すこし はいいろがかる（口先・ほお）
-        { const [gx, gy] = H.L(6, -0.6); glow(ctx, gx, gy, 6, 4.6, '196,170,150', 0.55); }
-      },
-      furs: [
-        { n: 460, len: 1.5, dir: fdir, color: 'rgba(90,46,20,0.24)', seed: 1493, w: 0.26 },
-        { n: 340, len: 1.5, dir: fdir, color: 'rgba(255,220,180,0.26)', seed: 1494, w: 0.26 },
-      ],
-      face: () => {
-        // まるく 大きめの みみ（うちがわは うすい 色）
-        const E = H.earShapes[0];
-        within(ctx, E, () => shape(ctx, ell(...H.L(-2.8, 6.2), 1.8, 2, 10), 'rgba(232,200,170,0.85)', null));
-        stroke(ctx, E.slice(10, 16).concat(E.slice(0, 2)), 'rgba(90,50,26,0.6)', 0.6);
-        muzzleMarks(ctx, H, { nose: '#3a2016', size: 1, mouth: 'rgba(80,44,24,0.8)', mw: 0.4 });
-        mEye(ctx, ...H.L(3.4, 2.4), 1.55, { iris: '#a8742c', pupil: 'slit', pr: 0.3, ring: 'rgba(30,16,8,0.9)', lid: 'rgba(80,44,24,0.6)' });
-        disc(ctx, ...H.L(3.8, 2.9), 0.38, 'rgba(255,255,255,0.85)');
-        const [wx, wy] = H.L(10.4, -1.6);
-        whiskers(ctx, wx, wy, [[-7, -1, 0.3], [-7.6, 1, 0.1], [-7, 3, -0.2]], 'rgba(50,30,20,0.5)', 0.22);
-      },
-    });
-  },
-};
 export const SPECIES = {
   pallasCat,
   sandCat,
@@ -1549,10 +1342,8 @@ export const MARK_POINTS = {
   cloudedLeopard: [[-2, -4], [100, 28], [-44, 32], [-48, -20]],
   stripedHyena: [[0, -10], [-20, -30], [-53, -35], [30, -18]],
   batEaredFox: [[-40, -33], [-46, -20], [55, 10], [0, -4]],
-  slothBear: [[10, -18], [-72, -18], [-44, 39], [-42, 2]],
   wolverine: [[4, -6], [0, 6], [-36, 31], [48, 0]],
   marten: [[0, -2], [-52, -6], [-4, 4], [48, 2]],
   binturong: [[0, -6], [-43, -18], [49, 22], [-58, -3]],
-  fossa: [[70, 4], [0, -2], [-52, -13], [22, 28]],
 };
 for (const [id, pts] of Object.entries(MARK_POINTS)) SPECIES[id].marks = pts;
